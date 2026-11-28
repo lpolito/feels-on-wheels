@@ -1,4 +1,5 @@
 import { wheelCellLabel } from '../i18n';
+import type { Edges } from '../model/glide';
 import type { Layout } from '../model/layout';
 import { inWindow, TAU, viewWindow, type Camera, type Viewport, type ViewWindow } from '../model/geometry';
 import type { FillTable, Palette } from './colors';
@@ -29,13 +30,17 @@ export interface Frame {
    * color instead of the usual outline color.
    */
   keyboardFocus: boolean;
+  /** The word at 3 o'clock during a spin that will open it, and the floating outline's edges. Missing means null. */
+  preview?: { segment: number; edges: Edges } | null;
+  /** 0 = the opened word fully lifted, 1 = flat in its ring; applies to `selected` only when `opened`. Missing means 0. */
+  flatT?: number;
 }
 
 export interface WheelRenderer {
   resize(cssW: number, cssH: number, dpr: number): void;
   setColors(t: FillTable, p: Palette): void;
   draw(f: Frame): void;
-  stats: { segmentsDrawn: number; labelsDrawn: number; labelFits: number; /** Labels drawn per ring this frame. */ labelsByRing: number[]; /** Whether the focus ring was drawn this frame. */ focusRing: boolean; /** Whether the selection's outline was drawn in the focus color this frame. */ focusOutline: boolean };
+  stats: { segmentsDrawn: number; labelsDrawn: number; labelFits: number; /** Labels drawn per ring this frame. */ labelsByRing: number[]; /** Whether the focus ring was drawn this frame. */ focusRing: boolean; /** Whether the selection's outline was drawn in the focus color this frame. */ focusOutline: boolean; /** Whether the floating outline was drawn this frame. */ floatingOutline: boolean; /** The opened word's flatness this frame, 0..1. */ flatT: number };
 }
 
 const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -80,7 +85,7 @@ export function createWheelRenderer(
   let dpr = 1;
   let table: FillTable | null = null;
   let palette: Palette | null = null;
-  const stats = { segmentsDrawn: 0, labelsDrawn: 0, labelFits: 0, labelsByRing: layout.rings.map(() => 0), focusRing: false, focusOutline: false };
+  const stats = { segmentsDrawn: 0, labelsDrawn: 0, labelFits: 0, labelsByRing: layout.rings.map(() => 0), focusRing: false, focusOutline: false, floatingOutline: false, flatT: 0 };
   const boldFonts = new Map<number, string>();
 
   const font = (px: number, bold = false): string => {
@@ -271,6 +276,8 @@ export function createWheelRenderer(
       stats.labelsByRing.fill(0);
       stats.focusRing = false;
       stats.focusOutline = false;
+      stats.floatingOutline = false;
+      stats.flatT = 0;
       if (!table || !palette) return;
       const { cam, vp } = f;
       const R = vp.radius * cam.scale;

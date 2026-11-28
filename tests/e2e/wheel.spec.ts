@@ -668,6 +668,35 @@ test.describe('phone', () => {
     expect((await state(page)).opened).toBe(false);
   });
 
+  test('phone: while a drag turns the wheel, the outline floats and the word you had open stays open', async ({ page }) => {
+    await open(page, '/angry/annoyed');
+    await idle(page);
+    const p = await page.evaluate(() => window.__fw.segmentScreenPoint('angry/annoyed'));
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.mouse.move(p.x, p.y + 60, { steps: 3 });
+    expect(await page.evaluate(() => window.__fw.floatingOutline())).toBe(true);
+    expect(await selectedPath(page)).toBe('angry/annoyed');
+    await page.mouse.up();
+    await idle(page);
+    expect(await page.evaluate(() => window.__fw.floatingOutline())).toBe(false);
+    expect(await page.evaluate(() => window.__fw.flatT())).toBe(0);
+  });
+
+  test('phone: a tiny drag that settles back keeps the same word, with no new history entry', async ({ page }) => {
+    await open(page, '/angry/annoyed');
+    await idle(page);
+    const before = await page.evaluate(() => history.length);
+    const p = await page.evaluate(() => window.__fw.segmentScreenPoint('angry/annoyed'));
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.mouse.move(p.x, p.y + 12, { steps: 3 });
+    await page.mouse.up();
+    await idle(page);
+    expect(await selectedPath(page)).toBe('angry/annoyed');
+    expect(await page.evaluate(() => history.length)).toBe(before);
+  });
+
   test('phone: the opened wedge is centered between the controls and the unfolded card', async ({ page }) => {
     for (const path of ['scared', 'scared/anxious', 'scared/anxious/worried']) {
       await open(page, `/${path}`);

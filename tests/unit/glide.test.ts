@@ -62,4 +62,15 @@ describe('glideStep', () => {
     const t = edges(5);
     expect(glideStep(t, t, 0, true)).toEqual(t);
   });
+
+  test('dt 0 from far away still applies the clamps', () => {
+    const b = edges(10);
+    for (const dt of [0, -5]) {
+      const r = glideStep(edges(3), b, dt, true);
+      expect(angleDiff(b.a1, r.a1)).toBeGreaterThanOrEqual(0);
+      expect(angleDiff(b.a1, r.a1)).toBeLessThanOrEqual(GLIDE.maxLead * w(b) + 1e-9);
+      expect(angleDiff(b.a0, r.a0)).toBeGreaterThanOrEqual(0);
+      expect(angleDiff(b.a0, r.a0)).toBeLessThanOrEqual(GLIDE.maxLag * w(b) + 1e-9);
+    }
+  });
 });

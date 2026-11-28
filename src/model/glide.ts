@@ -15,10 +15,12 @@ const EPS = 1e-4;
 export function glideStep(cur: Edges, target: Edges, dtMs: number, glide: boolean): Edges {
   const d0 = angleDiff(target.a0, cur.a0);
   const d1 = angleDiff(target.a1, cur.a1);
+  // When the target sits inside the outline (d0 ≈ −d1), which edge leads is arbitrary and harmless: the outline shrinks either way.
   const dir = Math.sign(d0 + d1);
   if (!glide || !dir) return { a0: target.a0, a1: target.a1 };
-  const lead = 1 - Math.exp(-dtMs / GLIDE.leadMs);
-  const trail = 1 - Math.exp(-dtMs / GLIDE.trailMs);
+  const dt = Math.max(0, dtMs);
+  const lead = 1 - Math.exp(-dt / GLIDE.leadMs);
+  const trail = 1 - Math.exp(-dt / GLIDE.trailMs);
   const w = target.a1 - target.a0;
   const maxLead = GLIDE.maxLead * w;
   const maxLag = GLIDE.maxLag * w;

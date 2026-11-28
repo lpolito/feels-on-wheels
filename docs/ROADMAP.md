@@ -47,7 +47,7 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
 | ["Did you mean" on not found](#did-you-mean-on-not-found) | URLs, routing and hosting | Idea |
 | [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Idea |
-| [Show which word will open after a spin](#show-which-word-will-open-after-a-spin) | [Moving around the wheel](#moving-around-the-wheel) | Idea |
+| [Show which word will open after a spin](#show-which-word-will-open-after-a-spin) | [Moving around the wheel](#moving-around-the-wheel) | Planned |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
 These are what Lucas asked for. Each idea's brainstorm starts here. The sources named below are described in [reference/](reference/README.md).
@@ -102,10 +102,18 @@ Left open when the [opinionated feelings wheel](superpowers/specs/2026-11-26-fee
 
 - Lucas, 2026-11-27, on phones: with a word opened, a drag, swipe or scroll turns the wheel, and when it stops, the word in the middle of the screen opens (`settled` in `src/controller.ts`). Nothing shows that's about to happen: the opened word's outline turns away with the wheel, and the new word only lights up once the wheel has stopped.
 - Idea: while the wheel turns, mark the word that would open if it stopped now, so it's clear the opened word is about to change.
+- **Chosen design** (Lucas, 2026-11-28, from eight mocked-up options): a floating outline that glides from word to word.
+  - The word you had open keeps its highlight (full color, bold white label) until the wheel stops. Only the outline moves.
+  - As soon as the wheel moves, the black outline lifts off the opened word: a little inside the cell's edges, with a drop shadow, so it reads as a marker floating over the wheel. It's the same black outline with its thin white inner line as today.
+  - It sits on the word in the middle of the screen and moves with it. That word's label turns bold; its cell stays muted.
+  - When the next word reaches the middle, the outline glides over to it instead of jumping. The leading edge (the one on the side the wheel is turning toward) goes straight to the new word's far edge and stays within a small distance of it; the trailing edge catches up. So the outline briefly stretches, then settles into the new word's shape. However fast the spin, it stays tight and centered on the word in the middle: in the mockup, the trailing edge lags at most 0.35 of a word and the leading edge at most 0.08, with time constants of about 110 ms and 22 ms.
+  - When the wheel settles, the outlined word opens as it does today: full color, and the card changes. The card keeps showing the word you had open until then.
+- Ruled out (all mocked up): moving the full outline and color to the middle word at once, a fixed window across the wheel, pointers at the middle, a card that follows along, a card that shrinks to a bar, a dashed outline on the old word with a Back pill after, and spinning to browse with a tap to open.
 - To decide when designing:
-  - what the mark is: the opened word's outline moving to the middle word, a lighter outline, or another sign;
-  - whether the card follows along while turning or changes only once the wheel stops;
-  - how it works with reduced motion, more contrast and forced colors, and whether the keys' moves (which already open the next word at once) need it.
+  - reduced motion: the outline could jump from word to word instead of gliding;
+  - more contrast and forced colors: how the shadow and the outline show;
+  - whether the keys' moves (which already open the next word at once) need it;
+  - what a screen reader hears while the wheel turns: only the word that opens, not every word that passes.
 
 ### URLs, routing and hosting
 

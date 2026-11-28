@@ -1,6 +1,6 @@
 # Tom Drummond: Vocabulary of Emotions
 
-The source for the **Strength** idea in the [roadmap](../ROADMAP.md#strength) (briefly v2; shelved on 2026-11-08).
+The source for the **Strength** idea (briefly v2; shelved on 2026-11-08, and dropped from the [roadmap](../ROADMAP.md) on 2026-11-28).
 
 ## What it is
 

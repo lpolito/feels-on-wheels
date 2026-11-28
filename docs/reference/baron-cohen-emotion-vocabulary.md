@@ -16,4 +16,3 @@ Open access, with credit.
 ## Takeaways for this project
 
 1. **A core's label** is a word at least 75% of 4- to 6-year-olds knew, where the list has it: Scared over Fearful.
-2. **The kids' wheels** can use it to choose words for each age.

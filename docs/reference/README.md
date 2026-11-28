@@ -5,7 +5,7 @@ Notes on the outside sources this project draws on: what each one is, who made i
 | Source | Used for | Notes |
 |---|---|---|
 | Feelings wheel (Willcox 1982; seven-core version by Roberts 2015) and the reference site | The first version's feelings wheel, and its interaction | [core-feelings-wheel.md](core-feelings-wheel.md) |
-| Tom Drummond, Vocabulary of Emotions | Strength (shelved) | [drummond-vocabulary-of-emotions.md](drummond-vocabulary-of-emotions.md) |
+| Tom Drummond, Vocabulary of Emotions | Strength (dropped) | [drummond-vocabulary-of-emotions.md](drummond-vocabulary-of-emotions.md) |
 | Lindsay Braman, Emotion-Sensation Wheel | Body sensations wheel | [braman-emotion-sensation-wheel.md](braman-emotion-sensation-wheel.md) |
 | Nummenmaa and others, bodily maps of emotions (2014, 2018) | Body wheel rework: its places | [nummenmaa-bodily-maps.md](nummenmaa-bodily-maps.md) |
 | Nico Frijda, action tendencies | Body wheel rework: its Urges area | [frijda-action-tendencies.md](frijda-action-tendencies.md) |
@@ -105,7 +105,3 @@ Every source the app's content draws on, credited here and in the root README's 
 - **Baron-Cohen, Golan, Wheelwright, Granader and Hill**, "Emotion word comprehension from 4 to 16 years old", *Frontiers in Evolutionary Neuroscience*, 2010 ([note](baron-cohen-emotion-vocabulary.md)): which feeling words children know.
 - **De Deyne, Navarro, Perfors, Brysbaert and Storms**, "The 'Small World of Words' English word association norms", *Behavior Research Methods*, 2019 ([note](small-world-of-words.md)): which words people link.
 - **Google Books Ngram** ([note](google-books-ngram.md)): how often people write a phrase.
-
-Not credited until the app uses them:
-
-- **Tom Drummond**, "Vocabulary of Emotions", tomdrummond.com: strength levels for feeling words, once strength ships.

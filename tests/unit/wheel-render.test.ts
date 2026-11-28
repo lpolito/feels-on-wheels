@@ -6,7 +6,7 @@ import { overviewCamera, ringFocusCamera, sharedSizes } from '../../src/camera';
 import { buildFillTable, type Palette } from '../../src/render/colors';
 import { createWheelRenderer, type Frame } from '../../src/render/wheel';
 import { drawWidthOf, type Viewport } from '../../src/model/geometry';
-import { LIFT_RADIAL_PX } from '../../src/render/selection';
+import { FLOAT_INSET_RADIAL_PX, LIFT_RADIAL_PX, OUTLINE_PX } from '../../src/render/selection';
 
 const { wheel, locale } = loadData();
 const SHARED = sharedSizes(loadData().wheels);
@@ -26,6 +26,8 @@ type StrokeRec = { style: string; lineWidth: number; arcs: Arc[] };
 interface Rec {
   fills: string[]; strokes: string[]; texts: string[]; fonts: string[]; shadowSets: number;
   strokeLog: StrokeRec[];
+  /** One fill call: its style and the arcs in its path. */
+  fillLog: { style: string; arcs: Arc[] }[];
   /** The transform's translation (e, f) at each fillText. */
   textAt: { text: string; e: number; f: number }[];
 }
@@ -40,7 +42,7 @@ function fakeWidth(text: string, font: string): number {
 }
 
 function fakeCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; rec: Rec } {
-  const rec: Rec = { fills: [], strokes: [], texts: [], fonts: [], shadowSets: 0, strokeLog: [], textAt: [] };
+  const rec: Rec = { fills: [], strokes: [], texts: [], fonts: [], shadowSets: 0, strokeLog: [], fillLog: [], textAt: [] };
   const state = {
     fillStyle: '', strokeStyle: '', font: '10px sans-serif', globalAlpha: 1, lineWidth: 1, textAlign: 'start', textBaseline: 'alphabetic',
     lineJoin: 'miter', lineCap: 'butt', shadowBlur: 0, shadowColor: 'transparent', shadowOffsetX: 0, shadowOffsetY: 0,
@@ -53,7 +55,10 @@ function fakeCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2
     beginPath: () => { path = []; },
     arc: (_x: number, _y: number, r: number, a0: number, a1: number) => { path.push({ r, a0, a1 }); },
     setTransform: (_a: number, _b: number, _c: number, _d: number, e: number, f: number) => { tf = { e, f }; },
-    fill: () => rec.fills.push(state.fillStyle),
+    fill: () => {
+      rec.fills.push(state.fillStyle);
+      rec.fillLog.push({ style: state.fillStyle, arcs: path.slice() });
+    },
     stroke: () => {
       rec.strokes.push(state.strokeStyle);
       rec.strokeLog.push({ style: state.strokeStyle, lineWidth: state.lineWidth, arcs: path.slice() });
@@ -536,5 +541,101 @@ describe('the canvas under the column (spec v2.2 §3.1)', () => {
       return r.stats.labelsByRing[2]!;
     };
     expect(outerLabels({ ...vp, drawWidth: 1000 })).toBeGreaterThan(outerLabels(vp));
+  });
+});
+
+describe('spin preview', () => {
+  const forced: Palette = { ...palette, bg: 'Canvas', fg: 'CanvasText', gap: 'CanvasText', focus: 'Highlight', outline: 'Highlight', forced: true };
+  const annoyed = layout.byPath.get('angry/annoyed')!;
+  const ring1 = layout.rings[1]!;
+  const next = ring1.segments[ring1.segments.indexOf(annoyed) + 1]!;
+  const cam = ringFocusCamera(layout, 1, desk, -layout.segments[annoyed]!.mid, { remPx: 16, portrait: false, rest: 'whole' as const, openedY: null, sideCoreWidth: SHARED.coreWidth });
+  const R = desk.radius * cam.scale;
+  const lit = litMask(layout, annoyed);
+  const edgesOf = (i: number) => ({ a0: layout.segments[i]!.start, a1: layout.segments[i]!.end });
+  const opened = (o: Partial<Frame> = {}): Frame => frame(desk, { cam, mode: 'ring', ring: 1, selected: annoyed, opened: true, lit, prevLit: lit, ...o });
+  const run = (f: Frame, pal: Palette = palette, l = layout, tbl = table) => {
+    const { canvas, ctx, rec } = fakeCanvas();
+    const r = createWheelRenderer(canvas, l, ctx);
+    r.setColors(tbl, pal);
+    r.resize(desk.width, desk.height, 1);
+    r.draw(f);
+    return { r, rec };
+  };
+  const flat = () => opened({ preview: { segment: next, edges: edgesOf(next) }, flatT: 1 });
+
+  test('a preview draws one inset outline and no outline on the opened word', () => {
+    const { r, rec } = run(flat());
+    const inks = rec.strokeLog.filter((x) => x.style === palette.outline && x.lineWidth === OUTLINE_PX);
+    expect(inks).toHaveLength(1);
+    const radii = inks[0]!.arcs.map((a) => a.r).sort((a, b) => a - b);
+    expect(radii[0]).toBeCloseTo(ring1.inner * R + FLOAT_INSET_RADIAL_PX, 6);
+    expect(radii[1]).toBeCloseTo(ring1.outer * R - FLOAT_INSET_RADIAL_PX, 6);
+    expect(r.stats.floatingOutline).toBe(true);
+    expect(r.stats.flatT).toBe(1);
+  });
+
+  test('flat: the opened word is drawn in its ring, with no lift and no shadow on it', () => {
+    const { rec } = run(flat());
+    const own = rec.fillLog.filter((x) => x.style === table.fill('angry', 1, true));
+    expect(own).toHaveLength(1);
+    for (const a of own[0]!.arcs) {
+      expect(a.r).toBeGreaterThanOrEqual(ring1.inner * R - 1e-6);
+      expect(a.r).toBeLessThanOrEqual(ring1.outer * R + 1e-6);
+    }
+    // The floating outline's only.
+    expect(rec.shadowSets).toBe(1);
+  });
+
+  test('the word at 3 o\'clock and the word you had open have bold labels', () => {
+    const { rec } = run(flat());
+    const bold = rec.texts.filter((_, k) => rec.fonts[k]!.startsWith('800 '));
+    expect(bold).toHaveLength(2);
+    expect(bold).toContain(wheelCellLabel(layout.segments[annoyed]!.node));
+    expect(bold).toContain(wheelCellLabel(layout.segments[next]!.node));
+  });
+
+  test('a bold label at 3 o\'clock fits its cell', () => {
+    const body = buildLayout(loadData().wheels.find((w) => w.id === 'body')!);
+    const bodyPalette: Palette = {
+      ...palette,
+      hues: { ...palette.hues, head: '#7a243b', throat: '#387078', shoulders: '#5c4221', hands: '#546286', chest: '#7d7413', stomach: '#0179a3', 'whole-body': '#7d3b75', urges: '#775064' },
+    };
+    const bodyTable = buildFillTable(bodyPalette, 3, 'light');
+    const ring = body.rings[0]!;
+    const sel = ring.segments[0]!;
+    const bodyLit = litMask(body, sel);
+    for (const i of ring.segments.slice(1)) {
+      const c = ringFocusCamera(body, 0, desk, -body.segments[i]!.mid, { remPx: 16, portrait: false, rest: 'whole' as const, openedY: null, sideCoreWidth: SHARED.coreWidth });
+      const f = frame(desk, { cam: c, mode: 'ring', ring: 0, selected: sel, opened: true, lit: bodyLit, prevLit: bodyLit, preview: { segment: i, edges: { a0: body.segments[i]!.start, a1: body.segments[i]!.end } }, flatT: 1 });
+      const { rec } = run(f, bodyPalette, body, bodyTable);
+      const text = wheelCellLabel(body.segments[i]!.node);
+      const lines = rec.texts.flatMap((t, k) => (rec.fonts[k]!.startsWith('800 ') && (t === text || text.includes(t)) ? [fakeWidth(t, rec.fonts[k]!)] : []));
+      expect(lines.length, text).toBeGreaterThan(0);
+      const box = (ring.outer - ring.inner) * desk.radius * c.scale - 2 * 6;
+      for (const w of lines) expect(w, text).toBeLessThanOrEqual(box + 1e-6);
+    }
+  });
+
+  test('forced colors: no shadow on the floating outline', () => {
+    const { r, rec } = run(flat(), forced, layout, buildFillTable(forced, 3, 'light'));
+    expect(rec.shadowSets).toBe(0);
+    expect(rec.strokeLog.filter((x) => x.lineWidth === OUTLINE_PX).map((x) => x.style)).toEqual(['Highlight']);
+    expect(r.stats.floatingOutline).toBe(true);
+  });
+
+  test('no preview: today\'s opened drawing, unchanged', () => {
+    const before = run(opened({ pulseT: 0.5 })).rec;
+    const after = run(opened({ pulseT: 0.5, preview: null, flatT: 0 }));
+    expect(after.rec.strokeLog).toEqual(before.strokeLog);
+    expect(after.rec.fills).toEqual(before.fills);
+    expect(after.rec.textAt).toEqual(before.textAt);
+    expect(after.r.stats.floatingOutline).toBe(false);
+  });
+
+  test('half-way lift', () => {
+    const { rec } = run(opened({ flatT: 0.5 }));
+    const outer = Math.max(...rec.strokeLog.filter((x) => x.style === palette.outline && x.lineWidth === OUTLINE_PX).flatMap((x) => x.arcs.map((a) => a.r)));
+    expect(outer).toBeCloseTo(ring1.outer * R + LIFT_RADIAL_PX / 2, 6);
   });
 });

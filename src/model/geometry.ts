@@ -31,7 +31,7 @@ export function normAngle(a: number): number {
 }
 
 /** Signed difference a − b wrapped to (−π, π]. */
-function angleDiff(a: number, b: number): number {
+export function angleDiff(a: number, b: number): number {
   const d = normAngle(a - b);
   return d > Math.PI ? d - TAU : d;
 }

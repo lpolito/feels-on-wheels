@@ -5,6 +5,7 @@ import { announceFor, createA11yTree, type A11yTree } from './a11y/tree';
 import { createCameraController, isPortrait, openedHalfHeight, restView, sharedSizes, type CameraController, type CameraOpts } from './camera';
 import { createController, type Controller } from './controller';
 import { glideDone, glideStep, type Edges } from './model/glide';
+import { flatAt, LIFT_MS, progressAt } from './model/lift';
 import { t, wheelText } from './i18n';
 import { attachGestures } from './input/gestures';
 import { keyTarget, routeKey } from './input/route';
@@ -33,9 +34,6 @@ import './ui/wheel-switch';
 
 const FADE_MS = 150;
 const PULSE_MS = 180;
-/** Spin preview spec §2.4: how long the opened word takes to go flat, and to lift again. */
-const LIFT_MS = 150;
-const easeOut = (t: number): number => 1 - (1 - t) ** 3;
 
 const $ = <T extends Element>(sel: string): T => document.querySelector<T>(sel)!;
 // Keys and focus spec: the app's own focus moves draw no ring after a tap (src/a11y/focus.ts).
@@ -117,6 +115,8 @@ let glideEdges: Edges | null = null;
 let lastFrameAt = 0;
 let previewing = false;
 let liftStart = -Infinity;
+let lastFlat = 0;
+let wasPreviewing = false;
 let pulseStart = -Infinity;
 /** URL redesign spec §3: About is showing. The wheel is hidden as it was, keeps its state and doesn't draw. */
 let onAbout = false;
@@ -170,7 +170,8 @@ function frame(): void {
   const now = performance.now();
   const fadeT = reducedMotion.matches ? 1 : Math.min(1, (now - fadeStart) / FADE_MS);
   const pulseT = reducedMotion.matches ? 1 : Math.min(1, (now - pulseStart) / PULSE_MS);
-  const dt = lastFrameAt === 0 ? 0 : now - lastFrameAt;
+  // The loop idles between spins, so a gap since the last frame is not a frame's worth of time.
+  const dt = wasPreviewing && lastFrameAt !== 0 ? Math.min(now - lastFrameAt, 50) : 0;
   lastFrameAt = now;
   const seg = controller.preview();
   let preview: { segment: number; edges: Edges } | null = null;
@@ -185,12 +186,13 @@ function frame(): void {
   } else glideEdges = null;
   if ((seg !== null) !== previewing) {
     previewing = seg !== null;
-    // Starting mid-ease keeps the lift where it is instead of jumping.
-    const p = Math.min(1, (now - liftStart) / LIFT_MS);
-    liftStart = p < 1 ? now - (1 - p) * LIFT_MS : now;
+    // Restart the ease from the flatness the lift has now, on the new direction's curve, so a reversal never pops.
+    liftStart = now - progressAt(previewing, lastFlat) * LIFT_MS;
   }
   const liftP = reducedMotion.matches ? 1 : Math.min(1, (now - liftStart) / LIFT_MS);
-  const flatT = previewing ? easeOut(liftP) : 1 - easeOut(liftP);
+  const flatT = flatAt(previewing, liftP);
+  lastFlat = flatT;
+  wasPreviewing = seg !== null;
   const t0 = TEST ? now : 0;
   renderer.draw({
     cam: camera.current, vp, lit, prevLit, fadeT, pulseT,
@@ -392,6 +394,7 @@ function onState(s: State, prev: State, a: Action): void {
     // A newly opened word starts fully lifted.
     previewing = false;
     liftStart = -Infinity;
+    lastFlat = 0;
   }
   const message = announceFor(layout, prev, s);
   if (message) announce(message);

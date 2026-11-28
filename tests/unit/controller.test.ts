@@ -1087,6 +1087,62 @@ describe('spin preview (spin preview spec)', () => {
     expect(ctl.preview()).toBeNull();
   });
 
+  describe('clears an active preview', () => {
+    const startPreview = (): { x: number; y: number } => {
+      setup(opened(irritable));
+      step(1000);
+      const p = screenOf(idx(irritable));
+      ctl.handle([{ type: 'scroll', dy: 40 }]);
+      expect(ctl.preview()).not.toBeNull();
+      return p;
+    };
+
+    test('a pinch', () => {
+      const p = startPreview();
+      ctl.handle([{ type: 'pinch', cx: p.x, cy: p.y, scale: 1.1 }]);
+      expect(ctl.preview()).toBeNull();
+    });
+
+    test('a ring-view swipe', () => {
+      startPreview();
+      ctl.handle([{ type: 'swipe', dir: 'left', vx: -500, vy: 0 }]);
+      expect(ctl.preview()).toBeNull();
+    });
+
+    test('a double tap', () => {
+      startPreview();
+      ctl.handle([{ type: 'doubleTap', ...missPoint() }]);
+      expect(ctl.preview()).toBeNull();
+    });
+
+    test('a store action other than settled', () => {
+      startPreview();
+      store.dispatch({ type: 'step', delta: 1 });
+      expect(ctl.preview()).toBeNull();
+    });
+  });
+
+  test('with reduced motion, the preview ends and the word at 3 o\'clock opens', () => {
+    now = 0; queue = new Map(); nextId = 1;
+    store = createStore(layout, opened(irritable));
+    camera = createCameraController({
+      now: () => now,
+      raf: (cb) => { const id = nextId++; queue.set(id, cb); return id; },
+      caf: (id) => { queue.delete(id); },
+      reducedMotion: () => true,
+    });
+    ctl = createController(layout, store, camera, desk, opts);
+    step(50);
+    const ring = layout.segments[idx(irritable)]!.ring;
+    for (let n = 0; n < 6; n++) ctl.handle([{ type: 'scroll', dy: 40 }]);
+    expect(ctl.preview()).not.toBeNull();
+    ctl.handle([{ type: 'scrollEnd' }]);
+    step(100);
+    expect(ctl.preview()).toBeNull();
+    expect(store.get().opened).toBe(true);
+    expect(store.get().selected).toBe(segmentAt(layout, ring, normAngle(-camera.current.rotation)));
+  });
+
   test('the whole wheel never previews', () => {
     ctl.handle([{ type: 'scroll', dy: 40 }]);
     expect(ctl.preview()).toBeNull();

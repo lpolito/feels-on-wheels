@@ -20,6 +20,11 @@ export interface Controller {
   playIntro(): void;
   /** The core word at 3 o'clock where the wheel is headed (the camera's target rotation), for a key pressed from nothing. */
   coreAtThree(): number;
+  /**
+   * The segment at 3 o'clock while the user turns a ring view with a word open (the word that opens when the wheel
+   * stops), else null. Spin preview spec §2.4, §3.
+   */
+  preview(): number | null;
   readonly camera: CameraController;
 }
 
@@ -56,6 +61,8 @@ export function createController(
   let lastTapHit: number | null = null;
   /** A user spin is in flight in a ring view: its settle picks the word at 3 o'clock. */
   let userSpin = false;
+  /** A user turn (a drag, a scroll, then its fling) is under way in a ring view with a word open. */
+  let previewing = false;
   /**
    * Where the user's last fling (a spin, in any view) aims the rotation. Only while the camera still heads there is
    * the wheel "spinning", so a tap means "stop here" (v1.1 §3); the app's own moves (opening, closing, the keys'
@@ -118,6 +125,7 @@ export function createController(
     if (zoom) return;
     camera.stop();
     userSpin = false;
+    previewing = false;
     zoom = { startScale: cam.scale, base: { ...cam }, ax: x, ay: y, x, y };
   }
 
@@ -154,7 +162,10 @@ export function createController(
 
   store.subscribe((s, prev, a) => {
     // Anything but the spin's own settle re-targets the camera, so a later settle from that spin is stale.
-    if (a.type !== 'settled') userSpin = false;
+    if (a.type !== 'settled') {
+      userSpin = false;
+      previewing = false;
+    }
     if (zoom) return; // endZoom springs to rest itself.
     const viewChanged = s.view.mode !== prev.view.mode || ringOf(s) !== ringOf(prev);
     if (viewChanged) {
@@ -177,6 +188,7 @@ export function createController(
 
   camera.onSettle(() => {
     turning = false;
+    previewing = false;
     if (cyAfterTurn) {
       cyAfterTurn = false;
       if (ringOf(store.get()) !== null && !zoom) camera.animateTo({ cy: restingCamera(store.get()).cy });
@@ -198,6 +210,7 @@ export function createController(
         // action sends it, so the wheel never stops part-way zoomed.
         if (wasMoving) camera.stop();
         userSpin = false;
+        previewing = false;
         beforeLastTap = s;
         const hit = hitTest(layout, cam, vp, i.x, i.y);
         lastTapHit = hit;
@@ -215,6 +228,7 @@ export function createController(
         return;
       }
       case 'doubleTap': {
+        previewing = false;
         const before = beforeLastTap ?? s;
         const hit = beforeLastTap ? lastTapHit : hitTest(layout, cam, vp, i.x, i.y);
         beforeLastTap = null;
@@ -242,6 +256,7 @@ export function createController(
           if (d > Math.PI) d -= TAU;
           if (d < -Math.PI) d += TAU;
           rotateBy(d);
+          if (ring !== null && s.opened) previewing = true;
         }
         last = { x: i.x, y: i.y };
         return;
@@ -255,6 +270,7 @@ export function createController(
       }
       case 'swipe': {
         dragAxis = null;
+        if (ring !== null) previewing = false;
         if (ring === null) {
           fling(angularVelocity(i.vx, i.vy));
           return;
@@ -285,6 +301,7 @@ export function createController(
       case 'scroll':
         grab();
         rotateBy(ring === null ? -i.dy * WHEEL_SCROLL_RATE : -i.dy / radiusPx(ring));
+        if (ring !== null && s.opened) previewing = true;
         return;
       case 'scrollEnd':
         fling(0);
@@ -315,6 +332,7 @@ export function createController(
     if (unchanged) return;
     // Every path below jumps, which ends any move without a settle.
     turning = false;
+    previewing = false;
     vp = next;
     opts = o;
     const s = store.get();
@@ -353,6 +371,10 @@ export function createController(
 
   return {
     camera,
+    preview() {
+      const ring = ringOf(store.get());
+      return previewing && ring !== null ? centered(ring) : null;
+    },
     coreAtThree: () => segmentAt(layout, 0, normAngle(-camera.target.rotation)),
     handle(intents) {
       for (const i of intents) handleOne(i);

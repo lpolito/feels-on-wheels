@@ -996,3 +996,110 @@ describe('keys from nothing', () => {
     expect(camera.target.rotation).toBeCloseTo(rotationToCenter(layout.segments[x]!, before), 9);
   });
 });
+
+describe('spin preview (spin preview spec)', () => {
+  const irritable = 'angry/annoyed/irritable';
+  const atThree = (ring: number): number => segmentAt(layout, ring, normAngle(-camera.current.rotation));
+
+  test('null at rest, opened or not', () => {
+    expect(ctl.preview()).toBeNull();
+    setup(opened(irritable));
+    step(1000);
+    expect(ctl.preview()).toBeNull();
+  });
+
+  test('a scroll in a ring view previews the word at 3 o\'clock', () => {
+    setup(opened(irritable));
+    step(1000);
+    const ring = layout.segments[idx(irritable)]!.ring;
+    const before = store.get();
+    ctl.handle([{ type: 'scroll', dy: 40 }]);
+    expect(ctl.preview()).toBe(atThree(ring));
+    const first = ctl.preview();
+    for (let n = 0; n < 40 && ctl.preview() === first; n++) ctl.handle([{ type: 'scroll', dy: 40 }]);
+    expect(ctl.preview()).not.toBe(first);
+    expect(ctl.preview()).toBe(atThree(ring));
+    expect(store.get()).toBe(before);
+  });
+
+  test('it ends when the spin settles, and that word opens', () => {
+    setup(opened(irritable));
+    step(1000);
+    for (let n = 0; n < 6; n++) ctl.handle([{ type: 'scroll', dy: 40 }]);
+    const last = ctl.preview();
+    expect(last).not.toBeNull();
+    ctl.handle([{ type: 'scrollEnd' }]);
+    step(1500);
+    expect(ctl.preview()).toBeNull();
+    expect(store.get().selected).toBe(last);
+  });
+
+  test('a drag that settles on the same word ends the preview without a state change', () => {
+    setup(opened(irritable));
+    step(1000);
+    const before = store.get();
+    const p = screenOf(idx(irritable));
+    ctl.handle([
+      { type: 'dragStart', x: p.x, y: p.y, axis: 'y' },
+      { type: 'drag', x: p.x, y: p.y + 3, dx: 0, dy: 3 },
+    ]);
+    expect(ctl.preview()).toBe(idx(irritable));
+    ctl.handle([{ type: 'dragEnd', vx: 0, vy: 0 }]);
+    step(1000);
+    expect(ctl.preview()).toBeNull();
+    expect(store.get()).toBe(before);
+  });
+
+  test('a tap ends the preview at once', () => {
+    setup(opened(irritable));
+    step(1000);
+    for (let n = 0; n < 6; n++) ctl.handle([{ type: 'scroll', dy: 40 }]);
+    ctl.handle([{ type: 'scrollEnd' }]);
+    step(30);
+    expect(camera.moving).toBe(true);
+    expect(ctl.preview()).not.toBeNull();
+    const miss = missPoint();
+    ctl.handle([{ type: 'tap', ...miss }]);
+    expect(ctl.preview()).toBeNull();
+    step(1500);
+    expect(store.get().selected).toBe(idx(irritable));
+    expect(store.get().opened).toBe(true);
+    expect(offCenter(idx(irritable))).toBeLessThan(1e-9);
+  });
+
+  test('swipes, pinches and keys never preview', () => {
+    setup(opened(irritable));
+    step(1000);
+    const p = screenOf(idx(irritable));
+    ctl.handle([
+      { type: 'dragStart', x: p.x, y: p.y, axis: 'x' },
+      { type: 'drag', x: p.x + 20, y: p.y, dx: 20, dy: 0 },
+    ]);
+    expect(ctl.preview()).toBeNull();
+    ctl.handle([{ type: 'swipe', dir: 'left', vx: -500, vy: 0 }]);
+    expect(ctl.preview()).toBeNull();
+    step(1000);
+    ctl.handle([{ type: 'pinch', cx: p.x, cy: p.y, scale: 1.1 }]);
+    expect(ctl.preview()).toBeNull();
+    ctl.handle([{ type: 'pinchEnd' }]);
+    step(1000);
+    store.dispatch({ type: 'step', delta: 1 });
+    expect(ctl.preview()).toBeNull();
+  });
+
+  test('the whole wheel never previews', () => {
+    ctl.handle([{ type: 'scroll', dy: 40 }]);
+    expect(ctl.preview()).toBeNull();
+  });
+
+  test('a resize mid-spin ends the preview', () => {
+    setup(opened(irritable));
+    step(1000);
+    for (let n = 0; n < 6; n++) ctl.handle([{ type: 'scroll', dy: 40 }]);
+    ctl.handle([{ type: 'scrollEnd' }]);
+    step(30);
+    expect(ctl.preview()).not.toBeNull();
+    ctl.setViewport(phoneVp, phoneOpts);
+    expect(ctl.preview()).toBeNull();
+  });
+});

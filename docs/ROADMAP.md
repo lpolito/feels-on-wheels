@@ -33,7 +33,7 @@ Each change is used before the next one is designed. When Lucas picks an idea to
 | Sideways tablets and computers: the core word stays in view with a middle word open, and opening a core word zooms in a little more | Shipped 2026-11-19 | [spec](superpowers/specs/2026-11-18-feels-on-wheels-sideways-zoom-design.md), [plan](superpowers/plans/2026-11-19-feels-on-wheels-sideways-zoom.md), [changes](superpowers/specs/2026-11-18-feels-on-wheels-sideways-zoom-changes.md) |
 | <a id="an-opinionated-feelings-wheel"></a>An opinionated feelings wheel: six cores like a color wheel, 162 words chosen by rules and research, plain-language cards, the body wheel repaired to match, and the rules beside the data | Shipped 2026-11-26 | [spec](superpowers/specs/2026-11-26-feels-on-wheels-opinionated-wheel-design.md), [plan](superpowers/plans/2026-11-26-feels-on-wheels-opinionated-wheel.md), [changes](superpowers/specs/2026-11-26-feels-on-wheels-opinionated-wheel-changes.md) |
 | Even label sizes: every label in a ring at one size, and with a word opened, dragging follows the finger wherever you grab | Shipped 2026-11-27 | [spec](superpowers/specs/2026-11-27-feels-on-wheels-even-labels-and-drag-design.md), [plan](superpowers/plans/2026-11-27-feels-on-wheels-even-labels-and-drag.md), [changes](superpowers/specs/2026-11-27-feels-on-wheels-even-labels-and-drag-changes.md) |
-| Show which word will open after a spin: a floating outline that glides to the word in the middle | Spec approved 2026-11-28 | [spec](superpowers/specs/2026-11-28-feels-on-wheels-spin-preview-design.md), [plan](superpowers/plans/2026-11-28-feels-on-wheels-spin-preview.md) |
+| <a id="show-which-word-will-open-after-a-spin"></a>Show which word will open after a spin: a floating outline that glides to the word in the middle | Shipped 2026-11-28 | [spec](superpowers/specs/2026-11-28-feels-on-wheels-spin-preview-design.md), [plan](superpowers/plans/2026-11-28-feels-on-wheels-spin-preview.md) |
 
 ## Ideas
 
@@ -48,7 +48,6 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
 | ["Did you mean" on not found](#did-you-mean-on-not-found) | URLs, routing and hosting | Idea |
 | [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Idea |
-| [Show which word will open after a spin](#show-which-word-will-open-after-a-spin) | [Moving around the wheel](#moving-around-the-wheel) | Spec approved |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
 These are what Lucas asked for. Each idea's brainstorm starts here. The sources named below are described in [reference/](reference/README.md).
@@ -96,15 +95,6 @@ Left open when the [opinionated feelings wheel](superpowers/specs/2026-11-26-fee
   - whether each one links to its word on the feelings wheel, like the feelings they're nested under;
   - how long the card gets, since a core feeling can have several middle-ring words, and how the list reads to a screen reader.
 - Example: on the body wheel, Overwhelmed (a middle word) is under several sensations; its card would also list Burned out and Pressured, the words under it on the feelings wheel.
-
-### Moving around the wheel
-
-#### Show which word will open after a spin
-
-- Lucas, 2026-11-27, on phones: with a word opened, a drag, swipe or scroll turns the wheel, and when it stops, the word in the middle of the screen opens (`settled` in `src/controller.ts`). Nothing shows that's about to happen: the opened word's outline turns away with the wheel, and the new word only lights up once the wheel has stopped.
-- Idea: while the wheel turns, mark the word that would open if it stopped now, so it's clear the opened word is about to change.
-- **Chosen design** (Lucas, 2026-11-28, from eight mocked-up options): a floating outline that glides from word to word. Settled in its [spec](superpowers/specs/2026-11-28-feels-on-wheels-spin-preview-design.md), including reduced motion, contrast, the keys, screen readers, and where it applies.
-- Ruled out (all mocked up): moving the full outline and color to the middle word at once, a fixed window across the wheel, pointers at the middle, a card that follows along, a card that shrinks to a bar, a dashed outline on the old word with a Back pill after, and spinning to browse with a tap to open.
 
 ### URLs, routing and hosting
 

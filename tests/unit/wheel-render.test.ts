@@ -651,10 +651,20 @@ describe('spin preview', () => {
     const preview = { segment: next, edges: edgesOf(next) };
     const lifted = openedBold(run(opened({ preview, flatT: 0 })).rec);
     const flatLines = openedBold(run(opened({ preview, flatT: 1 })).rec);
-    const mid = openedBold(run(opened({ preview, flatT: 0.75 })).rec);
     expect(lifted[0]!.px, 'the lifted label is bigger, or this checks nothing').toBeGreaterThan(flatLines[0]!.px);
-    expect(mid.map((x) => x.t)).toEqual(flatLines.map((x) => x.t));
-    for (const x of mid) expect(x.px).toBeLessThanOrEqual(flatLines[0]!.px);
+    // Over the first half the opened lines shrink toward the flat size; from half way the flat lines take over.
+    let last = lifted[0]!.px;
+    for (const flatT of [0.25, 0.49, 0.5, 0.75]) {
+      const mid = openedBold(run(opened({ preview, flatT })).rec);
+      const own = flatT < 0.5 ? lifted : flatLines;
+      expect(mid.map((x) => x.t), `flatT ${flatT}`).toEqual(own.map((x) => x.t));
+      for (const x of mid) {
+        expect(x.px, `flatT ${flatT}`).toBeLessThanOrEqual(own[0]!.px);
+        expect(x.px, `flatT ${flatT}`).toBeGreaterThanOrEqual(flatLines[0]!.px);
+        expect(x.px, `flatT ${flatT}, never growing`).toBeLessThanOrEqual(last);
+      }
+      last = mid[0]!.px;
+    }
   });
 
   test('keyboard focus: the floating outline takes the focus color', () => {

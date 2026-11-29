@@ -208,6 +208,8 @@ export interface CameraController {
   /** Where the spring is heading (a fling's destination); equal to `current` at rest. */
   readonly target: Camera;
   readonly moving: boolean;
+  /** A frame is queued, and it will call the onFrame subscribers. */
+  readonly framePending: boolean;
   jump(c: Camera): void;
   animateTo(c: Partial<Camera>, velocity?: Partial<Camera>): void;
   fling(rotationVelocity: number, snapRing: number | null, layout: Layout): void;
@@ -303,6 +305,9 @@ export function createCameraController(deps: {
     target,
     get moving() {
       return springing;
+    },
+    get framePending() {
+      return rafId !== null;
     },
     jump(c) {
       for (const k of KEYS) {

@@ -395,6 +395,19 @@ describe('camera controller', () => {
     expect(frames).toBeGreaterThan(10);
   });
 
+  test('framePending is true from a queued frame until it runs, and again while a spring keeps going', () => {
+    expect(cam.framePending).toBe(false);
+    cam.jump({ scale: 1, rotation: 0.1, cx: 0, cy: 0 });
+    expect(cam.framePending).toBe(true);
+    step(17);
+    expect(cam.framePending).toBe(false);
+    cam.animateTo({ rotation: 0.3 });
+    step(50);
+    expect(cam.framePending).toBe(true);
+    cam.stop();
+    expect(cam.framePending).toBe(false);
+  });
+
   test('target equals the fling destination while moving and current at rest', () => {
     cam.fling(3, 1, layout);
     step(30);

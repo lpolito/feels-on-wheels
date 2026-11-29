@@ -84,6 +84,32 @@ test.describe('switching wheels (desktop)', () => {
     expect(new URL(page.url()).pathname).toBe('/body');
   });
 
+  test('spin preview: Back across wheels mid-drag draws the new wheel\'s opened word lifted', async ({ page }) => {
+    await open(page, '/body/chest/racing-heart');
+    await switchButton(page, 'Feelings').click();
+    await idle(page);
+    // In the app, not a reload, so Back below remounts the Body wheel.
+    await tapPath(page, 'angry');
+    await tapPath(page, 'angry');
+    expect(await state(page)).toMatchObject({ opened: true });
+    const box = (await page.locator('#wheel').boundingBox())!;
+    const x = box.x + box.width * 0.4;
+    await page.mouse.move(x, box.y + box.height * 0.3);
+    await page.mouse.down();
+    await page.mouse.move(x, box.y + box.height * 0.5, { steps: 6 });
+    await expect.poll(() => page.evaluate(() => window.__fw.flatT())).toBeGreaterThan(0);
+    await page.evaluate(() => { history.go(-2); });
+    // The new wheel's first frames: no outline floats, and its opened word is not left easing up from flat.
+    const first = await page.waitForFunction(
+      () => window.__fw.wheel() === 'body' && { flatT: window.__fw.flatT(), outline: window.__fw.floatingOutline() },
+      undefined, { polling: 'raf' },
+    );
+    expect(await first.jsonValue()).toEqual({ flatT: 0, outline: false });
+    await page.mouse.up();
+    await idle(page);
+    expect(await selectedPath(page)).toBe('chest/racing-heart');
+  });
+
   test('final review #2: Back across wheels keeps keyboard focus in the tree', async ({ page }) => {
     await open(page, '/body/chest/racing-heart');
     await switchButton(page, 'Feelings').click();

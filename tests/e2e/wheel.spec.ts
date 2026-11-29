@@ -695,8 +695,12 @@ test.describe('phone', () => {
     await page.mouse.move(p.x, p.y);
     await page.mouse.down();
     await page.mouse.move(p.x, p.y + 12, { steps: 3 });
-    // Held still past the velocity window, so the release doesn't fling.
-    await page.waitForTimeout(150);
+    // Held still past the velocity window, so the release doesn't fling. Even this small a turn floats the outline
+    // and eases the opened word flat while it's held.
+    const held = Date.now();
+    await expect.poll(() => page.evaluate(() => window.__fw.floatingOutline())).toBe(true);
+    await expect.poll(() => page.evaluate(() => window.__fw.flatT())).toBeGreaterThan(0);
+    await page.waitForTimeout(Math.max(0, 150 - (Date.now() - held)));
     await page.mouse.up();
     await idle(page);
     expect(await selectedPath(page)).toBe('angry/annoyed');

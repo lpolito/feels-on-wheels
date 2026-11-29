@@ -116,7 +116,6 @@ let lastFrameAt = 0;
 let previewing = false;
 let liftStart = -Infinity;
 let lastFlat = 0;
-let wasPreviewing = false;
 let pulseStart = -Infinity;
 /** URL redesign spec §3: About is showing. The wheel is hidden as it was, keeps its state and doesn't draw. */
 let onAbout = false;
@@ -171,7 +170,7 @@ function frame(): void {
   const fadeT = reducedMotion.matches ? 1 : Math.min(1, (now - fadeStart) / FADE_MS);
   const pulseT = reducedMotion.matches ? 1 : Math.min(1, (now - pulseStart) / PULSE_MS);
   // The loop idles between spins, so a gap since the last frame is not a frame's worth of time.
-  const dt = wasPreviewing && lastFrameAt !== 0 ? Math.min(now - lastFrameAt, 50) : 0;
+  const dt = glideEdges !== null && lastFrameAt !== 0 ? Math.min(now - lastFrameAt, 50) : 0;
   lastFrameAt = now;
   const seg = controller.preview();
   let preview: { segment: number; edges: Edges } | null = null;
@@ -192,7 +191,6 @@ function frame(): void {
   const liftP = reducedMotion.matches ? 1 : Math.min(1, (now - liftStart) / LIFT_MS);
   const flatT = flatAt(previewing, liftP);
   lastFlat = flatT;
-  wasPreviewing = seg !== null;
   const t0 = TEST ? now : 0;
   renderer.draw({
     cam: camera.current, vp, lit, prevLit, fadeT, pulseT,
@@ -208,7 +206,13 @@ function frame(): void {
 }
 
 function requestDraw(): void {
-  if (pendingDraw === 0) pendingDraw = requestAnimationFrame(frame);
+  if (pendingDraw === 0) pendingDraw = requestAnimationFrame(drawQueued);
+}
+
+/** A camera frame queued for this vsync draws it, so the queued draw gives way rather than drawing it twice. */
+function drawQueued(): void {
+  if (camera.framePending) pendingDraw = 0;
+  else frame();
 }
 
 /** Draw in this task: resizing clears the canvas, and waiting a frame would paint it blank. */
@@ -448,6 +452,11 @@ function mount(next: Layout, initial: State, intro: boolean): void {
   prevLit = lit;
   fadeStart = -Infinity;
   pulseStart = -Infinity;
+  // A wheel switched to mid-spin starts with no outline and its opened word fully lifted.
+  glideEdges = null;
+  previewing = false;
+  liftStart = -Infinity;
+  lastFlat = 0;
   tree = createA11yTree(freshTreeRoot(), layout, dispatch, () => controller.coreAtThree());
   camera.onSettle(() => {
     tree.rest();

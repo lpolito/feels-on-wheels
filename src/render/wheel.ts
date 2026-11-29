@@ -46,7 +46,8 @@ export interface WheelRenderer {
 const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 /** The regular label font, shared with the sprite cache. */
 export const labelFont = (px: number): string => `600 ${px}px ${FONT_STACK}`;
-const LABEL_PAD = 6;
+/** A label's clearance from its cell's inner and outer edges. */
+export const LABEL_PAD = 6;
 const MEASURE_PX = 100;
 /** The word each size's extra tracking is read from. */
 const TRACK_REF = 'Hamburgefonstiv';
@@ -253,6 +254,19 @@ export function createWheelRenderer(
     stats.labelsDrawn++;
   }
 
+  /** The one drop shadow, at `scale` of its blur and offset. */
+  function setShadow(scale: number): void {
+    g.shadowColor = SHADOW.color;
+    g.shadowBlur = SHADOW.blur * scale;
+    g.shadowOffsetY = SHADOW.offsetY * scale;
+  }
+
+  function clearShadow(): void {
+    g.shadowBlur = 0;
+    g.shadowOffsetY = 0;
+    g.shadowColor = 'transparent';
+  }
+
   /**
    * Two-tone outline: ink on the edge, a gap-colored line just inside it. The line sits a fixed distance inside
    * every edge (spec v1.2 §4.4): each arc gets its own angular inset, distance / radius, so the sides stay
@@ -262,17 +276,9 @@ export function createWheelRenderer(
     sector(cx, cy, r0, r1, a0, a1);
     g.lineWidth = OUTLINE_PX;
     g.strokeStyle = ink;
-    if (shadow) {
-      g.shadowColor = SHADOW.color;
-      g.shadowBlur = SHADOW.blur;
-      g.shadowOffsetY = SHADOW.offsetY;
-    }
+    if (shadow) setShadow(1);
     g.stroke();
-    if (shadow) {
-      g.shadowBlur = 0;
-      g.shadowOffsetY = 0;
-      g.shadowColor = 'transparent';
-    }
+    if (shadow) clearShadow();
     const inset = OUTLINE_PX / 2 + OUTLINE_INNER_PX / 2;
     const rIn = r0 + inset;
     const rOut = r1 - inset;
@@ -423,23 +429,24 @@ export function createWheelRenderer(
         // Opened: lifted past its ring, with one shadow, pulsing in about its center. Spin preview spec §2.1: while a
         // turn previews another word, all three ease away with flatT, so it lies flat in its ring.
         const u = 1 - flatT;
-        const r0 = Math.max(0, ring.inner * R - LIFT_RADIAL_PX * u);
-        const r1 = ring.outer * R + LIFT_RADIAL_PX * u;
-        const side = (LIFT_SIDE_PX * u) / Math.max(rMid, 1);
+        // The cell lifted by `by` (1 = fully): its radii and how far it widens on each side, in radians.
+        const liftedBy = (by: number) => ({
+          r0: Math.max(0, ring.inner * R - LIFT_RADIAL_PX * by),
+          r1: ring.outer * R + LIFT_RADIAL_PX * by,
+          side: (LIFT_SIDE_PX * by) / Math.max(rMid, 1),
+        });
+        const full = liftedBy(1);
+        const { r0, r1, side } = u === 1 ? full : liftedBy(u);
         const pulse = PULSE_FROM + (1 - PULSE_FROM) * easeOut(Math.min(Math.max(f.pulseT, 0), 1));
         const p = flatT === 0 ? pulse : 1 + (pulse - 1) * u;
         const x = cam.cx + rMid * Math.cos(angle);
         const y = cam.cy + rMid * Math.sin(angle);
         g.setTransform(dpr * p, 0, 0, dpr * p, dpr * (x - p * x), dpr * (y - p * y));
         sector(cam.cx, cam.cy, r0, r1, a0 - side, a1 + side);
-        g.shadowColor = SHADOW.color;
-        g.shadowBlur = SHADOW.blur * u;
-        g.shadowOffsetY = SHADOW.offsetY * u;
+        setShadow(u);
         g.fillStyle = table.fill(s.hue, s.ring, true);
         g.fill();
-        g.shadowBlur = 0;
-        g.shadowOffsetY = 0;
-        g.shadowColor = 'transparent';
+        clearShadow();
         // Spin preview spec §2.2: the outline floats off to the word at 3 o'clock.
         if (!preview) outline(cam.cx, cam.cy, r0, r1, a0 - side, a1 + side, ink, palette.gap);
         // The opened word is sized to its own cell, not its ring, so it stands out (Lucas, 2026-11-27): with an area
@@ -450,18 +457,18 @@ export function createWheelRenderer(
         if (fit) {
           // Round two: as clear of the outline (its inner half is inside the cell) as an unopened label is of its cell.
           // Fitted to the fully lifted cell, so easing the lift never refits it.
-          const liftR0 = Math.max(0, ring.inner * R - LIFT_RADIAL_PX);
-          const liftR1 = ring.outer * R + LIFT_RADIAL_PX;
-          const liftSide = LIFT_SIDE_PX / Math.max(rMid, 1);
-          let label = openedLabel(s.index, liftR1 - liftR0 - 2 * (LABEL_PAD + OUTLINE_INNER_PX), (s.end - s.start + 2 * liftSide) * rMid, fit);
+          let label = openedLabel(s.index, full.r1 - full.r0 - 2 * (LABEL_PAD + OUTLINE_INNER_PX), (s.end - s.start + 2 * full.side) * rMid, fit);
           if (flatT > 0) {
             // Flat, it's at its ring's size in bold, fitted to its own cell (spin preview spec §2.1).
             const ringFit = fitted(s.index, boxLen, h, floor, ringSize(s.ring, R, floor, maxPx, wrapAt(s.ring)), wrapAt(s.ring));
             if (ringFit) {
               const flat = flatBold(s.index, boxLen, h, ringFit, floor, wrapAt(s.ring));
-              // Quantized while it eases, so the font cache stays small.
-              const px = flatT >= 1 ? flat.px : Math.round((label.px + (flat.px - label.px) * flatT) * 4) / 4;
-              label = { lines: flatT < 0.5 ? label.lines : flat.lines, px };
+              // Lines are never drawn larger than they were fitted at: the opened lines shrink to the flat size over the
+              // first half of the ease, then the flat lines take over at their own size. Quantized, so the font cache
+              // stays small.
+              label = flatT >= 0.5
+                ? flat
+                : { lines: label.lines, px: Math.min(label.px, Math.round((label.px + (flat.px - label.px) * flatT * 2) * 4) / 4) };
             }
           }
           drawLabel(label.lines, label.px, true, x, y, angle, p, table.label(s.hue, s.ring, true));

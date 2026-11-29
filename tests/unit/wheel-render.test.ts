@@ -4,7 +4,7 @@ import { label, nodeLabel, setLocale, wheelCellLabel } from '../../src/i18n';
 import { buildLayout, homes, litMask } from '../../src/model/layout';
 import { overviewCamera, ringFocusCamera, sharedSizes } from '../../src/camera';
 import { buildFillTable, type Palette } from '../../src/render/colors';
-import { createWheelRenderer, type Frame } from '../../src/render/wheel';
+import { createWheelRenderer, LABEL_PAD, type Frame } from '../../src/render/wheel';
 import { drawWidthOf, type Viewport } from '../../src/model/geometry';
 import { FLOAT_INSET_RADIAL_PX, LIFT_RADIAL_PX, OUTLINE_PX } from '../../src/render/selection';
 
@@ -605,16 +605,23 @@ describe('spin preview', () => {
     const ring = body.rings[0]!;
     const sel = ring.segments[0]!;
     const bodyLit = litMask(body, sel);
+    const selText = wheelCellLabel(body.segments[sel]!.node);
+    let checkedSel = 0;
     for (const i of ring.segments.slice(1)) {
       const c = ringFocusCamera(body, 0, desk, -body.segments[i]!.mid, { remPx: 16, portrait: false, rest: 'whole' as const, openedY: null, sideCoreWidth: SHARED.coreWidth });
       const f = frame(desk, { cam: c, mode: 'ring', ring: 0, selected: sel, opened: true, lit: bodyLit, prevLit: bodyLit, preview: { segment: i, edges: { a0: body.segments[i]!.start, a1: body.segments[i]!.end } }, flatT: 1 });
       const { rec } = run(f, bodyPalette, body, bodyTable);
       const text = wheelCellLabel(body.segments[i]!.node);
-      const lines = rec.texts.flatMap((t, k) => (rec.fonts[k]!.startsWith('800 ') && (t === text || text.includes(t)) ? [fakeWidth(t, rec.fonts[k]!)] : []));
+      const widths = (of: string) => rec.texts.flatMap((t, k) => (rec.fonts[k]!.startsWith('800 ') && (t === of || of.includes(t)) ? [fakeWidth(t, rec.fonts[k]!)] : []));
+      const lines = widths(text);
       expect(lines.length, text).toBeGreaterThan(0);
-      const box = (ring.outer - ring.inner) * desk.radius * c.scale - 2 * 6;
+      const box = (ring.outer - ring.inner) * desk.radius * c.scale - 2 * LABEL_PAD;
       for (const w of lines) expect(w, text).toBeLessThanOrEqual(box + 1e-6);
+      // The word you had open, flat at flatT 1, fits its own cell too (when it's in view).
+      for (const w of widths(selText)) expect(w, `${selText}, flat`).toBeLessThanOrEqual(box + 1e-6);
+      checkedSel += widths(selText).length > 0 ? 1 : 0;
     }
+    expect(checkedSel).toBeGreaterThan(0);
   });
 
   test('forced colors: no shadow on the floating outline', () => {
@@ -631,6 +638,47 @@ describe('spin preview', () => {
     expect(after.rec.fills).toEqual(before.fills);
     expect(after.rec.textAt).toEqual(before.textAt);
     expect(after.r.stats.floatingOutline).toBe(false);
+  });
+
+  /** The opened word's bold lines and their px. */
+  const openedBold = (rec: Rec) => {
+    const text = wheelCellLabel(layout.segments[annoyed]!.node);
+    return rec.texts.flatMap((t, k) => (rec.fonts[k]!.startsWith('800 ') && (t === text || text.includes(t)) ? [{ t, px: pxOf(rec.fonts[k]!) }] : []));
+  };
+  const pxOf = (font: string): number => Number(/([\d.]+)px/.exec(font)![1]);
+
+  test('mid-ease, the flat lines are never drawn larger than they were fitted at', () => {
+    const preview = { segment: next, edges: edgesOf(next) };
+    const lifted = openedBold(run(opened({ preview, flatT: 0 })).rec);
+    const flatLines = openedBold(run(opened({ preview, flatT: 1 })).rec);
+    const mid = openedBold(run(opened({ preview, flatT: 0.75 })).rec);
+    expect(lifted[0]!.px, 'the lifted label is bigger, or this checks nothing').toBeGreaterThan(flatLines[0]!.px);
+    expect(mid.map((x) => x.t)).toEqual(flatLines.map((x) => x.t));
+    for (const x of mid) expect(x.px).toBeLessThanOrEqual(flatLines[0]!.px);
+  });
+
+  test('keyboard focus: the floating outline takes the focus color', () => {
+    const { r, rec } = run(opened({ preview: { segment: next, edges: edgesOf(next) }, flatT: 1, keyboardFocus: true }));
+    expect(rec.strokeLog.filter((x) => x.lineWidth === OUTLINE_PX).map((x) => x.style)).toEqual([palette.focus]);
+    expect(r.stats.floatingOutline).toBe(true);
+    expect(r.stats.focusOutline).toBe(true);
+  });
+
+  test('the word you had open off screen: the floating outline and the bold word at 3 o\'clock are still drawn', () => {
+    // Turned half a wheel away, so the word you had open is out of view.
+    const far = ring1.segments[(ring1.segments.indexOf(annoyed) + Math.floor(ring1.segments.length / 2)) % ring1.segments.length]!;
+    const farCam = ringFocusCamera(layout, 1, desk, -layout.segments[far]!.mid, { remPx: 16, portrait: false, rest: 'whole' as const, openedY: null, sideCoreWidth: SHARED.coreWidth });
+    const own = table.fill('angry', 1, true);
+    const withPreview = run(opened({ cam: farCam, preview: { segment: far, edges: edgesOf(far) }, flatT: 1 }));
+    expect(withPreview.rec.fills).not.toContain(own);
+    expect(withPreview.rec.strokeLog.filter((x) => x.lineWidth === OUTLINE_PX).map((x) => x.style)).toEqual([palette.outline]);
+    expect(withPreview.rec.texts.filter((_, k) => withPreview.rec.fonts[k]!.startsWith('800 '))).toEqual([wheelCellLabel(layout.segments[far]!.node)]);
+    expect(withPreview.r.stats.floatingOutline).toBe(true);
+    const without = run(opened({ cam: farCam, preview: null, flatT: 0 }));
+    expect(without.rec.fills).not.toContain(own);
+    expect(without.rec.strokeLog.filter((x) => x.lineWidth === OUTLINE_PX)).toHaveLength(0);
+    expect(without.rec.fonts.filter((x) => x.startsWith('800 '))).toHaveLength(0);
+    expect(without.r.stats.floatingOutline).toBe(false);
   });
 
   test('half-way lift', () => {

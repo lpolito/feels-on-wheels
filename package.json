@@ -16,13 +16,13 @@
     "screenshots:check": "node scripts/check-screenshots.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
-    "@chromatic-com/playwright": "1.0.0",
+    "@axe-core/playwright": "4.14.1",
+    "@chromatic-com/playwright": "1.1.0",
     "@playwright/test": "1.65.1",
-    "chromatic": "18.15.1",
+    "chromatic": "18.15.3",
     "happy-dom": "21.0.4",
     "typescript": "7.0.2",
-    "vite": "8.3.8",
-    "vitest": "5.1.1"
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
   }
 }

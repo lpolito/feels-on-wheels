@@ -1034,6 +1034,30 @@ describe('spin preview (spin preview spec)', () => {
     expect(store.get().selected).toBe(last);
   });
 
+  test('the word opens once the wheel is within a pixel of stopping, before the spring is at rest', () => {
+    setup(opened(irritable));
+    step(1000);
+    for (let n = 0; n < 6; n++) ctl.handle([{ type: 'scroll', dy: 40 }]);
+    const last = ctl.preview();
+    ctl.handle([{ type: 'scrollEnd' }]);
+    const outerPx = () => layout.rings[layout.segments[idx(irritable)]!.ring]!.outer * desk.radius * camera.current.scale;
+    let openedAtPx = Infinity;
+    for (let n = 0; n < 120 && store.get().selected !== last; n++) {
+      step(1000 / 60);
+      openedAtPx = Math.abs(camera.current.rotation - camera.target.rotation) * outerPx();
+    }
+    expect(store.get().selected).toBe(last);
+    expect(store.get().opened).toBe(true);
+    expect(openedAtPx).toBeLessThanOrEqual(1);
+    // Not yet at rest: it eases the last pixel in afterward, and opens nothing more.
+    expect(camera.moving).toBe(true);
+    const at = store.get();
+    step(1500);
+    expect(camera.moving).toBe(false);
+    expect(store.get()).toBe(at);
+    expect(ctl.preview()).toBeNull();
+  });
+
   test('a drag that settles on the same word ends the preview without a state change', () => {
     setup(opened(irritable));
     step(1000);

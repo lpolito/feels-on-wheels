@@ -691,6 +691,22 @@ describe('spin preview', () => {
     expect(without.r.stats.floatingOutline).toBe(false);
   });
 
+  test('with the outline gone, the opened word gets the same gap lines as its neighbors', () => {
+    const gapLines = (x: ReturnType<typeof run>) => {
+      const width = x.rec.strokeLog.find((s) => s.style === palette.gap)!.lineWidth;
+      return x.rec.strokeLog.filter((s) => s.style === palette.gap && s.lineWidth === width);
+    };
+    const withPreview = run(flat());
+    const lines = gapLines(withPreview);
+    expect(lines).toHaveLength(withPreview.r.stats.segmentsDrawn + 1);
+    const radii = lines.at(-1)!.arcs.map((a) => a.r).sort((a, b) => a - b);
+    expect(radii[0]).toBeCloseTo(ring1.inner * R, 6);
+    expect(radii[1]).toBeCloseTo(ring1.outer * R, 6);
+    // Outlined, it needs none.
+    const outlined = run(opened());
+    expect(gapLines(outlined)).toHaveLength(outlined.r.stats.segmentsDrawn);
+  });
+
   test('half-way lift', () => {
     const { rec } = run(opened({ flatT: 0.5 }));
     const outer = Math.max(...rec.strokeLog.filter((x) => x.style === palette.outline && x.lineWidth === OUTLINE_PX).flatMap((x) => x.arcs.map((a) => a.r)));

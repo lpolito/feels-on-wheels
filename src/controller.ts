@@ -39,6 +39,8 @@ const WHEEL_ZOOM_IDLE_MS = 150;
 const KEY_MOVES = new Set<Action['type']>(['step', 'toChild', 'toParent', 'activate']);
 /** The intro spins in over about this many median core widths. */
 const INTRO_SEGMENTS = 1.5;
+/** A spin opens its word once the ring's outer edge is this close (CSS px) to where it stops. */
+const OPEN_WITHIN_PX = 1;
 
 export function createController(
   layout: Layout, store: Store, camera: CameraController, initialVp: Viewport, initialOpts: CameraOpts,
@@ -184,6 +186,19 @@ export function createController(
       if (s.selected !== prev.selected) turning = true;
       camera.animateTo({ rotation: rotationToCenter(seg(s.selected), cam.rotation) });
     }
+  });
+
+  // A spin opens its word once the wheel looks stopped, rather than at the spring's exact rest, whose last pixel
+  // crawls for about a third of the wait (Lucas, 2026-12-02). The spring is critically damped, so it never passes the
+  // word it is heading to; it keeps easing the last pixel in after the word opens.
+  camera.onFrame(() => {
+    const ring = ringOf(store.get());
+    if (!userSpin || !camera.moving || ring === null) return;
+    const outerPx = layout.rings[ring]!.outer * vp.radius * cam.scale;
+    if (Math.abs(cam.rotation - camera.target.rotation) * outerPx > OPEN_WITHIN_PX) return;
+    userSpin = false;
+    previewing = false;
+    store.dispatch({ type: 'settled', segment: centered(ring) });
   });
 
   camera.onSettle(() => {

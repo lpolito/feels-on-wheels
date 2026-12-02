@@ -447,8 +447,14 @@ export function createWheelRenderer(
         g.fillStyle = table.fill(s.hue, s.ring, true);
         g.fill();
         clearShadow();
-        // Spin preview spec §2.2: the outline floats off to the word at 3 o'clock.
+        // Spin preview spec §2.2: the outline floats off to the word at 3 o'clock. Without it, the word gets the gap
+        // lines every other cell has: its fill covers half of its neighbors' lines, so its edges would look thin.
         if (!preview) outline(cam.cx, cam.cy, r0, r1, a0 - side, a1 + side, ink, palette.gap);
+        else {
+          g.lineWidth = f.moreContrast ? GAP_PX_MORE : GAP_PX;
+          g.strokeStyle = palette.gap;
+          g.stroke();
+        }
         // The opened word is sized to its own cell, not its ring, so it stands out (Lucas, 2026-11-27): with an area
         // opened, the ring's size is set by its tightest label ("Head / face"), half of what "Chest" fits.
         const boxLen = (ring.outer - ring.inner) * R - 2 * LABEL_PAD;

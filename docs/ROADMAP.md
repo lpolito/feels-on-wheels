@@ -151,7 +151,6 @@ Still open. None blocks the next change. The ones that get in someone's way are 
   Likely fixes: draw labels at exactly 0 when their angle is a whole number of turns, and refit the opened word fresh at rest. No fix chosen yet.
 
 - **Older devices show empty boxes on the emoji wheel.** Known since the [emoji wheel](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md) (Lucas, 2026-12-03, chose the newer emoji over every device showing every one). It uses emoji up to Emoji 14.0 (2021). Windows 10 stopped at 12.0, so Chrome and Edge there show boxes for 😮‍💨, 🥹, 🫂 and 😵‍💫; so do iPhones before iOS 15.4 and Android phones without a system update since about 2022. Each card still names its feeling in words. The fix if it comes up: an older stand-in for each newer emoji, used when the device can't draw it.
-- **On big screens, opening a middle emoji doesn't zoom in further.** Found 2026-12-03 building the emoji wheel. The camera's step to a middle word (at least 1.25× its core's view) never goes past the middle ring's own view, and on the emoji wheel, with two thick rings, that view is about the core's on a 1440 × 900 window. The emoji lifts and the card opens, but the wheel doesn't move. No fix chosen yet.
 
 ### Navigation
 

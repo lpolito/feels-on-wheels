@@ -144,11 +144,11 @@ test.describe('switching wheels (desktop)', () => {
     await open(page);
     await switchButton(page, 'Body').click();
     await idle(page);
-    // The toolbar (Share, theme) sits between the switch and the wheel.
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(page.locator('#a11y-tree [role="treeitem"]:focus')).toHaveCount(1);
+    // The switch's last option (Emoji), then the toolbar (Share, theme), sit between Body and the wheel; how many of
+    // those are Tab stops depends on the browser (Safari skips buttons by default).
+    const tree = page.locator('#a11y-tree [role="treeitem"]:focus');
+    for (let i = 0; i < 6 && (await tree.count()) === 0; i++) await page.keyboard.press('Tab');
+    await expect(tree).toHaveCount(1);
     // Question-first spec §3: reaching the wheel selects nothing; the first arrow does.
     expect((await state(page)).selected).toBeNull();
     await page.keyboard.press('ArrowDown');

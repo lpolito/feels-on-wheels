@@ -789,6 +789,10 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
     const sizes = new Set(rec.texts.flatMap((t, k) => (outer.has(t) ? [pxOf(rec.fonts[k]!)] : [])));
     expect(sizes.size).toBe(1);
     expect([...sizes][0]).toBeGreaterThan(24);
+    // An emoji is about as tall as its size, so it takes most of its cell's height across the wedge.
+    const ring = emoji.rings[1]!;
+    const cellHeight = Math.min(...ring.segments.map((i) => emoji.segments[i]!.end - emoji.segments[i]!.start)) * ((ring.inner + ring.outer) / 2) * desk.radius;
+    expect([...sizes][0]).toBeGreaterThanOrEqual(0.65 * cellHeight - 0.5);
     // The feelings wheel's words at rest stay at their 16 px cap or under.
     const words = drawEmojiFree();
     for (const f of words.fonts) expect(pxOf(f)).toBeLessThanOrEqual(16);

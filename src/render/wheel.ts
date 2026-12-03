@@ -3,7 +3,7 @@ import type { Edges } from '../model/glide';
 import type { Layout } from '../model/layout';
 import { inWindow, TAU, viewWindow, type Camera, type Viewport, type ViewWindow } from '../model/geometry';
 import type { FillTable, Palette } from './colors';
-import { fitLabel, labelRotation, type Measure } from './labels';
+import { fitLabel, HEIGHT_RATIO, labelRotation, type Measure } from './labels';
 import { FLOAT_INSET_RADIAL_PX, FLOAT_INSET_SIDE_PX, LIFT_RADIAL_PX, LIFT_SIDE_PX, OUTLINE_INNER_PX, OUTLINE_PX } from './selection';
 import type { Glow, SpriteCache } from './sprites';
 
@@ -65,6 +65,11 @@ const PULSE_FROM = 0.96;
  */
 export const EMOJI_GLOW = { color: 'rgba(0,0,0,.45)', blur: 0.18 } as const;
 export const EMOJI_DIM_ALPHA = 0.4;
+/**
+ * Words fit 0.55 of their cell's height (labels.ts), room for their line; an emoji is a square about as tall as its
+ * size, so it takes 0.72 (emoji wheel spec §1: emoji fill their cells), leaving room for the glow.
+ */
+const EMOJI_HEIGHT_RATIO = 0.72;
 /** Label fits are reused while the box stays within this many px (pinch frames). */
 const FIT_TOLERANCE = 1;
 
@@ -82,6 +87,9 @@ export function createWheelRenderer(
   /** Emoji wheel spec §1: emoji fill their cells, glow, and fade when dimmed. */
   const emoji = layout.labels === 'emoji';
   const emojiAlpha = (lit: boolean): number => (lit ? 1 : EMOJI_DIM_ALPHA);
+  /** fitLabel, with an emoji's taller share of its cell. */
+  const fitText: typeof fitLabel = (text, m, box, size) =>
+    fitLabel(text, m, emoji ? { width: box.width, height: (box.height * EMOJI_HEIGHT_RATIO) / HEIGHT_RATIO } : box, size);
   const fonts = new Map<number, string>();
   const labelCache: (LabelCache | null)[] = layout.segments.map(() => null);
   /** The opened word's fit to its own cell (not its ring), kept apart so it never evicts its ring-size fit. */
@@ -168,7 +176,7 @@ export function createWheelRenderer(
       return c.result;
     }
     stats.labelFits++;
-    const result = fitLabel(texts[i]!, measure, { width: w, height: h }, { min, max });
+    const result = fitText(texts[i]!, measure, { width: w, height: h }, { min, max });
     cache[i] = { w, h, min, max, result };
     return result;
   }
@@ -185,7 +193,7 @@ export function createWheelRenderer(
     }
     const result = measureBold(regular.text, regular.px) <= w
       ? regular
-      : fitLabel(texts[i]!, measureBold, { width: w, height: h }, { min, max: regular.px }) ?? regular;
+      : fitText(texts[i]!, measureBold, { width: w, height: h }, { min, max: regular.px }) ?? regular;
     flatCache[i] = { w, h, min, regular, result };
     return result;
   }
@@ -205,7 +213,7 @@ export function createWheelRenderer(
     let px = max;
     for (const i of ring.segments) {
       const s = layout.segments[i]!;
-      const fit = fitLabel(texts[i]!, measure, { width: boxLen, height: (s.end - s.start) * rMid }, { min: floor, max });
+      const fit = fitText(texts[i]!, measure, { width: boxLen, height: (s.end - s.start) * rMid }, { min: floor, max });
       if (fit) px = Math.min(px, fit.px);
     }
     px = Math.max(Math.floor(px * 2) / 2, floor);
@@ -224,7 +232,7 @@ export function createWheelRenderer(
     if (c && c.i === i && Math.abs(c.w - w) <= FIT_TOLERANCE && Math.abs(c.h - h) <= FIT_TOLERANCE && c.min === min && c.max === max) {
       return c.result ?? fit;
     }
-    const result = fitLabel(texts[i]!, measureBold, { width: w, height: h }, { min, max });
+    const result = fitText(texts[i]!, measureBold, { width: w, height: h }, { min, max });
     openedFit = { i, w, h, min, max, result };
     return result ?? fit;
   }

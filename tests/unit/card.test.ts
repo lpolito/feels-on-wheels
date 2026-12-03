@@ -819,6 +819,8 @@ describe('the emoji wheel\'s card (emoji wheel spec §2)', () => {
     const crumb = el.querySelector<HTMLAnchorElement>('nav.fw-crumbs a')!;
     expect(crumb.textContent).toBe('😀');
     expect(crumb.getAttribute('aria-label')).toBe('Happy');
+    // Drawn larger than the words around them, without an underline (app.css).
+    expect(crumb.classList.contains('fw-emoji')).toBe(true);
     const closeTo = [...el.querySelectorAll<HTMLAnchorElement>('p.fw-close-to a')];
     expect(closeTo.map((a) => a.textContent)).toEqual(['🥳', '😊', '😌', '😮‍💨', '🥹', '😎']);
     expect(closeTo.map((a) => a.getAttribute('aria-label'))).toEqual(['Excited', 'Satisfied', 'Calm', 'Relieved', 'Grateful', 'Confident']);

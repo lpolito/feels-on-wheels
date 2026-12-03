@@ -14,4 +14,4 @@ Differences from the [design](2026-12-02-feels-on-wheels-one-line-labels-design.
   | Body wheel at rest, 1133 × 744 | — | 7.5 px |
   | "Throat/mouth" opened, phones | 27.6 px, two lines | 15 px |
 
-- **One more spelling outside the app:** the source note on disgust (`docs/reference/rozin-disgust.md`) names the area, so it says "Throat/mouth" too.
+- **Two more spellings outside the app:** the source note on disgust (`docs/reference/rozin-disgust.md`) names the area, so it says "Throat/mouth" too. And `docs/content-review.md` was rebuilt with the new names, against the design's "stays as written": it's generated from the data (`node scripts/make-content-review.mjs`), and `src/data/AGENTS.md` says to rebuild it whenever the data changes.

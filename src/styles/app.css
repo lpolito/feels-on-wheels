@@ -501,9 +501,13 @@ fw-card[data-open] :is(.fw-crumbs-wrap, .fw-card-body) { grid-template-rows: 1fr
 }
 .fw-rows .fw-link:hover { background: color-mix(in srgb, var(--ink, var(--fg)) 8%, transparent); }
 .fw-close-to { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; }
-/* Emoji wheel spec §2: emoji in place of words, larger than the words around them and not underlined. */
-.fw-link.fw-emoji { font-size: 1.35em; line-height: 1.2; text-decoration: none; }
-.fw-card-emoji { margin-inline-end: 0.2em; }
+/*
+ * Emoji wheel changes: the card's title and links show the emoji, then the word. Inline-block keeps a link's underline
+ * off the emoji, so only the word is underlined, as on the other wheels.
+ */
+.fw-card-emoji { display: inline-block; margin-inline-end: 0.2em; }
+/* In a link, the margin stands in for the title's space, which the underline would run under. */
+.fw-link .fw-card-emoji { margin-inline-end: 0.45em; }
 /* Spec v2 §6.2: the jump to the feeling on the feelings wheel. */
 .fw-jump-row { margin: 1rem 0 0; }
 .fw-jump { display: inline-flex; align-items: center; min-height: 44px; text-align: start; }

@@ -35,6 +35,7 @@ Each change is used before the next one is designed. When Lucas picks an idea to
 | Even label sizes: every label in a ring at one size, and with a word opened, dragging follows the finger wherever you grab | Shipped 2026-11-27 | [spec](superpowers/specs/2026-11-27-feels-on-wheels-even-labels-and-drag-design.md), [plan](superpowers/plans/2026-11-27-feels-on-wheels-even-labels-and-drag.md), [changes](superpowers/specs/2026-11-27-feels-on-wheels-even-labels-and-drag-changes.md) |
 | <a id="show-which-word-will-open-after-a-spin"></a>Show which word will open after a spin: a floating outline that glides to the word in the middle | Shipped 2026-11-28 | [spec](superpowers/specs/2026-11-28-feels-on-wheels-spin-preview-design.md), [plan](superpowers/plans/2026-11-28-feels-on-wheels-spin-preview.md), [changes](superpowers/specs/2026-11-28-feels-on-wheels-spin-preview-changes.md) |
 | One-line labels: labels never wrap, so nothing jumps while a word opens; Throat/mouth and Head/face | Shipped 2026-12-02 | [spec](superpowers/specs/2026-12-02-feels-on-wheels-one-line-labels-design.md), [plan](superpowers/plans/2026-12-02-feels-on-wheels-one-line-labels.md), [changes](superpowers/specs/2026-12-02-feels-on-wheels-one-line-labels-changes.md) |
+| <a id="emoji-wheel"></a>Emoji wheel: a third wheel with the device's own emoji in place of words, each with a soft glow, and a card that stays on it | Shipped 2026-12-03 | [spec](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md), [plan](superpowers/plans/2026-12-03-feels-on-wheels-emoji-wheel.md), [changes](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md) |
 
 ## Ideas
 
@@ -42,10 +43,10 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 
 | Idea | Group | Status |
 |---|---|---|
-| [Emoji wheel](#emoji-wheel) | [New ways to identify an emotion](#new-ways-to-identify-an-emotion) | Planned |
-| [Search for a word](#search-for-a-word) | New ways to identify an emotion | Idea |
+| [Search for a word](#search-for-a-word) | [New ways to identify an emotion](#new-ways-to-identify-an-emotion) | Idea |
 | [Open questions in the feelings wheel](#open-questions-in-the-feelings-wheel) | [The wheels' content](#the-wheels-content) | Idea |
 | [Narrower feelings on the body wheel's card](#narrower-feelings-on-the-body-wheels-card) | The wheels' content | Idea |
+| [The emoji wheel's close calls](#the-emoji-wheels-close-calls) | The wheels' content | Idea |
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
 | ["Did you mean" on not found](#did-you-mean-on-not-found) | URLs, routing and hosting | Idea |
 | [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Idea |
@@ -56,14 +57,6 @@ These are what Lucas asked for. Each idea's brainstorm starts here. The sources 
 ### New ways to identify an emotion
 
 Each of these is a big change of its own, not polish to what's there.
-
-#### Emoji wheel
-
-- Very simplified: core feelings and a few middle-ring ones, because there are only so many emoji.
-- The data is ready: `Feeling.emoji` is already an optional field.
-- After v2, another wheel is a wheel file, an entry in the wheel list and its locale strings; the switch, URLs, colors and card handle it (v2 spec §7).
-- The switch's third option meets the [wide fallback fonts](#low-priority-or-not-fixing) known issue.
-- **Chosen design** (Lucas, 2026-12-03; [spec](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md)): "Because it's fun." A third wheel with the device's own emoji in place of words: the six cores and 29 middle words, up to Emoji 14.0, each with a soft glow behind it. Its card is the word's card with emoji for links, and it never links out to the feelings wheel, so the Back to pill doesn't change. Older devices show empty boxes for the newer emoji, a known issue once it ships. Still open: five close calls on which emoji, for Lucas to look through, and whether About's "two wheels" changes.
 
 #### Search for a word
 
@@ -97,6 +90,18 @@ Left open when the [opinionated feelings wheel](superpowers/specs/2026-11-26-fee
   - whether each one links to its word on the feelings wheel, like the feelings they're nested under;
   - how long the card gets, since a core feeling can have several middle-ring words, and how the list reads to a screen reader.
 - Example: on the body wheel, Overwhelmed (a middle word) is under several sensations; its card would also list Burned out and Pressured, the words under it on the feelings wheel.
+
+#### The emoji wheel's close calls
+
+Left open when the [emoji wheel](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md) shipped (its §4, and its [changes](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md)). Lucas, 2026-12-03: decide them now, and he'll look through them later. The rules are in `src/data/README.md`.
+
+- **Bad's emoji:** 😖 (chosen) or 😣.
+- **🥺 for Hurt:** it reads as pleading as much as hurting.
+- **😞 Disappointed or 😔 Down:** they look alike at a glance, so only one is on (😞).
+- **😰 Anxious under 😨 Scared:** the same face with a drop of sweat.
+- **Overwhelmed:** 😵‍💫 (chosen) or 🫠.
+- **Numb:** 😶. The spec chose 🫥, but Apple draws it as a dotted outline that all but disappears on Bad's dark cell.
+- **About's "two wheels":** About says "Switch between the two wheels at the top" and "the research behind both wheels". Suggestion: "the wheels", so it stays true, with the descriptions left as they are.
 
 ### URLs, routing and hosting
 
@@ -145,6 +150,9 @@ Still open. None blocks the next change. The ones that get in someone's way are 
 
   Likely fixes: draw labels at exactly 0 when their angle is a whole number of turns, and refit the opened word fresh at rest. No fix chosen yet.
 
+- **Older devices show empty boxes on the emoji wheel.** Known since the [emoji wheel](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md) (Lucas, 2026-12-03, chose the newer emoji over every device showing every one). It uses emoji up to Emoji 14.0 (2021). Windows 10 stopped at 12.0, so Chrome and Edge there show boxes for 😮‍💨, 🥹, 🫂 and 😵‍💫; so do iPhones before iOS 15.4 and Android phones without a system update since about 2022. Each card still names its feeling in words. The fix if it comes up: an older stand-in for each newer emoji, used when the device can't draw it.
+- **On big screens, opening a middle emoji doesn't zoom in further.** Found 2026-12-03 building the emoji wheel. The camera's step to a middle word (at least 1.25× its core's view) never goes past the middle ring's own view, and on the emoji wheel, with two thick rings, that view is about the core's on a 1440 × 900 window. The emoji lifts and the card opens, but the wheel doesn't move. No fix chosen yet.
+
 ### Navigation
 
 - **Going back on phones.** Swiping back doesn't work at all on the wheel: it takes every touch, so the browser's Back button is the only way back. An app installed to the iPhone home screen has no Back at all. Lucas (2026-11-14): better history rules for phones wait on an in-app back button. History follows the [history rule](superpowers/specs/2026-11-14-feels-on-wheels-history-rule-design.md): picking a word or a place adds an entry, moving by direction replaces it. Related: the [Back to pill](superpowers/specs/2026-11-15-feels-on-wheels-wheel-and-card-design.md#2-back-to-the-word-you-jumped-from) is a way back without the browser's Back, for the jump between wheels only.
@@ -175,7 +183,7 @@ Still open. None blocks the next change. The ones that get in someone's way are 
 Looked at on 2026-11-18 ([spec](superpowers/specs/2026-11-18-feels-on-wheels-known-issues-design.md)) and set aside, each with what was found and why. They're still true, so they stay listed.
 
 - **After turning the phone several times, taps land on the wrong word.** Low priority. Found 2026-11-12. Not reproduced: after seven turns in the iOS Simulator, taps hit the right word upright and sideways, and `src/input/gestures.ts` reads the canvas's position on every touch-down, so a stale position isn't the cause. Most likely it was leftover page zoom from the card's text inflating and from double-tap zoom on the labels, both fixed on 2026-11-18. Watch for it.
-- **Wide fallback fonts don't fit the tightest layouts.** Not fixing. Found 2026-11-09 on GitHub's Ubuntu runners, whose `system-ui` font is DejaVu Sans, much wider than Apple's, Android's, and Windows's. With Verdana standing in for it, the wheel switch and the toolbar overlap by 3 px at 280 px wide; from 300 px up there's room. Linux only, at one width; the tests run on macOS runners. Whether the switch's third option fits gets settled when a third wheel is designed.
+- **Wide fallback fonts don't fit the tightest layouts.** Not fixing. Found 2026-11-09 on GitHub's Ubuntu runners, whose `system-ui` font is DejaVu Sans, much wider than Apple's, Android's, and Windows's. With Verdana standing in for it, the wheel switch and the toolbar overlap by 3 px at 280 px wide; from 300 px up there's room. Linux only, at one width; the tests run on macOS runners. With the emoji wheel's 😀 as its third option, the switch tightens under 390 px and again under 300 px, and fits beside the toolbar from 280 px up on macOS (Chromium, Firefox and WebKit); Linux's wider font at 280 px is untested since.
 - **Portrait phones, inner tier opened: the outer ring runs off the right edge.** Not fixing. Reproduced at 390 × 844 with Happy opened: Inspired, Sensitive, and Thankful are cut off. The outer ring is only context there, and the card lists its words under "Narrow it down."
 
 ## Before launching

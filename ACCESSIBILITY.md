@@ -68,6 +68,7 @@ These are known and tracked in the [roadmap's known issues](docs/ROADMAP.md#know
 - **On the body sensations wheel, the names of the places can be very small to read before you've opened anything**: about 8 px on a 375 px wide phone, and 6.5 to 7.5 px on some tablets held sideways. They share one size, set by the longest names (Throat/mouth and The urge to…), and each fits on one line so the wheel doesn't jump as it zooms. Open a place and the wheel zooms in, so its name and the others grow; or pinch to zoom the wheel.
 - **On some phones, after turning the phone sideways and back several times**, taps were once reported to land on the wrong word. It couldn't be reproduced in testing. Reloading the page may set it right.
 - **Linux computers with a wide default font** may show the wheel switch overlapping the toolbar on very narrow windows.
+- **The emoji wheel uses your device's own emoji,** so it looks different on each kind of device, and an emoji can mean different things to different people. On older devices (Windows 10 in Chrome or Edge, iPhones before iOS 15.4, and Android phones without a system update since about 2022), a few of its emoji show as empty boxes. Each card names its feeling in words, and screen readers read the words, never the emoji's names.
 
 ## Feedback and improvements
 

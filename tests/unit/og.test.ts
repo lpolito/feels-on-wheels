@@ -64,6 +64,6 @@ describe('preview image per route (share and preview spec §5)', () => {
   test('alt text names the wheel and the wedge', () => {
     expect(ogImage(route('/sad'), table, locale, ALT).alt).toBe('The feelings wheel with its Sad wedges in front, beside the words "Feels on Wheels: Find the word for what you feel".');
     expect(ogImage(route('/body/chest'), table, locale, ALT).alt.startsWith('The body sensations wheel with its Chest wedges in front')).toBe(true);
-    expect(ogImage(route('/emoji/happy/amazed'), table, locale, ALT).alt.startsWith('The emoji wheel with its Happy wedges in front')).toBe(true);
+    expect(ogImage(route('/emoji/happy/amazed'), table, locale, ALT).alt.startsWith('The emojis wheel with its Happy wedges in front')).toBe(true);
   });
 });

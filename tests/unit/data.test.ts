@@ -289,13 +289,13 @@ describe('loadData and validateLocale: wheels', () => {
     expect(() => validateLocale(twice, feelings, wheels)).toThrow(/scared.*kind/);
   });
 
-  test('validateLocale accepts switchName and rejects an empty one', () => {
+  test.each(['switchName', 'title'] as const)('validateLocale accepts %s and rejects an empty one', (key) => {
     const named = structuredClone(locale);
-    named.wheels['body'] = { ...named.wheels['body']!, switchName: 'Body sensations' };
+    named.wheels['body'] = { ...named.wheels['body']!, [key]: 'Body sensations' };
     expect(() => validateLocale(named, feelings, wheels)).not.toThrow();
     const empty = structuredClone(locale);
-    empty.wheels['body'] = { ...empty.wheels['body']!, switchName: '' };
-    expect(() => validateLocale(empty, feelings, wheels)).toThrow(/switchName/);
+    empty.wheels['body'] = { ...empty.wheels['body']!, [key]: '' };
+    expect(() => validateLocale(empty, feelings, wheels)).toThrow(new RegExp(`empty "${key}"`));
   });
 
   test('validateLocale rejects a missing area label', () => {

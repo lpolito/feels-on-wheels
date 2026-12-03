@@ -7,15 +7,15 @@ const emojiButton = (page: Page) => page.locator('fw-wheel-switch button', { has
 const notFound = (page: Page) => page.locator('fw-hint[data-variant="not-found"]');
 
 test.describe('the emoji wheel', () => {
-  test('the switch has a third option, 😀, named Emoji, that opens the emoji wheel at rest', async ({ page }) => {
+  test('the switch has a third option, 😀, named Emojis, that opens the emoji wheel at rest', async ({ page }) => {
     await open(page);
-    await expect(emojiButton(page)).toHaveAccessibleName('Emoji');
+    await expect(emojiButton(page)).toHaveAccessibleName('Emojis');
     await emojiButton(page).click();
     await idle(page);
     expect(await wheelId(page)).toBe('emoji');
     expect((await state(page)).selected).toBeNull();
     expect(new URL(page.url()).pathname).toBe('/emoji');
-    await expect(page).toHaveTitle('Emoji wheel · Feels on Wheels');
+    await expect(page).toHaveTitle('Emojis · Feels on Wheels');
   });
 
   test("the emoji wheel's start message asks how you're feeling and links to the feelings wheel", async ({ page }) => {
@@ -33,8 +33,10 @@ test.describe('the emoji wheel', () => {
     expect(await selectedPath(page)).toBe('happy/amazed');
     await expect(title(page)).toHaveText('🤩 Amazed');
     await expect(page).toHaveTitle('Amazed · Feels on Wheels');
-    await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveText('😀');
+    await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveText('😀Happy');
     await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveAccessibleName('Happy');
+    await expect(page.locator('fw-card p.fw-close-to a').first()).toHaveText('🥳Excited');
+    await expect(page.locator('fw-card p.fw-close-to a').first()).toHaveAccessibleName('Excited');
     await expect(page.locator('fw-card .fw-jump')).toHaveCount(0);
   });
 

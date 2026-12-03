@@ -121,6 +121,13 @@ function dot(hue: string): HTMLSpanElement {
   return d;
 }
 
+/** An emoji before its word, in the card's title and links; hidden from screen readers, which hear only the word. */
+function emojiSpan(emoji: string): HTMLSpanElement {
+  const e = h('span', { className: 'fw-card-emoji' }, emoji);
+  e.setAttribute('aria-hidden', 'true');
+  return e;
+}
+
 type Shown = Exclude<CardModel, { kind: 'none' }>;
 
 /**
@@ -203,14 +210,10 @@ export class FwCard extends HTMLElement {
 
   #link(r: Row, trailing = ''): HTMLAnchorElement {
     const wheel = this.#model.kind === 'none' ? '' : this.#model.wheel;
-    const a = this.#anchor('fw-link', this.hrefFor(wheel, r.path), (r.emoji ?? r.label) + trailing, () => this.#emit({ type: 'open', segment: r.index }));
-    // Emoji wheel spec §2: an emoji link is named by its word.
-    if (r.emoji) {
-      a.setAttribute('aria-label', r.label);
-      // Hovering shows the word, for people who see the emoji but don't hear its name.
-      a.title = r.label;
-      a.classList.add('fw-emoji');
-    }
+    const a = this.#anchor('fw-link', this.hrefFor(wheel, r.path), r.label + trailing, () => this.#emit({ type: 'open', segment: r.index }));
+    // Emoji wheel changes: an emoji link reads as the card's title does, the emoji then the word; screen readers hear
+    // only the word. A margin, not a space, sets them apart, so the underline starts at the word (app.css).
+    if (r.emoji) a.prepend(emojiSpan(r.emoji));
     return a;
   }
 
@@ -386,11 +389,7 @@ export class FwCard extends HTMLElement {
     }
     // Emoji wheel spec §2: the emoji, then the word; screen readers hear only the word.
     const title = h('span', { className: 'fw-card-title' });
-    if (m.emoji) {
-      const e = h('span', { className: 'fw-card-emoji' }, m.emoji);
-      e.setAttribute('aria-hidden', 'true');
-      title.append(e, ' ');
-    }
+    if (m.emoji) title.append(emojiSpan(m.emoji), ' ');
     title.append(m.title);
     const toggle = h('button', { type: 'button', className: 'fw-card-toggle' }, dot(m.hue), title, chevronIcon());
     toggle.addEventListener('click', () => this.#emit(this.#model.kind === 'opened' ? { type: 'close' } : { type: 'activate' }));

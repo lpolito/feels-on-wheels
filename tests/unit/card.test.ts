@@ -820,27 +820,25 @@ describe('the emoji wheel\'s card (emoji wheel spec §2)', () => {
     });
   });
 
-  test("rendered: the title's emoji is hidden from screen readers; each emoji link shows its emoji and is named by its word", () => {
+  test("rendered: the title and each link show the emoji, then the word; screen readers hear only the word", () => {
     document.body.innerHTML = '<fw-card></fw-card>';
     const el = document.querySelector<FwCard>('fw-card')!;
     el.model = cardModel(emoji, feelings, eOpened('happy/amazed'));
+    const hidden = (a: Element): string[] => [...a.querySelectorAll('[aria-hidden="true"]')].map((x) => x.textContent!);
     const crumb = el.querySelector<HTMLAnchorElement>('nav.fw-crumbs a')!;
-    expect(crumb.textContent).toBe('😀');
-    expect(crumb.getAttribute('aria-label')).toBe('Happy');
-    // Drawn larger than the words around them, without an underline (app.css).
-    expect(crumb.classList.contains('fw-emoji')).toBe(true);
-    // Hovering an emoji shows its word, for people who see the emoji but don't use a screen reader.
-    expect(crumb.title).toBe('Happy');
+    expect(crumb.textContent).toBe('😀Happy');
+    expect(hidden(crumb)).toEqual(['😀']);
+    expect(crumb.hasAttribute('aria-label')).toBe(false);
     const closeTo = [...el.querySelectorAll<HTMLAnchorElement>('p.fw-close-to a')];
-    expect(closeTo.map((a) => a.textContent)).toEqual(['🥳', '😊', '😌', '😮‍💨', '🥹', '😎']);
-    expect(closeTo.map((a) => a.getAttribute('aria-label'))).toEqual(['Excited', 'Satisfied', 'Calm', 'Relieved', 'Grateful', 'Confident']);
+    expect(closeTo.map((a) => a.textContent)).toEqual(['🥳Excited', '😊Satisfied', '😌Calm', '😮‍💨Relieved', '🥹Grateful', '😎Confident']);
+    expect(closeTo.flatMap(hidden)).toEqual(['🥳', '😊', '😌', '😮‍💨', '🥹', '😎']);
     const title = el.querySelector<HTMLElement>('.fw-card-title')!;
     expect(title.textContent).toBe('🤩 Amazed');
-    expect(title.querySelector('[aria-hidden="true"]')!.textContent).toBe('🤩');
+    expect(hidden(title)).toEqual(['🤩']);
     el.model = cardModel(emoji, feelings, eOpened('love'));
     const rows = [...el.querySelectorAll<HTMLAnchorElement>('ul.fw-rows a')];
-    expect(rows.map((a) => a.textContent)).toEqual(['😍\u00A0›', '🥰\u00A0›', '🫂\u00A0›']);
-    expect(rows.map((a) => a.getAttribute('aria-label'))).toEqual(['Attracted', 'Affection', 'Compassion']);
+    expect(rows.map((a) => a.textContent)).toEqual(['😍Attracted\u00A0›', '🥰Affection\u00A0›', '🫂Compassion\u00A0›']);
+    expect(rows.flatMap(hidden)).toEqual(['😍', '🥰', '🫂']);
   });
 
   test('the feelings and body cards have no emoji', () => {

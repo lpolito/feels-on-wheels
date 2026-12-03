@@ -820,8 +820,9 @@
     },
     "emoji": {
       "switch": "😀",
-      "switchName": "Emoji",
-      "name": "Emoji wheel",
+      "switchName": "Emojis",
+      "name": "Emojis wheel",
+      "title": "Emojis",
       "hintTitle": "How are you feeling?",
       "hintTouch": "Tap, spin, or zoom to explore, or {link}.",
       "hintPointer": "Click, spin, zoom, or use the arrow keys to explore, or {link}.",

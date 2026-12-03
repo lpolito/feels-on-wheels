@@ -15,7 +15,8 @@ export function routeMeta(route: Route, table: RouteTable, locale: Locale): { ti
       const ref = route.path === null ? undefined : table.wheels.get(route.wheel)?.get(route.path);
       if (!ref) {
         if (route.wheel === table.first) return { title: titles.home, description: titles.homeDescription };
-        return { title: named(locale.wheels[route.wheel]?.name ?? route.wheel), description: titles.wheelDescriptions[route.wheel] ?? titles.homeDescription };
+        const text = locale.wheels[route.wheel];
+        return { title: named(text?.title ?? text?.name ?? route.wheel), description: titles.wheelDescriptions[route.wheel] ?? titles.homeDescription };
       }
       if (ref.kind === 'feeling') {
         const f = locale.feelings[ref.id];

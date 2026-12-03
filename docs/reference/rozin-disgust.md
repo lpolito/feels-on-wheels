@@ -16,6 +16,6 @@ Published research. We use the idea, not its text.
 
 ## Takeaways for this project
 
-1. **Disgust is felt in the mouth, throat and stomach,** which agrees with [Nummenmaa's bodily maps](nummenmaa-bodily-maps.md) and puts disgust's sensations in Throat / mouth and Stomach.
+1. **Disgust is felt in the mouth, throat and stomach,** which agrees with [Nummenmaa's bodily maps](nummenmaa-bodily-maps.md) and puts disgust's sensations in Throat/mouth and Stomach.
 2. **Physical disgust isn't anger.** On the [opinionated feelings wheel](../superpowers/specs/2026-11-26-feels-on-wheels-opinionated-wheel-design.md), physical disgust (Repulsed, Squeamish) sits under Bad and moral disgust (Appalled, Contempt) under Angry, each with its own card.
 3. **Nausea is disgust's own sensation,** felt from inside, which is why the body wheel offers Queasy for it. Gagging is closer to the act of rejecting something than to a feeling you'd notice, and someone gagging usually knows why, so the body wheel leaves it out.

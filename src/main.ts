@@ -195,7 +195,7 @@ function frame(): void {
   renderer.draw({
     cam: camera.current, vp, lit, prevLit, fadeT, pulseT,
     selected: s.selected, opened: s.opened,
-    mode: s.view.mode, ring: s.view.mode === 'ring' ? s.view.ring : null, remPx: opts.remPx, moreContrast: moreContrast.matches,
+    remPx: opts.remPx, moreContrast: moreContrast.matches,
     keyboardFocus: treeFocusVisible(), preview, flatT,
   });
   if (TEST) {

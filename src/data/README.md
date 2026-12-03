@@ -142,8 +142,8 @@ Someone asking "I have this sensation, or this urge: what could it be?" Use the 
 
 ### Areas
 
-- An area is a place you could point to, in a body scan's order, head to toe: Head / face, Throat / mouth, Shoulders, Hands, Chest, Stomach, then Whole body. **Urges** comes last: the one area that isn't a place.
-- An area's label is one word, or "A / B" for two neighboring places you'd point at together ("Head / face"). Not a place with a process ("Breath / throat").
+- An area is a place you could point to, in a body scan's order, head to toe: Head/face, Throat/mouth, Shoulders, Hands, Chest, Stomach, then Whole body. **Urges** comes last: the one area that isn't a place.
+- An area's label is one word, or "A/B" for two neighboring places you'd point at together ("Head/face"). Not a place with a process ("Breath/throat").
 - **Whole body** holds what you feel all over or can't place, and the parts of a body scan with no area of their own, such as the legs (weak knees) and the skin (chills). Every part of a body scan (head, face, throat, shoulders, chest, stomach, arms and hands, legs and feet, skin) is either an area or has its sensations under Whole body.
 - An area can be named differently on the drawn wheel only (`areaWheelLabels`). Urges is "The urge to…" on the wheel, so the ring reads "The urge to… Run". Everywhere else, including breadcrumbs, cards, titles, link previews, and the screen reader's tree, it's "Urges".
 

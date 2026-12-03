@@ -5,7 +5,7 @@ import { buildLayout, homes, litMask } from '../../src/model/layout';
 import { overviewCamera, ringFocusCamera, sharedSizes } from '../../src/camera';
 import { buildFillTable, type Palette } from '../../src/render/colors';
 import { createWheelRenderer, LABEL_PAD, type Frame } from '../../src/render/wheel';
-import { drawWidthOf, type Viewport } from '../../src/model/geometry';
+import { drawWidthOf, type Camera, type Viewport } from '../../src/model/geometry';
 import { FLOAT_INSET_RADIAL_PX, LIFT_RADIAL_PX, OUTLINE_PX } from '../../src/render/selection';
 
 const { wheel, locale } = loadData();
@@ -83,13 +83,13 @@ function frame(vp: Viewport, overrides: Partial<Frame> = {}): Frame {
   const all = litMask(layout, null);
   return {
     cam: overviewCamera(vp, 0), vp, lit: all, prevLit: all, fadeT: 1,
-    selected: null, opened: false, pulseT: 1, mode: 'wheel', ring: null, remPx: 16, keyboardFocus: false, ...overrides,
+    selected: null, opened: false, pulseT: 1, remPx: 16, keyboardFocus: false, ...overrides,
   };
 }
 
 const desk: Viewport = { width: 1000, height: 1000, radius: 492 };
 
-describe('label floors by ring (spec v2.1 §5)', () => {
+describe('label sizes by ring', () => {
   const bodyWheel = loadData().wheels.find((w) => w.id === 'body')!;
   const body = buildLayout(bodyWheel);
   const bodyPalette: Palette = {
@@ -114,15 +114,14 @@ describe('label floors by ring (spec v2.1 §5)', () => {
           r.resize(vp.width, vp.height, 1);
           const cam = ringFocusCamera(l, ringIndex, vp, -l.segments[i]!.mid, o);
           const lit = litMask(l, i);
-          r.draw({ cam, vp, lit, prevLit: lit, fadeT: 1, selected: i, opened, pulseT: 1, mode: 'ring', ring: ringIndex, remPx: 16, keyboardFocus: false });
+          r.draw({ cam, vp, lit, prevLit: lit, fadeT: 1, selected: i, opened, pulseT: 1, remPx: 16, keyboardFocus: false });
           return { rec, R: vp.radius * cam.scale };
         };
         for (const i of ring.segments) {
           const s = l.segments[i]!;
           const text = wheelCellLabel(s.node);
-          const isLine = (t: string) => t === text || text.startsWith(`${t} `) || text.endsWith(` ${t}`);
           const before = drawn(i, false).rec;
-          const unopened = Math.max(...before.texts.flatMap((t, k) => (isLine(t) && before.fonts[k]!.startsWith('600 ') ? [pxOf(before.fonts[k]!)] : [])));
+          const unopened = Math.max(...before.texts.flatMap((t, k) => (t === text && before.fonts[k]!.startsWith('600 ') ? [pxOf(before.fonts[k]!)] : [])));
           const { rec, R } = drawn(i, true);
           const opened = rec.texts.flatMap((t, k) => (rec.fonts[k]!.startsWith('800 ') ? [{ text: t, px: pxOf(rec.fonts[k]!) }] : []));
           const name = `${l.wheelId} ${s.path}`;
@@ -138,14 +137,12 @@ describe('label floors by ring (spec v2.1 §5)', () => {
     }
   });
 
-  /** Each ring's distinct label sizes in one draw: drawn 600-weight lines mapped to the ring of the label they're from. */
+  /** Each ring's distinct label sizes in one draw: drawn 600-weight labels mapped to their ring. */
   function sizesByRing(l: typeof layout, rec: Rec): Map<number, Set<number>> {
     const ringsOf = new Map<string, Set<number>>();
     for (const s of l.segments) {
-      const text = wheelCellLabel(s.node);
-      const words = text.split(' ');
-      const lines = [text, ...words.slice(1).map((_, k) => [words.slice(0, k + 1).join(' '), words.slice(k + 1).join(' ')]).flat()];
-      for (const t of lines) (ringsOf.get(t) ?? ringsOf.set(t, new Set()).get(t)!).add(s.ring);
+      const t = wheelCellLabel(s.node);
+      (ringsOf.get(t) ?? ringsOf.set(t, new Set()).get(t)!).add(s.ring);
     }
     const out = new Map<number, Set<number>>();
     rec.texts.forEach((t, k) => {
@@ -181,7 +178,7 @@ describe('label floors by ring (spec v2.1 §5)', () => {
       r.resize(vp.width, vp.height, 1);
       const i = layout.byPath.get(path)!;
       const all = litMask(layout, null);
-      r.draw({ cam: ringFocusCamera(layout, 1, vp, -layout.segments[i]!.mid, o), vp, lit: all, prevLit: all, fadeT: 1, selected: null, opened: false, pulseT: 1, mode: 'ring', ring: 1, remPx: 16, keyboardFocus: false });
+      r.draw({ cam: ringFocusCamera(layout, 1, vp, -layout.segments[i]!.mid, o), vp, lit: all, prevLit: all, fadeT: 1, selected: null, opened: false, pulseT: 1, remPx: 16, keyboardFocus: false });
       return new Map([...sizesByRing(layout, rec)].map(([ring, px]) => [ring, [...px].sort()]));
     };
     const a = at('scared/anxious');
@@ -200,7 +197,7 @@ describe('label floors by ring (spec v2.1 §5)', () => {
     r.resize(vp.width, vp.height, 1);
     const chest = body.byPath.get('chest')!;
     const lit = litMask(body, chest);
-    r.draw({ cam: ringFocusCamera(body, 0, vp, -body.segments[chest]!.mid, o), vp, lit, prevLit: lit, fadeT: 1, selected: chest, opened: true, pulseT: 1, mode: 'ring', ring: 0, remPx: 16, keyboardFocus: false });
+    r.draw({ cam: ringFocusCamera(body, 0, vp, -body.segments[chest]!.mid, o), vp, lit, prevLit: lit, fadeT: 1, selected: chest, opened: true, pulseT: 1, remPx: 16, keyboardFocus: false });
     const opened = rec.texts.flatMap((t, k) => (t === 'Chest' && rec.fonts[k]!.startsWith('800 ') ? [pxOf(rec.fonts[k]!)] : []));
     const areas = [...sizesByRing(body, rec).get(0)!];
     expect(areas).toHaveLength(1);
@@ -208,19 +205,63 @@ describe('label floors by ring (spec v2.1 §5)', () => {
     expect(opened[0]!).toBeGreaterThan(1.5 * areas[0]!);
   });
 
-  test('a long core label wraps to two lines in a ring view, as before the floors went (known issues, round two)', () => {
-    const vp: Viewport = { width: 393, height: 600, radius: 188.5 };
+  /** The body wheel drawn at `cam`; `opened`: that segment is selected and opened. */
+  function drawBody(vp: Viewport, cam: Camera, opened: number | null = null): Rec {
     const { canvas, ctx, rec } = fakeCanvas();
     const r = createWheelRenderer(canvas, body, ctx);
     r.setColors(bodyTable, bodyPalette);
     r.resize(vp.width, vp.height, 1);
+    const lit = litMask(body, opened);
+    r.draw({ cam, vp, lit, prevLit: lit, fadeT: 1, selected: opened, opened: opened !== null, pulseT: 1, remPx: 16, keyboardFocus: false });
+    return rec;
+  }
+  /** Every cell's whole label (read in a test, once the locale is set). */
+  const wholeLabels = () => new Set(body.segments.map((s) => wheelCellLabel(s.node)));
+
+  test('labels never wrap: on the body wheel at rest on a phone, every drawn label is a whole cell label (one-line labels spec)', () => {
+    const vp: Viewport = { width: 393, height: 650, radius: 188.5 };
+    const rec = drawBody(vp, overviewCamera(vp, 0));
+    const whole = wholeLabels();
+    for (const t of rec.texts) expect(whole.has(t), t).toBe(true);
+    expect(rec.texts).toContain(wheelCellLabel(body.segments[body.byPath.get('throat')!]!.node));
+  });
+
+  test('opening a word: as the camera zooms in, labels stay one line and only grow (labels jump while a word opens)', () => {
+    const vp: Viewport = { width: 393, height: 650, radius: 188.5 };
+    const whole = body.byPath.get('whole-body')!;
+    const to = ringFocusCamera(body, 0, vp, -body.segments[whole]!.mid, { remPx: 16, portrait: true, rest: 'half' as const, openedY: null, sideCoreWidth: SHARED.coreWidth });
+    const from = overviewCamera(vp, to.rotation);
+    const all = wholeLabels();
+    let last = 0;
+    for (let k = 0; k <= 10; k++) {
+      const t = k / 10;
+      const lerp = (a: number, b: number) => a + (b - a) * t;
+      const cam = { ...to, cx: lerp(from.cx, to.cx), cy: lerp(from.cy, to.cy), scale: lerp(from.scale, to.scale) };
+      const rec = drawBody(vp, cam);
+      for (const txt of rec.texts) expect(all.has(txt), `t ${t}: ${txt}`).toBe(true);
+      const px = [...(sizesByRing(body, rec).get(0) ?? [])];
+      expect(px, `t ${t}`).toHaveLength(1);
+      expect(px[0]!, `t ${t}`).toBeGreaterThanOrEqual(last);
+      last = px[0]!;
+    }
+  });
+
+  test('the opened word stays one line and only grows as the camera zooms in', () => {
+    const vp: Viewport = { width: 393, height: 650, radius: 188.5 };
     const throat = body.byPath.get('throat')!;
-    const cam = ringFocusCamera(body, 0, vp, -body.segments[throat]!.mid, { remPx: 16, portrait: true, rest: 'half' as const, openedY: null, sideCoreWidth: SHARED.coreWidth });
-    const all = litMask(body, null);
-    r.draw({ cam, vp, lit: all, prevLit: all, fadeT: 1, selected: null, opened: false, pulseT: 1, mode: 'ring', ring: 0, remPx: 16, keyboardFocus: false });
-    expect(rec.texts).not.toContain('Throat / mouth');
-    expect(rec.texts).toContain('Throat');
-    expect(rec.texts).toContain('/ mouth');
+    const text = wheelCellLabel(body.segments[throat]!.node);
+    const to = ringFocusCamera(body, 0, vp, -body.segments[throat]!.mid, { remPx: 16, portrait: true, rest: 'half' as const, openedY: null, sideCoreWidth: SHARED.coreWidth });
+    const from = overviewCamera(vp, to.rotation);
+    let last = 0;
+    for (let k = 0; k <= 10; k++) {
+      const t = k / 10;
+      const lerp = (a: number, b: number) => a + (b - a) * t;
+      const rec = drawBody(vp, { ...to, cx: lerp(from.cx, to.cx), cy: lerp(from.cy, to.cy), scale: lerp(from.scale, to.scale) }, throat);
+      const bold = rec.texts.flatMap((x, i) => (rec.fonts[i]!.startsWith('800 ') ? [{ x, px: pxOf(rec.fonts[i]!) }] : []));
+      expect(bold.map((b) => b.x), `t ${t}`).toEqual([text]);
+      expect(bold[0]!.px, `t ${t}`).toBeGreaterThanOrEqual(last);
+      last = bold[0]!.px;
+    }
   });
 
   test('a body outer cell is filled with its own ring\'s shade, like the feelings wheel (rework changes)', () => {
@@ -280,7 +321,7 @@ describe('wheel renderer', () => {
     const r = createWheelRenderer(canvas, layout, ctx);
     r.setColors(table, palette);
     r.resize(375, 667, 3);
-    r.draw(frame(phone, { cam: ringFocusCamera(layout, 2, phone, 0, { remPx: 16, portrait: true, rest: 'whole' as const, openedY: null, sideCoreWidth: SHARED.coreWidth }), mode: 'ring' }));
+    r.draw(frame(phone, { cam: ringFocusCamera(layout, 2, phone, 0, { remPx: 16, portrait: true, rest: 'whole' as const, openedY: null, sideCoreWidth: SHARED.coreWidth }) }));
     expect(r.stats.segmentsDrawn).toBeGreaterThan(0);
     expect(r.stats.segmentsDrawn).toBeLessThan(40);
   });
@@ -361,7 +402,7 @@ describe('wheel renderer', () => {
 
   test('an opened word with keyboard focus is outlined in the focus color too', () => {
     const irritable = layout.byPath.get('angry/annoyed/irritable')!;
-    const { r, rec } = draw(desk, { selected: irritable, opened: true, mode: 'ring', ring: 2, keyboardFocus: true });
+    const { r, rec } = draw(desk, { selected: irritable, opened: true, keyboardFocus: true });
     expect(rec.strokes).toContain(palette.focus);
     expect(rec.strokes).not.toContain(palette.outline);
     expect(r.stats.focusOutline).toBe(true);
@@ -380,7 +421,7 @@ describe('wheel renderer', () => {
     const sel = layout.segments[irritable]!;
     const cam = ringFocusCamera(layout, 2, desk, -sel.mid, { remPx: 16, portrait: false, rest: 'whole' as const, openedY: null, sideCoreWidth: SHARED.coreWidth });
     const lit = litMask(layout, irritable);
-    const { rec } = draw(desk, { cam, mode: 'ring', selected: irritable, opened: true, lit, prevLit: lit, pulseT: 0.5 });
+    const { rec } = draw(desk, { cam, selected: irritable, opened: true, lit, prevLit: lit, pulseT: 0.5 });
     expect(rec.shadowSets).toBe(1);
     expect(rec.strokes).toContain(palette.outline);
   });
@@ -390,7 +431,7 @@ describe('wheel renderer', () => {
     const sel = layout.segments[irritable]!;
     const cam = ringFocusCamera(layout, 2, desk, -sel.mid, { remPx: 16, portrait: false, rest: 'whole' as const, openedY: null, sideCoreWidth: SHARED.coreWidth });
     const lit = litMask(layout, irritable);
-    const { rec } = draw(desk, { cam, mode: 'ring', selected: irritable, opened: true, lit, prevLit: lit });
+    const { rec } = draw(desk, { cam, selected: irritable, opened: true, lit, prevLit: lit });
     const at = (t: string) => rec.fonts[rec.texts.lastIndexOf(t)]!;
     const irritableFont = at(label('irritable'));
     const provokedFont = at(label('provoked'));
@@ -428,7 +469,7 @@ describe('wheel renderer', () => {
     const angry = layout.byPath.get('angry')!;
     const cam = ringFocusCamera(layout, 0, desk, -layout.segments[angry]!.mid, { remPx: 16, portrait: false, rest: 'whole' as const, openedY: null, sideCoreWidth: SHARED.coreWidth });
     const lit = litMask(layout, angry);
-    const { rec } = draw(desk, { cam, mode: 'ring', selected: angry, opened: true, lit, prevLit: lit });
+    const { rec } = draw(desk, { cam, selected: angry, opened: true, lit, prevLit: lit });
     for (const { start, end } of insets(rec)) {
       expect(start).toBeCloseTo(3, 2);
       expect(end).toBeCloseTo(3, 2);
@@ -507,7 +548,7 @@ describe('wheel renderer', () => {
     r.setColors(table, palette);
     r.resize(1000, 1000, 2);
     expect(scales).toEqual([2]);
-    r.draw(frame(desk, { cam, mode: 'ring', selected: irritable, opened: true, lit, prevLit: lit }));
+    r.draw(frame(desk, { cam, selected: irritable, opened: true, lit, prevLit: lit }));
     expect(rec.texts).toEqual([label('irritable')]);
     expect(sprited).toContain(label('provoked'));
     expect(sprited).not.toContain(label('irritable'));
@@ -537,7 +578,7 @@ describe('the canvas under the column (spec v2.2 §3.1)', () => {
       const r = createWheelRenderer(canvas, layout, ctx);
       r.setColors(table, palette);
       r.resize(drawWidthOf(v), v.height, 1);
-      r.draw(frame(v, { cam, mode: 'ring', ring: 1 }));
+      r.draw(frame(v, { cam }));
       return r.stats.labelsByRing[2]!;
     };
     expect(outerLabels({ ...vp, drawWidth: 1000 })).toBeGreaterThan(outerLabels(vp));
@@ -553,7 +594,7 @@ describe('spin preview', () => {
   const R = desk.radius * cam.scale;
   const lit = litMask(layout, annoyed);
   const edgesOf = (i: number) => ({ a0: layout.segments[i]!.start, a1: layout.segments[i]!.end });
-  const opened = (o: Partial<Frame> = {}): Frame => frame(desk, { cam, mode: 'ring', ring: 1, selected: annoyed, opened: true, lit, prevLit: lit, ...o });
+  const opened = (o: Partial<Frame> = {}): Frame => frame(desk, { cam, selected: annoyed, opened: true, lit, prevLit: lit, ...o });
   const run = (f: Frame, pal: Palette = palette, l = layout, tbl = table) => {
     const { canvas, ctx, rec } = fakeCanvas();
     const r = createWheelRenderer(canvas, l, ctx);
@@ -609,14 +650,14 @@ describe('spin preview', () => {
     let checkedSel = 0;
     for (const i of ring.segments.slice(1)) {
       const c = ringFocusCamera(body, 0, desk, -body.segments[i]!.mid, { remPx: 16, portrait: false, rest: 'whole' as const, openedY: null, sideCoreWidth: SHARED.coreWidth });
-      const f = frame(desk, { cam: c, mode: 'ring', ring: 0, selected: sel, opened: true, lit: bodyLit, prevLit: bodyLit, preview: { segment: i, edges: { a0: body.segments[i]!.start, a1: body.segments[i]!.end } }, flatT: 1 });
+      const f = frame(desk, { cam: c, selected: sel, opened: true, lit: bodyLit, prevLit: bodyLit, preview: { segment: i, edges: { a0: body.segments[i]!.start, a1: body.segments[i]!.end } }, flatT: 1 });
       const { rec } = run(f, bodyPalette, body, bodyTable);
       const text = wheelCellLabel(body.segments[i]!.node);
-      const widths = (of: string) => rec.texts.flatMap((t, k) => (rec.fonts[k]!.startsWith('800 ') && (t === of || of.includes(t)) ? [fakeWidth(t, rec.fonts[k]!)] : []));
-      const lines = widths(text);
-      expect(lines.length, text).toBeGreaterThan(0);
+      const widths = (of: string) => rec.texts.flatMap((t, k) => (rec.fonts[k]!.startsWith('800 ') && t === of ? [fakeWidth(t, rec.fonts[k]!)] : []));
+      const drawn = widths(text);
+      expect(drawn, text).toHaveLength(1);
       const box = (ring.outer - ring.inner) * desk.radius * c.scale - 2 * LABEL_PAD;
-      for (const w of lines) expect(w, text).toBeLessThanOrEqual(box + 1e-6);
+      for (const w of drawn) expect(w, text).toBeLessThanOrEqual(box + 1e-6);
       // The word you had open, flat at flatT 1, fits its own cell too (when it's in view).
       for (const w of widths(selText)) expect(w, `${selText}, flat`).toBeLessThanOrEqual(box + 1e-6);
       checkedSel += widths(selText).length > 0 ? 1 : 0;
@@ -640,27 +681,28 @@ describe('spin preview', () => {
     expect(after.r.stats.floatingOutline).toBe(false);
   });
 
-  /** The opened word's bold lines and their px. */
+  /** The opened word's bold label and its px, once per draw. */
   const openedBold = (rec: Rec) => {
     const text = wheelCellLabel(layout.segments[annoyed]!.node);
-    return rec.texts.flatMap((t, k) => (rec.fonts[k]!.startsWith('800 ') && (t === text || text.includes(t)) ? [{ t, px: pxOf(rec.fonts[k]!) }] : []));
+    return rec.texts.flatMap((t, k) => (rec.fonts[k]!.startsWith('800 ') && t === text ? [{ t, px: pxOf(rec.fonts[k]!) }] : []));
   };
   const pxOf = (font: string): number => Number(/([\d.]+)px/.exec(font)![1]);
 
-  test('mid-ease, the flat lines are never drawn larger than they were fitted at', () => {
+  test('mid-ease, the flat label is never drawn larger than it was fitted at', () => {
     const preview = { segment: next, edges: edgesOf(next) };
     const lifted = openedBold(run(opened({ preview, flatT: 0 })).rec);
-    const flatLines = openedBold(run(opened({ preview, flatT: 1 })).rec);
-    expect(lifted[0]!.px, 'the lifted label is bigger, or this checks nothing').toBeGreaterThan(flatLines[0]!.px);
-    // Over the first half the opened lines shrink toward the flat size; from half way the flat lines take over.
+    const flat = openedBold(run(opened({ preview, flatT: 1 })).rec);
+    expect(lifted[0]!.px, 'the lifted label is bigger, or this checks nothing').toBeGreaterThan(flat[0]!.px);
+    // Over the first half the opened label shrinks toward the flat size; from half way the flat fit takes over.
     let last = lifted[0]!.px;
     for (const flatT of [0.25, 0.49, 0.5, 0.75]) {
       const mid = openedBold(run(opened({ preview, flatT })).rec);
-      const own = flatT < 0.5 ? lifted : flatLines;
+      expect(mid, `flatT ${flatT}`).toHaveLength(1);
+      const own = flatT < 0.5 ? lifted : flat;
       expect(mid.map((x) => x.t), `flatT ${flatT}`).toEqual(own.map((x) => x.t));
       for (const x of mid) {
         expect(x.px, `flatT ${flatT}`).toBeLessThanOrEqual(own[0]!.px);
-        expect(x.px, `flatT ${flatT}`).toBeGreaterThanOrEqual(flatLines[0]!.px);
+        expect(x.px, `flatT ${flatT}`).toBeGreaterThanOrEqual(flat[0]!.px);
         expect(x.px, `flatT ${flatT}, never growing`).toBeLessThanOrEqual(last);
       }
       last = mid[0]!.px;

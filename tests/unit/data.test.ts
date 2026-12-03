@@ -142,7 +142,7 @@ describe('body wheel data', () => {
   });
 
   test('area labels', () => {
-    expect(locale.areas).toEqual({ head: 'Head / face', throat: 'Throat / mouth', shoulders: 'Shoulders', hands: 'Hands', chest: 'Chest', stomach: 'Stomach', 'whole-body': 'Whole body', urges: 'Urges' });
+    expect(locale.areas).toEqual({ head: 'Head/face', throat: 'Throat/mouth', shoulders: 'Shoulders', hands: 'Hands', chest: 'Chest', stomach: 'Stomach', 'whole-body': 'Whole body', urges: 'Urges' });
   });
 
   test('the body wheel still starts on Whole body', () => {

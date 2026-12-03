@@ -6,7 +6,8 @@ import { t } from '../i18n';
  * moves aria-pressed, so focus stays on the pressed button.
  *
  * Spec v2.1 §4: the pressed fill is one highlight behind the buttons that slides to the pressed one, measured from it,
- * so any number of options and label widths work. A wheel with `name` shows `label` and is named `name`.
+ * so any number of options and label widths work. A wheel with `name` shows `label` and is named `name`; its label is
+ * a symbol (the emoji wheel's 😀), drawn larger than the words beside it.
  */
 export class FwWheelSwitch extends HTMLElement {
   #buttons = new Map<string, HTMLButtonElement>();
@@ -30,7 +31,10 @@ export class FwWheelSwitch extends HTMLElement {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = label;
-      if (name) b.setAttribute('aria-label', name);
+      if (name) {
+        b.setAttribute('aria-label', name);
+        b.classList.add('fw-switch-symbol');
+      }
       b.addEventListener('click', () => {
         if (id === this.#current) return;
         this.dispatchEvent(new CustomEvent('fw-wheel', { detail: { wheel: id }, bubbles: true }));

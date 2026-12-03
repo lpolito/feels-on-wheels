@@ -72,6 +72,28 @@ test('v2: spinning the body wheel stays well inside the frame budget', async ({ 
   expect(p95(draws)).toBeLessThanOrEqual(8);
 });
 
+for (const [name, url] of [['with a word open', '/angry/annoyed/irritable'], ['on the whole wheel', '/']] as const) {
+  test(`a drag and fling ${name} draws at most once a frame`, async ({ page }) => {
+    await setup(page, url);
+    const box = (await page.locator('#wheel').boundingBox())!;
+    const x = box.x + box.width * 0.4;
+    const counts = () => page.evaluate(() => ({ draws: window.__fw.drawTimes().length, frames: window.__probe.length }));
+    const before = await counts();
+    await page.mouse.move(x, box.y + box.height * 0.2);
+    await page.mouse.down();
+    await page.mouse.move(x, box.y + box.height * 0.8, { steps: 12 });
+    await page.mouse.up();
+    // Up to the settle every frame draws, so idle frames after it can't hide a frame drawn twice.
+    await page.waitForFunction(() => !window.__fw.moving());
+    const after = await counts();
+    const draws = after.draws - before.draws;
+    const frames = after.frames - before.frames;
+    console.log(`${name}: ${draws} draws over ${frames} frames`);
+    expect(draws).toBeGreaterThan(10);
+    expect(draws).toBeLessThanOrEqual(frames);
+  });
+}
+
 test('memory stays flat over a minute of spinning', async ({ page }) => {
   test.setTimeout(120_000);
   await setup(page);

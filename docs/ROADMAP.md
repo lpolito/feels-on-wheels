@@ -33,6 +33,7 @@ Each change is used before the next one is designed. When Lucas picks an idea to
 | Sideways tablets and computers: the core word stays in view with a middle word open, and opening a core word zooms in a little more | Shipped 2026-11-19 | [spec](superpowers/specs/2026-11-18-feels-on-wheels-sideways-zoom-design.md), [plan](superpowers/plans/2026-11-19-feels-on-wheels-sideways-zoom.md), [changes](superpowers/specs/2026-11-18-feels-on-wheels-sideways-zoom-changes.md) |
 | <a id="an-opinionated-feelings-wheel"></a>An opinionated feelings wheel: six cores like a color wheel, 162 words chosen by rules and research, plain-language cards, the body wheel repaired to match, and the rules beside the data | Shipped 2026-11-26 | [spec](superpowers/specs/2026-11-26-feels-on-wheels-opinionated-wheel-design.md), [plan](superpowers/plans/2026-11-26-feels-on-wheels-opinionated-wheel.md), [changes](superpowers/specs/2026-11-26-feels-on-wheels-opinionated-wheel-changes.md) |
 | Even label sizes: every label in a ring at one size, and with a word opened, dragging follows the finger wherever you grab | Shipped 2026-11-27 | [spec](superpowers/specs/2026-11-27-feels-on-wheels-even-labels-and-drag-design.md), [plan](superpowers/plans/2026-11-27-feels-on-wheels-even-labels-and-drag.md), [changes](superpowers/specs/2026-11-27-feels-on-wheels-even-labels-and-drag-changes.md) |
+| <a id="show-which-word-will-open-after-a-spin"></a>Show which word will open after a spin: a floating outline that glides to the word in the middle | Shipped 2026-11-28 | [spec](superpowers/specs/2026-11-28-feels-on-wheels-spin-preview-design.md), [plan](superpowers/plans/2026-11-28-feels-on-wheels-spin-preview.md), [changes](superpowers/specs/2026-11-28-feels-on-wheels-spin-preview-changes.md) |
 
 ## Ideas
 
@@ -47,7 +48,6 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
 | ["Did you mean" on not found](#did-you-mean-on-not-found) | URLs, routing and hosting | Idea |
 | [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Idea |
-| [Show which word will open after a spin](#show-which-word-will-open-after-a-spin) | [Moving around the wheel](#moving-around-the-wheel) | Planned |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
 These are what Lucas asked for. Each idea's brainstorm starts here. The sources named below are described in [reference/](reference/README.md).
@@ -95,25 +95,6 @@ Left open when the [opinionated feelings wheel](superpowers/specs/2026-11-26-fee
   - whether each one links to its word on the feelings wheel, like the feelings they're nested under;
   - how long the card gets, since a core feeling can have several middle-ring words, and how the list reads to a screen reader.
 - Example: on the body wheel, Overwhelmed (a middle word) is under several sensations; its card would also list Burned out and Pressured, the words under it on the feelings wheel.
-
-### Moving around the wheel
-
-#### Show which word will open after a spin
-
-- Lucas, 2026-11-27, on phones: with a word opened, a drag, swipe or scroll turns the wheel, and when it stops, the word in the middle of the screen opens (`settled` in `src/controller.ts`). Nothing shows that's about to happen: the opened word's outline turns away with the wheel, and the new word only lights up once the wheel has stopped.
-- Idea: while the wheel turns, mark the word that would open if it stopped now, so it's clear the opened word is about to change.
-- **Chosen design** (Lucas, 2026-11-28, from eight mocked-up options): a floating outline that glides from word to word.
-  - The word you had open keeps its highlight (full color, bold white label) until the wheel stops. Only the outline moves.
-  - As soon as the wheel moves, the black outline lifts off the opened word: a little inside the cell's edges, with a drop shadow, so it reads as a marker floating over the wheel. It's the same black outline with its thin white inner line as today.
-  - It sits on the word in the middle of the screen and moves with it. That word's label turns bold; its cell stays muted.
-  - When the next word reaches the middle, the outline glides over to it instead of jumping. The leading edge (the one on the side the wheel is turning toward) goes straight to the new word's far edge and stays within a small distance of it; the trailing edge catches up. So the outline briefly stretches, then settles into the new word's shape. However fast the spin, it stays tight and centered on the word in the middle: in the mockup, the trailing edge lags at most 0.35 of a word and the leading edge at most 0.08, with time constants of about 110 ms and 22 ms.
-  - When the wheel settles, the outlined word opens as it does today: full color, and the card changes. The card keeps showing the word you had open until then.
-- Ruled out (all mocked up): moving the full outline and color to the middle word at once, a fixed window across the wheel, pointers at the middle, a card that follows along, a card that shrinks to a bar, a dashed outline on the old word with a Back pill after, and spinning to browse with a tap to open.
-- To decide when designing:
-  - reduced motion: the outline could jump from word to word instead of gliding;
-  - more contrast and forced colors: how the shadow and the outline show;
-  - whether the keys' moves (which already open the next word at once) need it;
-  - what a screen reader hears while the wheel turns: only the word that opens, not every word that passes.
 
 ### URLs, routing and hosting
 
@@ -174,7 +155,7 @@ Still open. None blocks the next change. The ones that get in someone's way are 
 
 ### Performance
 
-- **Desktop Firefox spins the wheel at about 20 fps.** Found by Lucas 2026-11-24 on his 2019 MacBook Pro. Firefox moves the wheel's canvas off the GPU for good during the first spin; every other browser runs at the screen's full rate. Lucas filed a Firefox bug, waiting for Mozilla's triage. A fix and everything learned are on branch [`ff-canvas-perf`](https://github.com/lpolito/feels-on-wheels/tree/ff-canvas-perf) ([findings](https://github.com/lpolito/feels-on-wheels/blob/ff-canvas-perf/docs/wheel-rendering/findings.md), [handoff](https://github.com/lpolito/feels-on-wheels/blob/ff-canvas-perf/docs/wheel-rendering/handoff.md)). Its fix keeps labels as `ImageBitmap`s, which made iPhone browsers stutter, and caching labels by view would avoid that, but it adds a lot to the browsers that work for one browser's bug. Parked 2026-11-28 until Mozilla triages it; come back if they decline it or people complain about Firefox.
+- **Desktop Firefox spins the wheel at about 20 fps.** Found by Lucas 2026-11-24 on his 2019 MacBook Pro. Firefox moves the wheel's canvas off the GPU for good during the first spin; every other browser runs at the screen's full rate. Lucas filed a [Firefox bug](https://bugzilla.mozilla.org/show_bug.cgi?id=2097484), waiting for Mozilla's triage. A fix and everything learned are on branch [`ff-canvas-perf`](https://github.com/lpolito/feels-on-wheels/tree/ff-canvas-perf) ([findings](https://github.com/lpolito/feels-on-wheels/blob/ff-canvas-perf/docs/wheel-rendering/findings.md), [handoff](https://github.com/lpolito/feels-on-wheels/blob/ff-canvas-perf/docs/wheel-rendering/handoff.md)). Its fix keeps labels as `ImageBitmap`s, which made iPhone browsers stutter, and caching labels by view would avoid that, but it adds a lot to the browsers that work for one browser's bug. Parked 2026-11-28 until Mozilla triages it; come back if they decline it or people complain about Firefox.
 
 ### Link previews
 
@@ -204,7 +185,7 @@ The app is called **Feels on Wheels** (decided 2026-11-09). Going public happens
 - **Lucas reviews the "You might notice" phrases** in [content-review.md](content-review.md), rebuilt from the data. He reviewed every definition twice for the [opinionated feelings wheel](superpowers/specs/2026-11-26-feels-on-wheels-opinionated-wheel-design.md) (2026-11-25); the phrases for its new words were drafted and cold-reviewed, but not by him.
 - **Draft text for Lucas to edit:** the body wheel's preview description ("Start from what you notice in your body to find the word for what you feel.") is a draft, and it's shorter than the 100 to 160 characters the home description uses.
 - **Let search engines in:** set `indexable: true` in `site.config.ts` (removes `noindex`), deploy, and re-check the link previews.
-  - Decide first whether the `workers.dev` address and the preview links should say `noindex` once the domain is indexable, since they serve the same pages.
+  - Decide first whether the preview links should say `noindex` once the domain is indexable, since they serve the same pages. (The `workers.dev` address is off since 2026-12-02.)
 - **Optional, after letting search engines in:** add the site to Google Search Console and Bing Webmaster Tools and submit the sitemap.
 - **Add the icon to lucaspolito.dev**, linking the domain, not github.io. Follow `docs/website-icon/README.md`. Chosen 2026-11-09: the app icon's silhouette, gray like the site's other icons; on hover it takes the wheel's six colors and spins once, settling.
 - **Known issues and ideas:** decide which to finish before announcing it. Help adding it to the home screen and a dark home-screen icon were dropped (2026-11-15).

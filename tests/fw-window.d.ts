@@ -26,6 +26,10 @@ declare global {
       /** Question-first spec §4: whether the focus ring was drawn in the last frame. */
       focusRing(): boolean;
       focusOutline(): boolean;
+      /** Spin preview: whether the floating outline was drawn in the last frame. */
+      floatingOutline(): boolean;
+      /** Spin preview: the opened word's flatness in the last frame, 0 (lifted) to 1 (flat). */
+      flatT(): number;
     };
     /** share.spec.ts: what the stubbed share sheet was given. */
     __shared?: { title: string; url: string };

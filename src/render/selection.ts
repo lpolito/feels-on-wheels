@@ -13,3 +13,7 @@ export const OUTLINE_OUTSIDE_PX = OUTLINE_PX / 2;
 export const LIFT_RADIAL_PX = 10;
 /** How far the opened cell is widened on each side. */
 export const LIFT_SIDE_PX = 2;
+/** How far the floating outline (spin preview spec §2.2) sits inside its cell's inner and outer edges. */
+export const FLOAT_INSET_RADIAL_PX = 5;
+/** How far the floating outline sits inside its cell's sides, along the ring's middle. */
+export const FLOAT_INSET_SIDE_PX = 4;

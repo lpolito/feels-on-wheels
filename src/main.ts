@@ -4,6 +4,8 @@ import { installFocusTracking, moveFocus } from './a11y/focus';
 import { announceFor, createA11yTree, type A11yTree } from './a11y/tree';
 import { createCameraController, isPortrait, openedHalfHeight, restView, sharedSizes, type CameraController, type CameraOpts } from './camera';
 import { createController, type Controller } from './controller';
+import { glideDone, glideStep, type Edges } from './model/glide';
+import { flatAt, LIFT_MS, progressAt } from './model/lift';
 import { t, wheelText } from './i18n';
 import { attachGestures } from './input/gestures';
 import { keyTarget, routeKey } from './input/route';
@@ -108,6 +110,12 @@ let allLit!: Uint8Array;
 let lit!: Uint8Array;
 let prevLit!: Uint8Array;
 let fadeStart = -Infinity;
+/** Spin preview: the floating outline's edges (null when not previewing), the last frame's time, and the lift's state. */
+let glideEdges: Edges | null = null;
+let lastFrameAt = 0;
+let previewing = false;
+let liftStart = -Infinity;
+let lastFlat = 0;
 let pulseStart = -Infinity;
 /** URL redesign spec §3: About is showing. The wheel is hidden as it was, keeps its state and doesn't draw. */
 let onAbout = false;
@@ -161,22 +169,50 @@ function frame(): void {
   const now = performance.now();
   const fadeT = reducedMotion.matches ? 1 : Math.min(1, (now - fadeStart) / FADE_MS);
   const pulseT = reducedMotion.matches ? 1 : Math.min(1, (now - pulseStart) / PULSE_MS);
+  // The loop idles between spins, so a gap since the last frame is not a frame's worth of time.
+  const dt = glideEdges !== null && lastFrameAt !== 0 ? Math.min(now - lastFrameAt, 50) : 0;
+  lastFrameAt = now;
+  const seg = controller.preview();
+  let preview: { segment: number; edges: Edges } | null = null;
+  let glideMoving = false;
+  if (seg !== null) {
+    const target = { a0: layout.segments[seg]!.start, a1: layout.segments[seg]!.end };
+    // The outline starts on the word that was open, then glides to the one at 3 o'clock.
+    const from = s.selected !== null ? layout.segments[s.selected]! : null;
+    glideEdges = glideStep(glideEdges ?? (from ? { a0: from.start, a1: from.end } : target), target, dt, !reducedMotion.matches);
+    preview = { segment: seg, edges: glideEdges };
+    glideMoving = !glideDone(glideEdges, target);
+  } else glideEdges = null;
+  if ((seg !== null) !== previewing) {
+    previewing = seg !== null;
+    // Restart the ease from the flatness the lift has now, on the new direction's curve, so a reversal never pops.
+    liftStart = now - progressAt(previewing, lastFlat) * LIFT_MS;
+  }
+  const liftP = reducedMotion.matches ? 1 : Math.min(1, (now - liftStart) / LIFT_MS);
+  const flatT = flatAt(previewing, liftP);
+  lastFlat = flatT;
   const t0 = TEST ? now : 0;
   renderer.draw({
     cam: camera.current, vp, lit, prevLit, fadeT, pulseT,
     selected: s.selected, opened: s.opened,
     mode: s.view.mode, ring: s.view.mode === 'ring' ? s.view.ring : null, remPx: opts.remPx, moreContrast: moreContrast.matches,
-    keyboardFocus: treeFocusVisible(),
+    keyboardFocus: treeFocusVisible(), preview, flatT,
   });
   if (TEST) {
     drawTimes.push(performance.now() - t0);
     if (drawTimes.length > 5000) drawTimes.splice(0, 2500);
   }
-  if (fadeT < 1 || pulseT < 1) requestDraw();
+  if (fadeT < 1 || pulseT < 1 || glideMoving || liftP < 1) requestDraw();
 }
 
 function requestDraw(): void {
-  if (pendingDraw === 0) pendingDraw = requestAnimationFrame(frame);
+  if (pendingDraw === 0) pendingDraw = requestAnimationFrame(drawQueued);
+}
+
+/** A camera frame queued for this vsync draws it, so the queued draw gives way rather than drawing it twice. */
+function drawQueued(): void {
+  if (camera.framePending) pendingDraw = 0;
+  else frame();
 }
 
 /** Draw in this task: resizing clears the canvas, and waiting a frame would paint it blank. */
@@ -359,6 +395,10 @@ function onState(s: State, prev: State, a: Action): void {
     lit = litFor(s);
     fadeStart = performance.now();
     if (openedKey(s) !== null) pulseStart = fadeStart;
+    // A newly opened word starts fully lifted.
+    previewing = false;
+    liftStart = -Infinity;
+    lastFlat = 0;
   }
   const message = announceFor(layout, prev, s);
   if (message) announce(message);
@@ -412,8 +452,17 @@ function mount(next: Layout, initial: State, intro: boolean): void {
   prevLit = lit;
   fadeStart = -Infinity;
   pulseStart = -Infinity;
+  // A wheel switched to mid-spin starts with no outline and its opened word fully lifted.
+  glideEdges = null;
+  previewing = false;
+  liftStart = -Infinity;
+  lastFlat = 0;
   tree = createA11yTree(freshTreeRoot(), layout, dispatch, () => controller.coreAtThree());
-  camera.onSettle(() => tree.rest());
+  camera.onSettle(() => {
+    tree.rest();
+    // A spin that ends on the same word changes no store state, but the floating outline must go.
+    requestDraw();
+  });
   unsubscribe = store.subscribe(onState);
   wheelSwitch.current = layout.wheelId;
 
@@ -697,6 +746,10 @@ if (TEST) {
       labelsByRing: () => renderer.stats.labelsByRing.slice(),
       focusRing: () => renderer.stats.focusRing,
       focusOutline: () => renderer.stats.focusOutline,
+      /** Spin preview: whether the floating outline was drawn in the last frame. */
+      floatingOutline: () => renderer.stats.floatingOutline,
+      /** Spin preview: the opened word's flatness in the last frame, 0 (lifted) to 1 (flat). */
+      flatT: () => renderer.stats.flatT,
     },
   });
 }

@@ -33,6 +33,8 @@ export interface Ring {
 
 export interface Layout {
   wheelId: string;
+  /** What the cells show: their words, or each feeling's emoji (emoji wheel spec §5). */
+  labels: 'words' | 'emoji';
   /** The segment the wheel rests on at 3 o'clock: its `start` (wheel and card spec §1). */
   start: number;
   segments: Segment[];
@@ -108,7 +110,7 @@ export function buildLayout(wheel: Wheel, home?: Map<FeelingId, Home>): Layout {
   });
 
   const byPath = new Map(segments.map((s) => [s.path, s.index]));
-  return { wheelId: wheel.id, start: byPath.get(wheel.start)!, segments, rings, byPath };
+  return { wheelId: wheel.id, labels: wheel.labels ?? 'words', start: byPath.get(wheel.start)!, segments, rings, byPath };
 }
 
 /** 1 for segments that stay lit: the selection, its ancestors and its descendants. All 1 when nothing is selected. */

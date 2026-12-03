@@ -817,6 +817,15 @@
       "hintPointer": "Click, spin, zoom, or use the arrow keys to explore, or {link}.",
       "hintLink": "start from feelings instead",
       "backTo": "Back to the body wheel"
+    },
+    "emoji": {
+      "switch": "😀",
+      "switchName": "Emoji",
+      "name": "Emoji wheel",
+      "hintTitle": "How are you feeling?",
+      "hintTouch": "Tap, spin, or zoom to explore, or {link}.",
+      "hintPointer": "Click, spin, zoom, or use the arrow keys to explore, or {link}.",
+      "hintLink": "start from words instead"
     }
   },
   "titles": {
@@ -829,7 +838,8 @@
     "sensationDescription": "{sensation}: the feelings it can come with, on the body sensations wheel.",
     "areaDescription": "{area}: what you might notice, and the feelings it can come with.",
     "wheelDescriptions": {
-      "body": "Start from what you notice in your body to find the word for what you feel."
+      "body": "Start from what you notice in your body to find the word for what you feel.",
+      "emoji": "The feelings wheel in emoji: find the face for what you feel."
     }
   },
   "page": {

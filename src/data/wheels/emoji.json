@@ -1,0 +1,140 @@
+{
+  "id": "emoji",
+  "start": "happy",
+  "labels": "emoji",
+  "rings": [
+    {
+      "inner": 0.12,
+      "outer": 0.5
+    },
+    {
+      "inner": 0.5,
+      "outer": 1
+    }
+  ],
+  "children": [
+    {
+      "feeling": "happy",
+      "hue": "happy",
+      "children": [
+        {
+          "feeling": "amazed"
+        },
+        {
+          "feeling": "excited"
+        },
+        {
+          "feeling": "satisfied"
+        },
+        {
+          "feeling": "calm"
+        },
+        {
+          "feeling": "relieved"
+        },
+        {
+          "feeling": "grateful"
+        },
+        {
+          "feeling": "confident"
+        }
+      ]
+    },
+    {
+      "feeling": "angry",
+      "hue": "angry",
+      "children": [
+        {
+          "feeling": "annoyed"
+        },
+        {
+          "feeling": "frustrated"
+        },
+        {
+          "feeling": "furious"
+        },
+        {
+          "feeling": "jealous"
+        }
+      ]
+    },
+    {
+      "feeling": "love",
+      "hue": "love",
+      "children": [
+        {
+          "feeling": "attracted"
+        },
+        {
+          "feeling": "affection"
+        },
+        {
+          "feeling": "compassion"
+        }
+      ]
+    },
+    {
+      "feeling": "sad",
+      "hue": "sad",
+      "children": [
+        {
+          "feeling": "heartache"
+        },
+        {
+          "feeling": "grief"
+        },
+        {
+          "feeling": "hurt"
+        },
+        {
+          "feeling": "disappointed"
+        }
+      ]
+    },
+    {
+      "feeling": "bad",
+      "hue": "bad",
+      "children": [
+        {
+          "feeling": "embarrassed"
+        },
+        {
+          "feeling": "uncomfortable"
+        },
+        {
+          "feeling": "physically-disgusted"
+        },
+        {
+          "feeling": "bored"
+        },
+        {
+          "feeling": "numb"
+        },
+        {
+          "feeling": "confused"
+        },
+        {
+          "feeling": "overwhelmed"
+        }
+      ]
+    },
+    {
+      "feeling": "scared",
+      "hue": "scared",
+      "children": [
+        {
+          "feeling": "anxious"
+        },
+        {
+          "feeling": "nervous"
+        },
+        {
+          "feeling": "terrified"
+        },
+        {
+          "feeling": "shocked"
+        }
+      ]
+    }
+  ]
+}

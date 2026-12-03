@@ -200,7 +200,7 @@ An id follows the wheel's label (`hollow-chest`, `hide`). A sensation that stays
 
 Lucas, 2026-12-03: "Because it's fun." The device's own emoji in place of words, for the six cores and the middle words that have a clear one; it isn't meant to be anyone's first stop. Why, and the research behind each emoji, is in the [emoji wheel spec](../../docs/superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md) and its [changes](../../docs/superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md); the open close calls are in the [roadmap](../../docs/ROADMAP.md#the-emoji-wheels-close-calls).
 
-- **Each emoji is one word on the feelings wheel,** a core or a middle-ring word, in the feelings wheel's order, and each is used once (`src/data/wheels/emoji.json`, with the emoji in `feelings.json`). The app checks both.
+- **Each emoji is one word on the feelings wheel,** a core or a middle-ring word, in the feelings wheel's order, and each is used once (`src/data/wheels/emoji.json`, with the emoji in `feelings.json`). The app checks that each emoji is there once; the data tests check the words and their order.
 - **A middle word gets an emoji only when one clearly reads as that word.** Evidence, in order: Unicode's English name and keywords for the emoji ([CLDR](../../docs/reference/unicode-cldr-emoji-annotations.md)); which emotions people link to it ([EmoTag1200](../../docs/reference/emotag1200.md)), for the emoji it covers; and that it reads as pleasant under a pleasant core and unpleasant under an unpleasant one.
 - **Siblings are told apart at a glance** on a phone: 😞 and 😔 look alike, so only one is on.
 - **It shows on its cell.** An emoji that all but disappears on its core's color (🫥 on Bad, a dotted outline) fails.

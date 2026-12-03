@@ -1,7 +1,6 @@
 import type { FeelingId, FeelingsDict } from '../data/types';
 import { shareIcon } from './icons';
 import { moveFocus } from '../a11y/focus';
-import { emojiOf } from '../data/emoji';
 import { coreKind, definition, nodeLabel, sensationPhrase, t } from '../i18n';
 import { siblings, type Home, type Layout, type Path } from '../model/layout';
 import { isPlainClick } from '../router';
@@ -53,7 +52,7 @@ export function cardModel(layout: Layout, feelings: FeelingsDict, s: State, give
   const emojiOn = layout.labels === 'emoji';
   const jump = emojiOn ? undefined : given;
   const emojiFor = (n: Layout['segments'][number]['node']): { emoji: string } | Record<string, never> => {
-    const e = emojiOn && n.kind === 'feeling' ? emojiOf(n.id) : undefined;
+    const e = emojiOn && n.kind === 'feeling' ? feelings[n.id]?.emoji : undefined;
     return e ? { emoji: e } : {};
   };
   const seg = layout.segments[s.selected]!;
@@ -208,6 +207,8 @@ export class FwCard extends HTMLElement {
     // Emoji wheel spec §2: an emoji link is named by its word.
     if (r.emoji) {
       a.setAttribute('aria-label', r.label);
+      // Hovering shows the word, for people who see the emoji but don't hear its name.
+      a.title = r.label;
       a.classList.add('fw-emoji');
     }
     return a;

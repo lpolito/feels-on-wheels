@@ -149,3 +149,12 @@ describe('nodes, homes and the hue rule (v2 §5.1)', () => {
     expect(bodyLayout.wheelId).toBe('body');
   });
 });
+
+describe('labels (emoji wheel spec §5)', () => {
+  test("buildLayout copies labels: the emoji wheel's are emoji, the others' are words", () => {
+    const home = homes(layout);
+    expect(layout.labels).toBe('words');
+    expect(bodyLayout.labels).toBe('words');
+    expect(buildLayout(wheels.find((w) => w.id === 'emoji')!, home).labels).toBe('emoji');
+  });
+});

@@ -1,0 +1,70 @@
+import { describe, expect, test } from 'vitest';
+import { loadData } from '../../src/data/load';
+import type { Wheel, WheelNode } from '../../src/data/types';
+
+const { wheels, feelings } = loadData();
+const emojiWheel = wheels.find((w) => w.id === 'emoji');
+
+/** Each emoji's Unicode Emoji version (emoji wheel spec §4: Emoji 14.0 or older). */
+const VERSION: Record<string, number> = {
+  '😀': 1, '🤩': 5, '🥳': 11, '😊': 1, '😌': 1, '😮‍💨': 13.1, '🥹': 14, '😎': 1,
+  '😠': 1, '🙄': 1, '😤': 1, '😡': 1, '😒': 1,
+  '❤️': 1, '😍': 1, '🥰': 11, '🫂': 13,
+  '😢': 1, '💔': 1, '😭': 1, '🥺': 11, '😞': 1,
+  '😖': 1, '😳': 1, '😬': 1, '🤢': 3, '🥱': 12, '🫥': 14, '😕': 1, '😵‍💫': 13.1,
+  '😨': 1, '😰': 1, '😟': 1, '😱': 1, '😲': 1,
+};
+
+function paths(w: Wheel): string[] {
+  const out: string[] = [];
+  const walk = (nodes: WheelNode[], prefix: string): void => {
+    for (const n of nodes) {
+      const p = prefix ? `${prefix}/${n.feeling}` : n.feeling!;
+      out.push(p);
+      if (n.children) walk(n.children, p);
+    }
+  };
+  walk(w.children, '');
+  return out;
+}
+
+const emojiByPath = (w: Wheel): Record<string, string | undefined> =>
+  Object.fromEntries(paths(w).map((p) => [p, feelings[p.split('/').pop()!]?.emoji]));
+
+describe('the emoji wheel (emoji wheel spec)', () => {
+  test("6 cores and 29 middle emoji, in the feelings wheel's order", () => {
+    expect(emojiWheel).toBeDefined();
+    expect(paths(emojiWheel!)).toEqual([
+      'happy', 'happy/amazed', 'happy/excited', 'happy/satisfied', 'happy/calm', 'happy/relieved', 'happy/grateful', 'happy/confident',
+      'angry', 'angry/annoyed', 'angry/frustrated', 'angry/furious', 'angry/jealous',
+      'love', 'love/attracted', 'love/affection', 'love/compassion',
+      'sad', 'sad/heartache', 'sad/grief', 'sad/hurt', 'sad/disappointed',
+      'bad', 'bad/embarrassed', 'bad/uncomfortable', 'bad/physically-disgusted', 'bad/bored', 'bad/numb', 'bad/confused', 'bad/overwhelmed',
+      'scared', 'scared/anxious', 'scared/nervous', 'scared/terrified', 'scared/shocked',
+    ]);
+  });
+
+  test('each emoji, by feeling', () => {
+    expect(emojiByPath(emojiWheel!)).toEqual({
+      happy: '😀', 'happy/amazed': '🤩', 'happy/excited': '🥳', 'happy/satisfied': '😊',
+      'happy/calm': '😌', 'happy/relieved': '😮‍💨', 'happy/grateful': '🥹', 'happy/confident': '😎', angry: '😠', 'angry/annoyed': '🙄',
+      'angry/frustrated': '😤', 'angry/furious': '😡', 'angry/jealous': '😒', love: '❤️', 'love/attracted': '😍', 'love/affection': '🥰',
+      'love/compassion': '🫂', sad: '😢', 'sad/heartache': '💔', 'sad/grief': '😭', 'sad/hurt': '🥺', 'sad/disappointed': '😞', bad: '😖',
+      'bad/embarrassed': '😳', 'bad/uncomfortable': '😬', 'bad/physically-disgusted': '🤢', 'bad/bored': '🥱', 'bad/numb': '🫥',
+      'bad/confused': '😕', 'bad/overwhelmed': '😵‍💫', scared: '😨', 'scared/anxious': '😰', 'scared/nervous': '😟',
+      'scared/terrified': '😱', 'scared/shocked': '😲',
+    });
+  });
+
+  test('every emoji in feelings.json is Emoji 14.0 or older', () => {
+    const used = Object.entries(feelings).filter(([, f]) => f.emoji);
+    expect(used).toHaveLength(35);
+    for (const [id, f] of used) expect(VERSION[f.emoji!], id).toBeLessThanOrEqual(14);
+  });
+
+  test('the emoji wheel starts on Happy, draws emoji, and has two rings', () => {
+    expect(emojiWheel!.start).toBe('happy');
+    expect(emojiWheel!.labels).toBe('emoji');
+    expect(emojiWheel!.rings).toHaveLength(2);
+  });
+});

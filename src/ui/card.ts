@@ -206,7 +206,10 @@ export class FwCard extends HTMLElement {
     const wheel = this.#model.kind === 'none' ? '' : this.#model.wheel;
     const a = this.#anchor('fw-link', this.hrefFor(wheel, r.path), (r.emoji ?? r.label) + trailing, () => this.#emit({ type: 'open', segment: r.index }));
     // Emoji wheel spec §2: an emoji link is named by its word.
-    if (r.emoji) a.setAttribute('aria-label', r.label);
+    if (r.emoji) {
+      a.setAttribute('aria-label', r.label);
+      a.classList.add('fw-emoji');
+    }
     return a;
   }
 

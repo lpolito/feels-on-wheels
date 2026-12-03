@@ -29,6 +29,9 @@ describe('preview image per route (share and preview spec §5)', () => {
     ['/about', 'og/core-happy.png'],
     ['/nope', 'og/core-happy.png'],
     ['/body/nope', 'og/core-happy.png'],
+    ['/emoji', 'og/emoji-happy.png'],
+    ['/emoji/happy/amazed', 'og/emoji-happy.png'],
+    ['/emoji/scared', 'og/emoji-scared.png'],
   ])('%s has %s', (path, file) => {
     expect(ogImage(route(path), table, locale, ALT).path).toBe(file);
   });
@@ -61,5 +64,6 @@ describe('preview image per route (share and preview spec §5)', () => {
   test('alt text names the wheel and the wedge', () => {
     expect(ogImage(route('/sad'), table, locale, ALT).alt).toBe('The feelings wheel with its Sad wedges in front, beside the words "Feels on Wheels: Find the word for what you feel".');
     expect(ogImage(route('/body/chest'), table, locale, ALT).alt.startsWith('The body sensations wheel with its Chest wedges in front')).toBe(true);
+    expect(ogImage(route('/emoji/happy/amazed'), table, locale, ALT).alt.startsWith('The emoji wheel with its Happy wedges in front')).toBe(true);
   });
 });

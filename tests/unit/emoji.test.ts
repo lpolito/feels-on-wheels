@@ -11,7 +11,7 @@ const VERSION: Record<string, number> = {
   '😠': 1, '🙄': 1, '😤': 1, '😡': 1, '😒': 1,
   '❤️': 1, '😍': 1, '🥰': 11, '🫂': 13,
   '😢': 1, '💔': 1, '😭': 1, '🥺': 11, '😞': 1,
-  '😖': 1, '😳': 1, '😬': 1, '🤢': 3, '🥱': 12, '🫥': 14, '😕': 1, '😵‍💫': 13.1,
+  '😖': 1, '😳': 1, '😬': 1, '🤢': 3, '🥱': 12, '😶': 1, '😕': 1, '😵‍💫': 13.1,
   '😨': 1, '😰': 1, '😟': 1, '😱': 1, '😲': 1,
 };
 
@@ -50,7 +50,7 @@ describe('the emoji wheel (emoji wheel spec)', () => {
       'happy/calm': '😌', 'happy/relieved': '😮‍💨', 'happy/grateful': '🥹', 'happy/confident': '😎', angry: '😠', 'angry/annoyed': '🙄',
       'angry/frustrated': '😤', 'angry/furious': '😡', 'angry/jealous': '😒', love: '❤️', 'love/attracted': '😍', 'love/affection': '🥰',
       'love/compassion': '🫂', sad: '😢', 'sad/heartache': '💔', 'sad/grief': '😭', 'sad/hurt': '🥺', 'sad/disappointed': '😞', bad: '😖',
-      'bad/embarrassed': '😳', 'bad/uncomfortable': '😬', 'bad/physically-disgusted': '🤢', 'bad/bored': '🥱', 'bad/numb': '🫥',
+      'bad/embarrassed': '😳', 'bad/uncomfortable': '😬', 'bad/physically-disgusted': '🤢', 'bad/bored': '🥱', 'bad/numb': '😶',
       'bad/confused': '😕', 'bad/overwhelmed': '😵‍💫', scared: '😨', 'scared/anxious': '😰', 'scared/nervous': '😟',
       'scared/terrified': '😱', 'scared/shocked': '😲',
     });

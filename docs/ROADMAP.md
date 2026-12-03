@@ -62,7 +62,8 @@ Each of these is a big change of its own, not polish to what's there.
 - Very simplified: core feelings and a few middle-ring ones, because there are only so many emoji.
 - The data is ready: `Feeling.emoji` is already an optional field.
 - After v2, another wheel is a wheel file, an entry in the wheel list and its locale strings; the switch, URLs, colors and card handle it (v2 spec §7).
-- A third wheel is when the [Back to pill](superpowers/specs/2026-11-15-feels-on-wheels-wheel-and-card-design.md#2-back-to-the-word-you-jumped-from) has to work across more than two wheels, and the switch's third option meets the [wide fallback fonts](#low-priority-or-not-fixing) known issue.
+- The switch's third option meets the [wide fallback fonts](#low-priority-or-not-fixing) known issue.
+- **Chosen design** (Lucas, 2026-12-03; [spec](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md)): "Because it's fun." A third wheel with the device's own emoji in place of words: the six cores and 29 middle words, up to Emoji 14.0, each with a soft glow behind it. Its card is the word's card with emoji for links, and it never links out to the feelings wheel, so the Back to pill doesn't change. Older devices show empty boxes for the newer emoji, a known issue once it ships. Still open: five close calls on which emoji, for Lucas to look through, and whether About's "two wheels" changes.
 
 #### Search for a word
 

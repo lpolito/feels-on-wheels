@@ -46,7 +46,6 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Search for a word](#search-for-a-word) | [New ways to identify an emotion](#new-ways-to-identify-an-emotion) | Idea |
 | [Open questions in the feelings wheel](#open-questions-in-the-feelings-wheel) | [The wheels' content](#the-wheels-content) | Idea |
 | [Narrower feelings on the body wheel's card](#narrower-feelings-on-the-body-wheels-card) | The wheels' content | Idea |
-| [The emoji wheel's close calls](#the-emoji-wheels-close-calls) | The wheels' content | Idea |
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
 | ["Did you mean" on not found](#did-you-mean-on-not-found) | URLs, routing and hosting | Idea |
 | [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Idea |
@@ -90,18 +89,6 @@ Left open when the [opinionated feelings wheel](superpowers/specs/2026-11-26-fee
   - whether each one links to its word on the feelings wheel, like the feelings they're nested under;
   - how long the card gets, since a core feeling can have several middle-ring words, and how the list reads to a screen reader.
 - Example: on the body wheel, Overwhelmed (a middle word) is under several sensations; its card would also list Burned out and Pressured, the words under it on the feelings wheel.
-
-#### The emoji wheel's close calls
-
-Left open when the [emoji wheel](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md) shipped (its §4, and its [changes](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md)). Lucas, 2026-12-03: decide them now, and he'll look through them later. The rules are in `src/data/README.md`.
-
-- **Bad's emoji:** 😖 (chosen) or 😣.
-- **🥺 for Hurt:** it reads as pleading as much as hurting.
-- **😞 Disappointed or 😔 Down:** they look alike at a glance, so only one is on (😞).
-- **😰 Anxious under 😨 Scared:** the same face with a drop of sweat.
-- **Overwhelmed:** 😵‍💫 (chosen) or 🫠.
-- **Numb:** 😶. The spec chose 🫥, but Apple draws it as a dotted outline that all but disappears on Bad's dark cell.
-- **About's "two wheels":** About says "Switch between the two wheels at the top" and "the research behind both wheels". Suggestion: "the wheels", so it stays true, with the descriptions left as they are.
 
 ### URLs, routing and hosting
 

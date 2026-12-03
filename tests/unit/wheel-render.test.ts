@@ -4,7 +4,7 @@ import { label, nodeLabel, setLocale, wheelCellLabel } from '../../src/i18n';
 import { buildLayout, homes, litMask } from '../../src/model/layout';
 import { overviewCamera, ringFocusCamera, sharedSizes } from '../../src/camera';
 import { buildFillTable, type Palette } from '../../src/render/colors';
-import { createWheelRenderer, LABEL_PAD, type Frame } from '../../src/render/wheel';
+import { createWheelRenderer, EMOJI_DIM_ALPHA, EMOJI_GLOW, LABEL_PAD, type Frame } from '../../src/render/wheel';
 import { drawWidthOf, type Camera, type Viewport } from '../../src/model/geometry';
 import { FLOAT_INSET_RADIAL_PX, LIFT_RADIAL_PX, OUTLINE_PX } from '../../src/render/selection';
 
@@ -30,6 +30,9 @@ interface Rec {
   fillLog: { style: string; arcs: Arc[] }[];
   /** The transform's translation (e, f) at each fillText. */
   textAt: { text: string; e: number; f: number }[];
+  /** globalAlpha and the shadow at each fillText. */
+  alphaAt: number[];
+  shadowAt: { blur: number; color: string }[];
 }
 
 /**
@@ -42,7 +45,7 @@ function fakeWidth(text: string, font: string): number {
 }
 
 function fakeCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; rec: Rec } {
-  const rec: Rec = { fills: [], strokes: [], texts: [], fonts: [], shadowSets: 0, strokeLog: [], fillLog: [], textAt: [] };
+  const rec: Rec = { fills: [], strokes: [], texts: [], fonts: [], shadowSets: 0, strokeLog: [], fillLog: [], textAt: [], alphaAt: [], shadowAt: [] };
   const state = {
     fillStyle: '', strokeStyle: '', font: '10px sans-serif', globalAlpha: 1, lineWidth: 1, textAlign: 'start', textBaseline: 'alphabetic',
     lineJoin: 'miter', lineCap: 'butt', shadowBlur: 0, shadowColor: 'transparent', shadowOffsetX: 0, shadowOffsetY: 0,
@@ -63,7 +66,10 @@ function fakeCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2
       rec.strokes.push(state.strokeStyle);
       rec.strokeLog.push({ style: state.strokeStyle, lineWidth: state.lineWidth, arcs: path.slice() });
     },
-    fillText: (t: string) => { rec.texts.push(t); rec.fonts.push(state.font); rec.textAt.push({ text: t, ...tf }); },
+    fillText: (t: string) => {
+      rec.texts.push(t); rec.fonts.push(state.font); rec.textAt.push({ text: t, ...tf });
+      rec.alphaAt.push(state.globalAlpha); rec.shadowAt.push({ blur: state.shadowBlur, color: state.shadowColor });
+    },
     measureText: (t: string) => ({ width: fakeWidth(t, state.font) }),
   } as Record<string, unknown>;
   for (const k of Object.keys(state) as (keyof typeof state)[]) {
@@ -755,3 +761,72 @@ describe('spin preview', () => {
     expect(outer).toBeCloseTo(ring1.outer * R + LIFT_RADIAL_PX / 2, 6);
   });
 });
+
+describe('the emoji wheel (emoji wheel spec §1)', () => {
+  const emoji = buildLayout(loadData().wheels.find((w) => w.id === 'emoji')!, homes(layout));
+  const EMOJI = new Set(emoji.segments.map((sg) => wheelCellLabel(sg.node, 'emoji')));
+  const pxOf = (font: string): number => Number(/([\d.]+)px/.exec(font)![1]);
+  const drawEmoji = (vp: Viewport, o: Partial<Frame> = {}, pal: Palette = palette, tbl = table): Rec => {
+    const { canvas, ctx, rec } = fakeCanvas();
+    const r = createWheelRenderer(canvas, emoji, ctx);
+    r.setColors(tbl, pal);
+    r.resize(vp.width, vp.height, 1);
+    const all = litMask(emoji, null);
+    r.draw({ ...frame(vp), lit: all, prevLit: all, ...o });
+    return rec;
+  };
+
+  test("draws each cell's emoji and no words", () => {
+    expect(EMOJI.size).toBe(35);
+    const rec = drawEmoji(desk);
+    expect(rec.texts.length).toBe(35);
+    for (const t of rec.texts) expect(EMOJI.has(t), t).toBe(true);
+  });
+
+  test("emoji fill their cells: at rest on a computer they're bigger than words' 24 px cap, one size per ring", () => {
+    const rec = drawEmoji(desk);
+    const outer = new Set(emoji.rings[1]!.segments.map((i) => wheelCellLabel(emoji.segments[i]!.node, 'emoji')));
+    const sizes = new Set(rec.texts.flatMap((t, k) => (outer.has(t) ? [pxOf(rec.fonts[k]!)] : [])));
+    expect(sizes.size).toBe(1);
+    expect([...sizes][0]).toBeGreaterThan(24);
+    // The feelings wheel's words at rest stay at their 16 px cap or under.
+    const words = drawEmojiFree();
+    for (const f of words.fonts) expect(pxOf(f)).toBeLessThanOrEqual(16);
+  });
+
+  function drawEmojiFree(): Rec {
+    const { canvas, ctx, rec } = fakeCanvas();
+    const r = createWheelRenderer(canvas, layout, ctx);
+    r.setColors(table, palette);
+    r.resize(desk.width, desk.height, 1);
+    r.draw(frame(desk));
+    return rec;
+  }
+
+  test('every emoji has the soft dark glow; words have none', () => {
+    const rec = drawEmoji(desk);
+    for (const sh of rec.shadowAt) {
+      expect(sh.blur).toBeGreaterThan(0);
+      expect(sh.color).toBe(EMOJI_GLOW.color);
+    }
+    for (const sh of drawEmojiFree().shadowAt) expect(sh.blur).toBe(0);
+  });
+
+  test('a dimmed emoji fades with its cell', () => {
+    const sad = emoji.byPath.get('sad')!;
+    const lit = litMask(emoji, sad);
+    const rec = drawEmoji(desk, { lit, prevLit: lit, selected: sad });
+    const sadFamily = new Set(emoji.segments.filter((sg) => lit[sg.index] === 1).map((sg) => wheelCellLabel(sg.node, 'emoji')));
+    expect(sadFamily.has('😢')).toBe(true);
+    rec.texts.forEach((t, k) => expect(rec.alphaAt[k], t).toBeCloseTo(sadFamily.has(t) ? 1 : EMOJI_DIM_ALPHA, 9));
+  });
+
+  test('forced colors draws every emoji live, with no glow', () => {
+    const forced: Palette = { ...palette, bg: 'Canvas', fg: 'CanvasText', gap: 'CanvasText', focus: 'Highlight', outline: 'Highlight', forced: true };
+    const rec = drawEmoji(desk, {}, forced, buildFillTable(forced, 3, 'light'));
+    expect(rec.texts.length).toBe(35);
+    for (const t of rec.texts) expect(EMOJI.has(t), t).toBe(true);
+    for (const sh of rec.shadowAt) expect(sh.blur).toBe(0);
+  });
+});
+

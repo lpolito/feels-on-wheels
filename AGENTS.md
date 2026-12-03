@@ -46,7 +46,7 @@ The app's icon (`public/icons/`) and the link icon for lucaspolito.dev (`docs/we
 
 ## Social preview images
 
-`public/og/` holds a link-preview image for each core feeling and body area, drawn by `scripts/make-og-image.mjs` from the app's own wheels, layout and colors. When a wheel file, the color tokens (`src/styles/tokens.css`), the color code (`src/render/colors.ts`), the layout code (`src/model/layout.ts`), the app's name or the tagline changes, run `node scripts/make-og-image.mjs` and commit `public/og/` in the same change. The images' alt text (`page.imageAlt` in `src/data/locales/en.json`) quotes the app's name and the tagline, so change it with them.
+`public/og/` holds a link-preview image for each core feeling and body area, drawn by `scripts/make-og-image.mjs` from the app's own wheels, layout and colors: the wheel's shapes and colors with no words on them, beside the app's name and tagline. Labels and the words in the locale files (other than the name and tagline) don't appear in them, so changing those never needs a redraw. When a wheel file, the color tokens (`src/styles/tokens.css`), the color code (`src/render/colors.ts`), the layout code (`src/model/layout.ts`), the app's name or the tagline changes, run `node scripts/make-og-image.mjs` and commit `public/og/` in the same change. The images' alt text (`page.imageAlt` in `src/data/locales/en.json`) quotes the app's name and the tagline, so change it with them.
 
 ## Spelling
 

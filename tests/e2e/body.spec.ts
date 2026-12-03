@@ -556,6 +556,15 @@ test.describe('Back to the body wheel', () => {
     await expect(page.locator('fw-card .fw-card-toggle')).toBeFocused();
   });
 
+  test('switching to the emoji wheel drops Back to the body wheel, and the emoji wheel never shows it (emoji wheel spec §2)', async ({ page }) => {
+    await jumpFromExcited(page);
+    await expect(pill(page)).toBeVisible();
+    await page.locator('fw-wheel-switch button', { hasText: '😀' }).click();
+    await idle(page);
+    await expect(page).toHaveURL(/\/emoji$/);
+    await expect(pill(page)).toBeHidden();
+  });
+
   test('Back to the body wheel returns to the card you came from', async ({ page }) => {
     await jumpFromExcited(page);
     await pill(page).focus();

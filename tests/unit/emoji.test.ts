@@ -62,6 +62,14 @@ describe('the emoji wheel (emoji wheel spec)', () => {
     for (const [id, f] of used) expect(VERSION[f.emoji!], id).toBeLessThanOrEqual(14);
   });
 
+  test("every emoji-wheel word is the same word on the feelings wheel, in the feelings wheel's order (src/data/README.md)", () => {
+    const core = paths(wheels[0]!);
+    const ours = paths(emojiWheel!);
+    for (const p of ours) expect(core, p).toContain(p);
+    const at = ours.map((p) => core.indexOf(p));
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  });
+
   test('the emoji wheel starts on Happy, draws emoji, and has two rings', () => {
     expect(emojiWheel!.start).toBe('happy');
     expect(emojiWheel!.labels).toBe('emoji');

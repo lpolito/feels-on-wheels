@@ -61,7 +61,7 @@ const FOCUS_GAP_PX = 2;
 const PULSE_FROM = 0.96;
 /**
  * Emoji wheel spec §1: a soft dark glow behind every emoji, so it stands off its cell (its blur a fraction of the
- * emoji's size), and how far a dimmed emoji fades with its cell.
+ * emoji's size), the same in both themes, and how far a dimmed emoji fades with its cell.
  */
 export const EMOJI_GLOW = { color: 'rgba(0,0,0,.45)', blur: 0.18 } as const;
 export const EMOJI_DIM_ALPHA = 0.4;
@@ -87,6 +87,17 @@ export function createWheelRenderer(
   /** Emoji wheel spec §1: emoji fill their cells, glow, and fade when dimmed. */
   const emoji = layout.labels === 'emoji';
   const emojiAlpha = (lit: boolean): number => (lit ? 1 : EMOJI_DIM_ALPHA);
+  /** One glow per blur, so drawing an emoji allocates nothing each frame. */
+  const glows = new Map<number, Glow>();
+  const glowFor = (px: number): Glow => {
+    const blur = Math.max(0.5, Math.round(EMOJI_GLOW.blur * px * 2) / 2);
+    let glow = glows.get(blur);
+    if (glow === undefined) {
+      glow = { color: EMOJI_GLOW.color, blur };
+      glows.set(blur, glow);
+    }
+    return glow;
+  };
   /** fitLabel, with an emoji's taller share of its cell. */
   const fitText: typeof fitLabel = (text, m, box, size) =>
     fitLabel(text, m, emoji ? { width: box.width, height: (box.height * EMOJI_HEIGHT_RATIO) / HEIGHT_RATIO } : box, size);
@@ -241,9 +252,7 @@ export function createWheelRenderer(
   function drawLabel(text: string, px: number, bold: boolean, x: number, y: number, angle: number, scale: number, color: string, alpha = 1): void {
     const rot = labelRotation(angle);
     // Emoji wheel spec §1: every emoji glows, except in forced colors, where a gray shadow isn't a system color.
-    const glow: Glow | undefined = emoji && !palette?.forced
-      ? { color: EMOJI_GLOW.color, blur: Math.max(0.5, Math.round(EMOJI_GLOW.blur * px * 2) / 2) }
-      : undefined;
+    const glow = emoji && !palette?.forced ? glowFor(px) : undefined;
     g.globalAlpha = alpha;
     // Forced colors draw live: system colors must resolve on the page canvas, and stay current on theme change.
     if (sprites && !bold && !palette?.forced) {
@@ -344,7 +353,7 @@ export function createWheelRenderer(
       // (ringSize).
       const floor = 1 * k;
       // Quantised so pinch frames keep reusing label fits. Emoji fill their cells, so only the cell bounds them (emoji
-      // wheel spec §1); whole px, so a pinch still reuses fits.
+      // wheel spec §1): an emoji's size follows its cell's height, so a pinch refits its 35 cells, which is cheap.
       const maxPx = emoji ? Math.floor(R / 2) : Math.floor(Math.min(Math.max(16 * k * cam.scale, 16 * k), 24 * k) * 2) / 2;
       const lifted = f.opened ? f.selected : null;
       // Spin preview spec §2: while a turn will open another word, the word at 3 o'clock gets the outline and a bold label.

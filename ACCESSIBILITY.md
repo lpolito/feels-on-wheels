@@ -20,7 +20,7 @@ What the app is built to do:
 
 Every change that affects what people see or do should keep the app as usable as it was. Before opening a pull request:
 
-- Run `npm test` and `npm run test:e2e`. The end-to-end tests run [axe](https://github.com/dequelabs/axe-core) on both wheels and the About page, in light and dark mode, and check that the wheel and card work from the keyboard. They run in Chromium, Firefox and WebKit, at desktop and phone sizes, on every pull request, and must pass before it can merge.
+- Run `npm test` and `npm run test:e2e`. The end-to-end tests run [axe](https://github.com/dequelabs/axe-core) on every wheel and the About page, in light and dark mode, and check that the wheel and card work from the keyboard. They run in Chromium, Firefox and WebKit, at desktop and phone sizes, on every pull request, and must pass before it can merge.
 - Try your change with the keyboard alone: everything reachable with Tab and the arrow keys, focus always visible, nothing focused hidden under something else.
 - Give every new control a name a screen reader can say, and put all new text in the locale file (`src/data/locales/en.json`), never in the code.
 - Check new colors for contrast in both themes, and keep new animation off when reduced motion is on.

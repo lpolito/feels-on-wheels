@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { exploreLead, hint, idle, open, selectedPath, state, title } from './helpers';
+import { axe, exploreLead, hint, idle, open, selectedPath, settled, state, title } from './helpers';
 
 // Emoji wheel spec: a third wheel, the device's own emoji in place of words.
 const wheelId = (page: Page) => page.evaluate(() => window.__fw.wheel());
@@ -80,3 +80,19 @@ test.describe('the emoji wheel on a narrow phone', () => {
     for (const b of await page.locator('fw-wheel-switch button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`axe on the emoji wheel (${colorScheme})`, () => {
+    test.describe.configure({ timeout: 60_000 });
+
+    test(`axe: emoji wheel at rest, a core opened, a middle emoji opened (${colorScheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      for (const path of ['/emoji', '/emoji/happy', '/emoji/happy/amazed']) {
+        await open(page, path);
+        await settled(page);
+        expect((await axe(page).analyze()).violations, path).toEqual([]);
+      }
+    });
+  });
+}
+

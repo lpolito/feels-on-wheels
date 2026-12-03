@@ -806,6 +806,14 @@ describe('the emoji wheel\'s card (emoji wheel spec §2)', () => {
     expect(m.sections.some((x) => x.kind === 'jump')).toBe(false);
   });
 
+  test('the card reads emoji from the feelings it is given', () => {
+    const other = structuredClone(feelings);
+    other['amazed']!.emoji = '😮';
+    const m = cardModel(emoji, other, eOpened('happy/amazed'));
+    if (m.kind !== 'opened') throw new Error('expected opened');
+    expect(m.emoji).toBe('😮');
+  });
+
   test('a selected emoji shows its emoji and word', () => {
     expect(cardModel(emoji, feelings, { ...initialState, selected: eIdx('sad') })).toEqual({
       kind: 'selected', wheel: 'emoji', index: eIdx('sad'), title: 'Sad', emoji: '😢', hue: 'sad',
@@ -821,6 +829,8 @@ describe('the emoji wheel\'s card (emoji wheel spec §2)', () => {
     expect(crumb.getAttribute('aria-label')).toBe('Happy');
     // Drawn larger than the words around them, without an underline (app.css).
     expect(crumb.classList.contains('fw-emoji')).toBe(true);
+    // Hovering an emoji shows its word, for people who see the emoji but don't use a screen reader.
+    expect(crumb.title).toBe('Happy');
     const closeTo = [...el.querySelectorAll<HTMLAnchorElement>('p.fw-close-to a')];
     expect(closeTo.map((a) => a.textContent)).toEqual(['🥳', '😊', '😌', '😮‍💨', '🥹', '😎']);
     expect(closeTo.map((a) => a.getAttribute('aria-label'))).toEqual(['Excited', 'Satisfied', 'Calm', 'Relieved', 'Grateful', 'Confident']);

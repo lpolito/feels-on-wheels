@@ -814,6 +814,9 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
       expect(sh.color).toBe(EMOJI_GLOW.color);
     }
     for (const sh of drawEmojiFree().shadowAt) expect(sh.blur).toBe(0);
+    // The same glow in the dark theme, so a theme switch never leaves sprites with another theme's glow.
+    const dark: Palette = { ...palette, bg: '#121214', fg: '#ededf0', gap: '#121214', outline: '#ffffff', surface: '#1c1b1f' };
+    for (const sh of drawEmoji(desk, {}, dark, buildFillTable(dark, 3, 'dark')).shadowAt) expect(sh.color).toBe(EMOJI_GLOW.color);
   });
 
   test('a dimmed emoji fades with its cell', () => {

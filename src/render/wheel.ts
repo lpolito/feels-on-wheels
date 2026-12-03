@@ -437,7 +437,7 @@ export function createWheelRenderer(
           g.stroke();
         }
         // The opened word is sized to its own cell, not its ring, so it stands out (Lucas, 2026-11-27): with an area
-        // opened, the ring's size is set by its tightest label ("Head / face"), half of what "Chest" fits.
+        // opened, the ring's size is set by its tightest label ("Throat/mouth"), far smaller than what "Chest" fits.
         const boxLen = (ring.outer - ring.inner) * R - 2 * LABEL_PAD;
         const h = (s.end - s.start) * rMid;
         const fit = fitted(s.index, boxLen, h, floor, maxPx, ownCache);

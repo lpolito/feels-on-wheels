@@ -19,9 +19,6 @@ export interface Frame {
   opened: boolean;
   /** 0..1 progress of the open pulse (1 = done). */
   pulseT: number;
-  mode: 'wheel' | 'ring';
-  /** The view ring in ring mode, else null: rings outside it get the smaller label floor (spec v2.1 §5). */
-  ring: number | null;
   remPx: number;
   /** prefers-contrast: more → thicker gaps. */
   moreContrast?: boolean;
@@ -53,7 +50,6 @@ const MEASURE_PX = 100;
 const TRACK_REF = 'Hamburgefonstiv';
 /** Opened-label widths kept before the cache starts over. */
 const MEASURE_CACHE_MAX = 4000;
-const LINE_HEIGHT = 1.15;
 const GAP_PX = 1.5;
 const GAP_PX_MORE = 2.5;
 /** Spec §4.2 selection treatments (sizes shared with the camera in ./selection). */
@@ -66,8 +62,8 @@ const PULSE_FROM = 0.96;
 /** Label fits are reused while the box stays within this many px (pinch frames). */
 const FIT_TOLERANCE = 1;
 
-interface LabelCache { w: number; h: number; min: number; max: number; wrapAt: number; result: { lines: string[]; px: number } | null }
-type Fit = { lines: string[]; px: number };
+type Fit = { text: string; px: number };
+interface LabelCache { w: number; h: number; min: number; max: number; result: Fit | null }
 
 const easeOut = (t: number): number => 1 - (1 - t) ** 3;
 
@@ -82,9 +78,9 @@ export function createWheelRenderer(
   /** The opened word's fit to its own cell (not its ring), kept apart so it never evicts its ring-size fit. */
   const ownCache: (LabelCache | null)[] = layout.segments.map(() => null);
   /** Each segment's flat bold fit (flatBold), with the regular fit it was made from. */
-  const flatCache: ({ w: number; h: number; min: number; wrapAt: number; regular: Fit; result: Fit } | null)[] =
+  const flatCache: ({ w: number; h: number; min: number; regular: Fit; result: Fit } | null)[] =
     layout.segments.map(() => null);
-  const ringCache: ({ R: number; floor: number; max: number; wrapAt: number; px: number } | null)[] =
+  const ringCache: ({ R: number; floor: number; max: number; px: number } | null)[] =
     layout.rings.map(() => null);
   const win: ViewWindow = { rMin: 0, rMax: 0, full: true, from: 0, to: 0 };
   let cssW = 0;
@@ -157,34 +153,31 @@ export function createWheelRenderer(
     g.closePath();
   }
 
-  function fitted(i: number, w: number, h: number, min: number, max: number, wrapAt: number, cache = labelCache): LabelCache['result'] {
+  function fitted(i: number, w: number, h: number, min: number, max: number, cache = labelCache): LabelCache['result'] {
     const c = cache[i];
-    if (c && Math.abs(c.w - w) <= FIT_TOLERANCE && Math.abs(c.h - h) <= FIT_TOLERANCE && c.min === min && c.max === max
-      && c.wrapAt === wrapAt) {
+    if (c && Math.abs(c.w - w) <= FIT_TOLERANCE && Math.abs(c.h - h) <= FIT_TOLERANCE && c.min === min && c.max === max) {
       return c.result;
     }
     stats.labelFits++;
-    const result = fitLabel(texts[i]!, measure, { width: w, height: h }, { min, max, wrapAt });
-    cache[i] = { w, h, min, max, wrapAt, result };
+    const result = fitLabel(texts[i]!, measure, { width: w, height: h }, { min, max });
+    cache[i] = { w, h, min, max, result };
     return result;
   }
 
   /**
    * Spin preview spec §2.2: a label drawn bold in its flat cell, never bigger than its regular fit. When the regular
-   * line breaks still fit at bold they're kept, so a word with room doesn't change as it passes the middle; only the
-   * tightest words shrink.
+   * size still fits at bold it's kept, so a word with room doesn't change as it passes the middle; only the tightest
+   * words shrink.
    */
-  function flatBold(i: number, w: number, h: number, regular: Fit, min: number, wrapAt: number): Fit {
+  function flatBold(i: number, w: number, h: number, regular: Fit, min: number): Fit {
     const c = flatCache[i];
-    if (c && c.regular === regular && Math.abs(c.w - w) <= FIT_TOLERANCE && Math.abs(c.h - h) <= FIT_TOLERANCE
-      && c.min === min && c.wrapAt === wrapAt) {
+    if (c && c.regular === regular && Math.abs(c.w - w) <= FIT_TOLERANCE && Math.abs(c.h - h) <= FIT_TOLERANCE && c.min === min) {
       return c.result;
     }
-    const fits = regular.lines.every((line) => measureBold(line, regular.px) <= w);
-    const result = fits
+    const result = measureBold(regular.text, regular.px) <= w
       ? regular
-      : fitLabel(texts[i]!, measureBold, { width: w, height: h }, { min, max: regular.px, wrapAt }) ?? regular;
-    flatCache[i] = { w, h, min, wrapAt, regular, result };
+      : fitLabel(texts[i]!, measureBold, { width: w, height: h }, { min, max: regular.px }) ?? regular;
+    flatCache[i] = { w, h, min, regular, result };
     return result;
   }
 
@@ -193,21 +186,21 @@ export function createWheelRenderer(
    * in the ring fits at, so no cell's text looks emphasized. Worked out over the whole ring, not just what's on screen,
    * so turning the wheel never changes it; on the 0.5 px grid, so each label fits at exactly that size.
    */
-  function ringSize(ringIndex: number, R: number, floor: number, max: number, wrapAt: number): number {
+  function ringSize(ringIndex: number, R: number, floor: number, max: number): number {
     const c = ringCache[ringIndex];
     // Reused only while the wheel is as big or a little bigger, so the label that set the size still fits at it.
-    if (c && R >= c.R && R - c.R <= FIT_TOLERANCE && c.floor === floor && c.max === max && c.wrapAt === wrapAt) return c.px;
+    if (c && R >= c.R && R - c.R <= FIT_TOLERANCE && c.floor === floor && c.max === max) return c.px;
     const ring = layout.rings[ringIndex]!;
     const rMid = ((ring.inner + ring.outer) / 2) * R;
     const boxLen = (ring.outer - ring.inner) * R - 2 * LABEL_PAD;
     let px = max;
     for (const i of ring.segments) {
       const s = layout.segments[i]!;
-      const fit = fitLabel(texts[i]!, measure, { width: boxLen, height: (s.end - s.start) * rMid }, { min: floor, max, wrapAt });
+      const fit = fitLabel(texts[i]!, measure, { width: boxLen, height: (s.end - s.start) * rMid }, { min: floor, max });
       if (fit) px = Math.min(px, fit.px);
     }
     px = Math.max(Math.floor(px * 2) / 2, floor);
-    ringCache[ringIndex] = { R, floor, max, wrapAt, px };
+    ringCache[ringIndex] = { R, floor, max, px };
     return px;
   }
 
@@ -215,7 +208,7 @@ export function createWheelRenderer(
    * Known-issues spec §5: the opened label, at bold, inside the lifted cell's box, grown up to LIFT_LABEL× its unopened
    * size `fit` and never below it. When even the unopened size doesn't fit, it's drawn at that size.
    */
-  function openedLabel(i: number, w: number, h: number, fit: { lines: string[]; px: number }): { lines: string[]; px: number } {
+  function openedLabel(i: number, w: number, h: number, fit: Fit): Fit {
     const min = fit.px;
     const max = fit.px * LIFT_LABEL;
     const c = openedFit;
@@ -223,23 +216,15 @@ export function createWheelRenderer(
       return c.result ?? fit;
     }
     const result = fitLabel(texts[i]!, measureBold, { width: w, height: h }, { min, max });
-    openedFit = { i, w, h, min, max, wrapAt: min, result };
+    openedFit = { i, w, h, min, max, result };
     return result ?? fit;
   }
 
-  function drawLabel(lines: string[], px: number, bold: boolean, x: number, y: number, angle: number, scale: number, color: string): void {
+  function drawLabel(text: string, px: number, bold: boolean, x: number, y: number, angle: number, scale: number, color: string): void {
     const rot = labelRotation(angle);
     // Forced colors draw live: system colors must resolve on the page canvas, and stay current on theme change.
     if (sprites && !bold && !palette?.forced) {
-      // Each line's center, offset along the label's rotated vertical axis.
-      const lineGap = px * LINE_HEIGHT;
-      const top = -((lines.length - 1) * lineGap) / 2;
-      const ux = -Math.sin(rot);
-      const uy = Math.cos(rot);
-      for (let l = 0; l < lines.length; l++) {
-        const dy = top + l * lineGap;
-        sprites.draw(g, lines[l]!, px, color, x + ux * dy, y + uy * dy, rot);
-      }
+      sprites.draw(g, text, px, color, x, y, rot);
       stats.labelsDrawn++;
       return;
     }
@@ -248,9 +233,7 @@ export function createWheelRenderer(
     g.setTransform(dpr * cos, dpr * sin, -dpr * sin, dpr * cos, dpr * x, dpr * y);
     g.fillStyle = color;
     g.font = font(px, bold);
-    const lineGap = px * LINE_HEIGHT;
-    const top = -((lines.length - 1) * lineGap) / 2;
-    for (let l = 0; l < lines.length; l++) g.fillText(lines[l]!, 0, top + l * lineGap);
+    g.fillText(text, 0, 0);
     stats.labelsDrawn++;
   }
 
@@ -323,12 +306,10 @@ export function createWheelRenderer(
       const { cam, vp } = f;
       const R = vp.radius * cam.scale;
       const k = f.remPx / 16;
-      // Known issues, round two (Lucas, 2026-11-18): labels are the look of the wheel, so they never disappear. Spec
-      // v2.1 §5's sizes (8 px in the whole-wheel view; in a ring view 12 px on the view ring and inside it, 10 px
-      // outside) are now where a label wraps to two lines rather than shrink further; below them it shrinks as far as
-      // its cell needs (the 1 px floor only lets the fitting loop end). They were readability choices, not
-      // accessibility ones: the canvas is hidden from screen readers. Every label in a ring shares one size (ringSize).
-      const wrapAt = (ring: number): number => (f.mode !== 'ring' ? 8 : f.ring !== null && ring > f.ring ? 10 : 12) * k;
+      // Labels are the look of the wheel, so they never disappear (known issues, round two). Each is one line,
+      // shrinking as far as its cell needs (one-line labels spec, 2026-12-02), so a label's size follows its cell and
+      // never the app's mode; the 1 px floor only lets the fitting loop end. Every label in a ring shares one size
+      // (ringSize).
       const floor = 1 * k;
       // Quantised so pinch frames keep reusing label fits.
       const maxPx = Math.floor(Math.min(Math.max(16 * k * cam.scale, 16 * k), 24 * k) * 2) / 2;
@@ -338,7 +319,7 @@ export function createWheelRenderer(
       const previewSeg = preview && preview.segment !== lifted ? preview.segment : null;
       const flatT = lifted !== null ? Math.min(Math.max(f.flatT ?? 0, 0), 1) : 0;
       stats.flatT = flatT;
-      let bold: { lines: string[]; px: number; x: number; y: number; angle: number; color: string; ring: number } | null = null;
+      let bold: { text: string; px: number; x: number; y: number; angle: number; color: string; ring: number } | null = null;
       viewWindow(cam, vp, win);
 
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -383,17 +364,17 @@ export function createWheelRenderer(
         const y = cam.cy + rMid * Math.sin(angle);
         if (x < -rMid || y < -rMid || x > cssW + rMid || y > cssH + rMid) continue;
         const boxLen = (ring.outer - ring.inner) * R - 2 * LABEL_PAD;
-        const size = ringSize(s.ring, R, floor, maxPx, wrapAt(s.ring));
-        const fit = fitted(s.index, boxLen, (s.end - s.start) * rMid, floor, size, wrapAt(s.ring));
+        const size = ringSize(s.ring, R, floor, maxPx);
+        const fit = fitted(s.index, boxLen, (s.end - s.start) * rMid, floor, size);
         if (!fit) continue;
         const lit = f.fadeT >= 0.5 ? f.lit[s.index] === 1 : f.prevLit[s.index] === 1;
         if (s.index === previewSeg) {
           // Drawn after the opened word, so nothing covers it.
-          const b = flatBold(s.index, boxLen, (s.end - s.start) * rMid, fit, floor, wrapAt(s.ring));
-          bold = { lines: b.lines, px: b.px, x, y, angle, color: table.label(s.hue, s.ring, lit), ring: s.ring };
+          const b = flatBold(s.index, boxLen, (s.end - s.start) * rMid, fit, floor);
+          bold = { text: b.text, px: b.px, x, y, angle, color: table.label(s.hue, s.ring, lit), ring: s.ring };
           continue;
         }
-        drawLabel(fit.lines, fit.px, false, x, y, angle, 1, table.label(s.hue, s.ring, lit));
+        drawLabel(fit.text, fit.px, false, x, y, angle, 1, table.label(s.hue, s.ring, lit));
         stats.labelsByRing[s.ring]!++;
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -459,32 +440,32 @@ export function createWheelRenderer(
         // opened, the ring's size is set by its tightest label ("Head / face"), half of what "Chest" fits.
         const boxLen = (ring.outer - ring.inner) * R - 2 * LABEL_PAD;
         const h = (s.end - s.start) * rMid;
-        const fit = fitted(s.index, boxLen, h, floor, maxPx, wrapAt(s.ring), ownCache);
+        const fit = fitted(s.index, boxLen, h, floor, maxPx, ownCache);
         if (fit) {
           // Round two: as clear of the outline (its inner half is inside the cell) as an unopened label is of its cell.
           // Fitted to the fully lifted cell, so easing the lift never refits it.
           let label = openedLabel(s.index, full.r1 - full.r0 - 2 * (LABEL_PAD + OUTLINE_INNER_PX), (s.end - s.start + 2 * full.side) * rMid, fit);
           if (flatT > 0) {
             // Flat, it's at its ring's size in bold, fitted to its own cell (spin preview spec §2.1).
-            const ringFit = fitted(s.index, boxLen, h, floor, ringSize(s.ring, R, floor, maxPx, wrapAt(s.ring)), wrapAt(s.ring));
+            const ringFit = fitted(s.index, boxLen, h, floor, ringSize(s.ring, R, floor, maxPx));
             if (ringFit) {
-              const flat = flatBold(s.index, boxLen, h, ringFit, floor, wrapAt(s.ring));
-              // Lines are never drawn larger than they were fitted at: the opened lines shrink to the flat size over the
-              // first half of the ease, then the flat lines take over at their own size. Quantized, so the font cache
-              // stays small.
+              const flat = flatBold(s.index, boxLen, h, ringFit, floor);
+              // A label is never drawn larger than it was fitted at: the opened label shrinks to the flat size over the
+              // first half of the ease, then the flat fit takes over at its own size. Quantized, so the font cache stays
+              // small.
               label = flatT >= 0.5
                 ? flat
-                : { lines: label.lines, px: Math.min(label.px, Math.round((label.px + (flat.px - label.px) * flatT * 2) * 4) / 4) };
+                : { text: label.text, px: Math.min(label.px, Math.round((label.px + (flat.px - label.px) * flatT * 2) * 4) / 4) };
             }
           }
-          drawLabel(label.lines, label.px, true, x, y, angle, p, table.label(s.hue, s.ring, true));
+          drawLabel(label.text, label.px, true, x, y, angle, p, table.label(s.hue, s.ring, true));
           stats.labelsByRing[s.ring]!++;
         }
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       if (bold) {
-        drawLabel(bold.lines, bold.px, true, bold.x, bold.y, bold.angle, 1, bold.color);
+        drawLabel(bold.text, bold.px, true, bold.x, bold.y, bold.angle, 1, bold.color);
         stats.labelsByRing[bold.ring]!++;
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
       }

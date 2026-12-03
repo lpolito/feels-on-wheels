@@ -49,6 +49,10 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
 | ["Did you mean" on not found](#did-you-mean-on-not-found) | URLs, routing and hosting | Idea |
 | [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Idea |
+| [The wheel switch as real links](#the-wheel-switch-as-real-links) | URLs, routing and hosting | Idea |
+| [Page titles without "wheel"](#page-titles-without-wheel) | URLs, routing and hosting | Idea |
+| [Spin by grabbing the wheel](#spin-by-grabbing-the-wheel) | [Layout and touch](#layout-and-touch) | Idea |
+| [The start message beside the wheel on wide screens](#the-start-message-beside-the-wheel-on-wide-screens) | Layout and touch | Idea |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
 These are what Lucas asked for. Each idea's brainstorm starts here. The sources named below are described in [reference/](reference/README.md).
@@ -113,6 +117,32 @@ What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheel
 - To decide when designing: stable English slugs in every language (`/es/happy/…`) or translated ones (`/es/feliz/…`). The URL shape (a `/es/` prefix, English unprefixed) is set by the [URL redesign spec](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md) §9.
 - The link preview's alt text lowercases the wheel's name in code (`src/og.ts`: "the feelings wheel"), which is wrong for languages that capitalize nouns, such as German. To decide when designing: a separate lowercase name per wheel in the locale, or alt text written whole per wheel.
 
+#### The wheel switch as real links
+
+- Lucas, 2026-12-03: he wants to Command-click a wheel in the switch to open it in a new tab, and can't, since its options are buttons.
+- Each wheel has its own address (`/`, `/body`, `/emoji`), so the options could be links to them, with a plain click switching in place as today and any other click (new tab, Copy Link) left to the browser, as the card's links already do ([keys and focus spec](superpowers/specs/2026-11-14-feels-on-wheels-keys-and-focus-design.md)).
+- To decide when designing: how a group of links still reads as a switch to screen readers (today it's a group of buttons with the current one pressed), what the sliding pill and arrow keys do with links, and whether a link opens the wheel at rest or at the word you're on.
+
+#### Page titles without "wheel"
+
+- Lucas, 2026-12-03: the body wheel's page title should say "Body sensations", not "Body sensations wheel". The emoji wheel's already says "Emojis" ([changes](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md)).
+- A wheel's `title` in the locale sets its page title apart from its `name`, which still names it in the link preview's alt text ("the body sensations wheel") and in what screen readers hear when the wheel changes. So this is `"title": "Body sensations"` in `wheels.body`, and the tests that check the title.
+
+### Layout and touch
+
+#### Spin by grabbing the wheel
+
+- Lucas, 2026-12-03: only a drag that starts on the wheel should spin it. A drag on the background around it (white or black, by theme) should do what it does on any page, such as swiping back. He'd gone the other way before, and now thinks taking swipes only on the wheel would make getting around easier.
+- Today a drag spins the wheel from anywhere on the stage (v1.3 [§3.5](superpowers/specs/2026-11-07-feelings-wheel-v1.3-design.md)), and since v2.2 from the column beside the card too ([§3.1](superpowers/specs/2026-11-08-feelings-wheel-v2.2-design.md)). The grab cursor already shows only over the wheel's disc.
+- Meets the known issue [Going back on phones](#navigation): swiping back doesn't work anywhere on the page.
+- To decide when designing: what a pinch or scroll off the wheel does, whether a tap off the wheel still closes or clears, and how much is left to swipe on a phone, where the zoomed wheel fills most of the screen.
+
+#### The start message beside the wheel on wide screens
+
+- Lucas, 2026-12-03: on a computer with the window maximized, the "How are you feeling?" message is too far from the wheel. A maximum width for the layout, or for the message, would keep it close beside the wheel, as in a screenshot he shared with the message just right of the wheel's edge.
+- Today on a computer the message sits in the column on the right, and the whole wheel is centered in the space left of it (v2.2 [§3.1](superpowers/specs/2026-11-08-feelings-wheel-v2.2-design.md)), so the gap grows with the window.
+- To decide when designing: whether the column moves in toward the wheel or the whole layout gets a maximum width, whether the card follows the message, and how it looks on a very wide screen.
+
 ### Tests
 
 #### Check every test is worth keeping
@@ -141,7 +171,7 @@ Still open. None blocks the next change. The ones that get in someone's way are 
 
 ### Navigation
 
-- **Going back on phones.** Swiping back doesn't work at all on the wheel: it takes every touch, so the browser's Back button is the only way back. An app installed to the iPhone home screen has no Back at all. Lucas (2026-11-14): better history rules for phones wait on an in-app back button. History follows the [history rule](superpowers/specs/2026-11-14-feels-on-wheels-history-rule-design.md): picking a word or a place adds an entry, moving by direction replaces it. Related: the [Back to pill](superpowers/specs/2026-11-15-feels-on-wheels-wheel-and-card-design.md#2-back-to-the-word-you-jumped-from) is a way back without the browser's Back, for the jump between wheels only.
+- **Going back on phones.** Swiping back doesn't work at all on the wheel: it takes every touch, so the browser's Back button is the only way back. An app installed to the iPhone home screen has no Back at all. Lucas (2026-11-14): better history rules for phones wait on an in-app back button. History follows the [history rule](superpowers/specs/2026-11-14-feels-on-wheels-history-rule-design.md): picking a word or a place adds an entry, moving by direction replaces it. Related: the [Back to pill](superpowers/specs/2026-11-15-feels-on-wheels-wheel-and-card-design.md#2-back-to-the-word-you-jumped-from) is a way back without the browser's Back, for the jump between wheels only. [Spin by grabbing the wheel](#spin-by-grabbing-the-wheel) would let a swipe off the wheel reach the browser.
 - **With VoiceOver on iPhone, the wheel's words can't be reached.** Lucas tried it on 2026-11-15, after the [question-first change](superpowers/specs/2026-11-15-feels-on-wheels-question-first-design.md): swiping through the page kept repeating the headings or whatever had focus, and never got to a word on the wheel, so he couldn't select one. He's new to VoiceOver, so it isn't yet known how much is the app and how much is how it was used; it needs someone who uses VoiceOver daily, or a careful walk-through. Likely causes, worth checking together:
   - the tree is visually hidden (`.visually-hidden`: 1 px, clipped), and VoiceOver on iPhone moves by what it finds on screen, so it may skip a 1 px element or struggle to land in it;
   - VoiceOver on iPhone and TalkBack barely support `role="tree"`;

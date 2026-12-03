@@ -866,7 +866,7 @@
           "heading": "How to use it",
           "body": [
             "Tap or click a feeling to narrow it down, and spin the wheel to see more. Open a word to read what it means and what you might notice in your body.",
-            "Switch between the two wheels at the top. Everything works with a keyboard, and it's built for screen readers. [Read about its accessibility]({accessibility})."
+            "Switch between the wheels at the top. Everything works with a keyboard, and it's built for screen readers. [Read about its accessibility]({accessibility})."
           ]
         },
         {
@@ -892,7 +892,7 @@
           "body": [
             "The feelings wheel's shape goes back to Gloria Willcox's, and its words come from research into how people group and use feeling words. The body sensations wheel takes the idea of pairing feelings with body sensations from Lindsay Braman's Emotion-Sensation Wheel, and turns it inside out, so you start from what you notice in your body. It draws on research into where people feel emotions and what feelings pull them to do. The interactive wheel was inspired by feelingswheel.com. Its definitions and sensations are written in its own words.",
             "It was put together by someone without formal training in psychology, and it isn't a clinical tool.",
-            "[Read the full credits and the research behind both wheels]({credits}).",
+            "[Read the full credits and the research behind the wheels]({credits}).",
             "[Think a word or definition is wrong? Tell us]({issues})."
           ]
         },

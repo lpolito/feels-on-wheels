@@ -25,7 +25,7 @@ describe('v2.2.1: the left safe-area inset', () => {
   const notched: Viewport = { width: 476, height: 393, radius: 188.5 };
   const wheels = loadData().wheels.map((w, i) => (i === 0 ? layout : buildLayout(w)));
 
-  test('the opened cell starts 1rem after the inset and ends before the aim width, on every ring of both wheels', () => {
+  test('the opened cell starts 1rem after the inset and ends before the aim width, on every ring of every wheel', () => {
     for (const l of wheels) {
       for (const ring of l.rings.keys()) {
         const r = l.rings[ring]!;
@@ -38,7 +38,7 @@ describe('v2.2.1: the left safe-area inset', () => {
     }
   });
 
-  test('upright, the opened ring fits across the stage with 1rem clear, on every ring of both wheels', () => {
+  test('upright, the opened ring fits across the stage with 1rem clear, on every ring of every wheel', () => {
     const o = { remPx: 16, portrait: true, rest: 'half' as const, openedY: null, sideCoreWidth: SHARED.coreWidth };
     for (const [w, h] of [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932]] as const) {
       const vp: Viewport = { width: w, height: h, radius: w / 2 - 8 };

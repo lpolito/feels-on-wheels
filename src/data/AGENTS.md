@@ -31,7 +31,7 @@ Changing the loader's code (`load.ts`, `types.ts`, `node.ts`), or the app's othe
    - happy feelings only as the other reading;
    - every common path stays.
 
-   On the emoji wheel, the rules under "The emoji wheel": one word per emoji, read clearly, told apart at a glance, visible on its cell, and Emoji 14.0 or older.
+   On the emoji wheel, the rules under "The emoji wheel": one word per emoji, read clearly, visible on its cell, and Emoji 14.0 or older.
 
    If a word breaks a rule, change the word, not the rule.
 2. **Say what backs each new or changed word, and why it's there,** in the change itself: a source, physiology, an idiom for something people feel, or someone's experience; for a feelings wheel word, its answers to the five questions and to any flag it raised. A new source gets a note in `docs/reference/` and a credit, as the root `AGENTS.md` says.

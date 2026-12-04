@@ -50,6 +50,7 @@ Notes on the outside sources this project draws on: what each one is, who made i
 | Google Books Ngram | Opinionated feelings wheel: usage counts | [google-books-ngram.md](google-books-ngram.md) |
 | Unicode CLDR emoji names and keywords | Emoji wheel: what each emoji reads as | [unicode-cldr-emoji-annotations.md](unicode-cldr-emoji-annotations.md) |
 | EmoTag1200 (Shoeb and de Melo) | Emoji wheel: which emotions people link to an emoji | [emotag1200.md](emotag1200.md) |
+| Emojipedia | Emoji wheel: how people commonly use each emoji | [emojipedia.md](emojipedia.md) |
 
 ## Adding a source
 
@@ -109,3 +110,4 @@ Every source the app's content draws on, credited here and in the root README's 
 - **Google Books Ngram** ([note](google-books-ngram.md)): how often people write a phrase.
 - **Unicode Consortium**, Unicode CLDR emoji annotations (English names and keywords) ([note](unicode-cldr-emoji-annotations.md)): what each emoji reads as, for the emoji wheel.
 - **Abu Awal Md Shoeb and Gerard de Melo**, "EmoTag1200: Understanding the Association between Emojis and Emotions", *EMNLP*, 2020 ([note](emotag1200.md)): which emotions people link to an emoji, for the emoji wheel.
+- **Emojipedia**, emoji reference pages ([note](emojipedia.md)): how people commonly use each emoji, for the emoji wheel.

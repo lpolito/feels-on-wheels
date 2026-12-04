@@ -32,7 +32,8 @@
     "sensations": [
       "buzzing",
       "restless"
-    ]
+    ],
+    "emoji": "👀"
   },
   "fascinated": {
     "sensations": [
@@ -75,7 +76,8 @@
       "light-body",
       "warm-chest",
       "buzzing"
-    ]
+    ],
+    "emoji": "😄"
   },
   "elated": {
     "sensations": [
@@ -94,7 +96,8 @@
     "sensations": [
       "light-body",
       "warm-chest"
-    ]
+    ],
+    "emoji": "😂"
   },
   "amused": {
     "sensations": [
@@ -212,7 +215,8 @@
       "light-body",
       "warm-chest",
       "relaxed"
-    ]
+    ],
+    "emoji": "🤞"
   },
   "encouraged": {
     "sensations": [
@@ -233,7 +237,8 @@
       "buzzing",
       "restless",
       "feeling-tall"
-    ]
+    ],
+    "emoji": "💪"
   },
   "inspired": {
     "sensations": [
@@ -252,7 +257,8 @@
     "sensations": [
       "warm-chest",
       "feeling-tall"
-    ]
+    ],
+    "emoji": "🥲"
   },
   "accomplished": {
     "sensations": [
@@ -318,7 +324,8 @@
       "hot-face",
       "clenched-teeth",
       "tight-chest"
-    ]
+    ],
+    "emoji": "🤨"
   },
   "indignant": {
     "sensations": [
@@ -568,7 +575,8 @@
       "warm-chest",
       "relaxed",
       "be-close"
-    ]
+    ],
+    "emoji": "🫶"
   },
   "valued": {
     "sensations": [
@@ -689,7 +697,8 @@
       "be-close",
       "numb-out",
       "heaviness"
-    ]
+    ],
+    "emoji": "🫥"
   },
   "abandoned": {
     "sensations": [
@@ -776,7 +785,8 @@
       "drained",
       "heavy-heart",
       "sleep"
-    ]
+    ],
+    "emoji": "😔"
   },
   "hopeless": {
     "sensations": [
@@ -823,7 +833,8 @@
       "hot-face",
       "hide",
       "numb-out"
-    ]
+    ],
+    "emoji": "🫠"
   },
   "worthless": {
     "sensations": [
@@ -1099,7 +1110,8 @@
       "tight-chest",
       "shaky-hands",
       "be-alone"
-    ]
+    ],
+    "emoji": "😣"
   },
   "exposed": {
     "sensations": [

@@ -4,7 +4,7 @@ import { label, nodeLabel, setLocale, wheelCellLabel } from '../../src/i18n';
 import { buildLayout, homes, litMask } from '../../src/model/layout';
 import { overviewCamera, ringFocusCamera, sharedSizes } from '../../src/camera';
 import { buildFillTable, type Palette } from '../../src/render/colors';
-import { createWheelRenderer, EMOJI_DIM_ALPHA, EMOJI_GLOW, LABEL_PAD, type Frame } from '../../src/render/wheel';
+import { createWheelRenderer, EMOJI_DIM_ALPHA, EMOJI_GLOW, EMOJI_MAX_REM, LABEL_PAD, type Frame } from '../../src/render/wheel';
 import { drawWidthOf, type Camera, type Viewport } from '../../src/model/geometry';
 import { FLOAT_INSET_RADIAL_PX, LIFT_RADIAL_PX, OUTLINE_PX } from '../../src/render/selection';
 
@@ -796,6 +796,36 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
     // The feelings wheel's words at rest stay at their 16 px cap or under.
     const words = drawEmojiFree();
     for (const f of words.fonts) expect(pxOf(f)).toBeLessThanOrEqual(16);
+  });
+
+  test("an opened core's emoji stops at 3.5rem on a phone, lifted no more than any label, as big as its zoomed neighbors", () => {
+    const phone: Viewport = { width: 375, height: 812, radius: 179.5 };
+    const o = { remPx: 16, portrait: true, rest: 'half' as const, openedY: null, sideCoreWidth: SHARED.coreWidth };
+    expect(EMOJI_MAX_REM).toBe(3.5);
+    for (const path of ['happy', 'bad']) {
+      const i = emoji.byPath.get(path)!;
+      const lit = litMask(emoji, i);
+      const rec = drawEmoji(phone, { cam: ringFocusCamera(emoji, 0, phone, -emoji.segments[i]!.mid, o), lit, prevLit: lit, selected: i, opened: true });
+      const own = wheelCellLabel(emoji.segments[i]!.node, 'emoji');
+      const sizes = rec.texts.map((t, k) => ({ t, px: pxOf(rec.fonts[k]!) }));
+      const opened = sizes.find((x) => x.t === own)!;
+      expect(opened.px, path).toBeLessThanOrEqual(56 * 1.15);
+      for (const x of sizes) if (x.t !== own) expect(x.px, x.t).toBeLessThanOrEqual(56);
+    }
+  });
+
+  test('zoomed far in, every emoji stops at 3.5rem, which follows the text size', () => {
+    for (const remPx of [16, 20]) {
+      const cam: Camera = { ...overviewCamera(desk, 0), scale: 4 };
+      const sizes = drawEmoji(desk, { cam, remPx }).fonts.map(pxOf);
+      expect(sizes.length).toBeGreaterThan(0);
+      expect(Math.max(...sizes), `${remPx}px text`).toBe(EMOJI_MAX_REM * remPx);
+    }
+  });
+
+  test('at rest on a phone, the cap never decides: emoji still fill their cells', () => {
+    const phone: Viewport = { width: 375, height: 812, radius: 179.5 };
+    for (const px of drawEmoji(phone).fonts.map(pxOf)) expect(px).toBeLessThan(EMOJI_MAX_REM * 16);
   });
 
   function drawEmojiFree(): Rec {

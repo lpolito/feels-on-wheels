@@ -18,9 +18,28 @@ test.describe('the emoji wheel', () => {
     await expect(page).toHaveTitle('Emojis · Feels on Wheels');
   });
 
-  test("the emoji wheel's start message asks how you're feeling and links to the feelings wheel", async ({ page }) => {
+  test("the switch keeps its size whichever wheel is pressed, so it never grows or shrinks", async ({ page }) => {
+    await open(page);
+    const sw = page.locator('fw-wheel-switch');
+    const sizes = new Set<number>();
+    const widths = new Map<string, Set<number>>();
+    for (const name of ['Body', 'Emojis', 'Feelings']) {
+      await page.getByRole('button', { name, exact: true }).click();
+      await idle(page);
+      sizes.add(Math.round((await sw.boundingBox())!.width * 10));
+      for (const b of await sw.locator('button').all()) {
+        const label = (await b.textContent())!;
+        if (!widths.has(label)) widths.set(label, new Set());
+        widths.get(label)!.add(Math.round((await b.boundingBox())!.width * 10));
+      }
+    }
+    expect(sizes.size, 'switch width').toBe(1);
+    for (const [label, w] of widths) expect(w.size, `${label} width`).toBe(1);
+  });
+
+  test("the emoji wheel's start message asks for your emoji and links to the feelings wheel", async ({ page }) => {
     await open(page, '/emoji');
-    await expect(hint(page).locator('.fw-hint-title')).toHaveText('How are you feeling?');
+    await expect(hint(page).locator('.fw-hint-title')).toHaveText("What's your emoji right now?");
     await expect(hint(page).locator('.fw-hint-text')).toHaveText(`${await exploreLead(page)}, or start from words instead.`);
     await hint(page).locator('.fw-hint-link').click();
     await idle(page);

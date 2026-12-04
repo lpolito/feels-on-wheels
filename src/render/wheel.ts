@@ -70,6 +70,12 @@ export const EMOJI_DIM_ALPHA = 0.4;
  * size, so it takes 0.72 (emoji wheel spec §1: emoji fill their cells), leaving room for the glow.
  */
 const EMOJI_HEIGHT_RATIO = 0.72;
+/**
+ * Emoji wheel changes: the largest an emoji is drawn, in rem, so it follows the text size as words' cap does. Emoji
+ * fill their cells up to it: on phones and laptops at rest it never decides, but a core opened on a phone (zoomed in,
+ * so Happy's cell is huge) or a big screen's cores would otherwise draw an emoji several times its neighbors' size.
+ */
+export const EMOJI_MAX_REM = 3.5;
 /** Label fits are reused while the box stays within this many px (pinch frames). */
 const FIT_TOLERANCE = 1;
 
@@ -352,9 +358,10 @@ export function createWheelRenderer(
       // never the app's mode; the 1 px floor only lets the fitting loop end. Every label in a ring shares one size
       // (ringSize).
       const floor = 1 * k;
-      // Quantised so pinch frames keep reusing label fits. Emoji fill their cells, so only the cell bounds them (emoji
-      // wheel spec §1): an emoji's size follows its cell's height, so a pinch refits its 35 cells, which is cheap.
-      const maxPx = emoji ? Math.floor(R / 2) : Math.floor(Math.min(Math.max(16 * k * cam.scale, 16 * k), 24 * k) * 2) / 2;
+      // Quantised so pinch frames keep reusing label fits. Emoji fill their cells up to EMOJI_MAX_REM (emoji wheel
+      // spec §1, and its changes): an emoji's size follows its cell's height, so a pinch refits its 35 cells, which is
+      // cheap.
+      const maxPx = emoji ? EMOJI_MAX_REM * f.remPx : Math.floor(Math.min(Math.max(16 * k * cam.scale, 16 * k), 24 * k) * 2) / 2;
       const lifted = f.opened ? f.selected : null;
       // Spin preview spec §2: while a turn will open another word, the word at 3 o'clock gets the outline and a bold label.
       const preview = lifted !== null ? f.preview ?? null : null;

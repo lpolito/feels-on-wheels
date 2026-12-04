@@ -34,6 +34,9 @@ export class FwWheelSwitch extends HTMLElement {
       if (name) {
         b.setAttribute('aria-label', name);
         b.classList.add('fw-switch-symbol');
+      } else {
+        // The pressed label is bold; the CSS keeps room for it in bold, so pressing never resizes the switch.
+        b.dataset.label = label;
       }
       b.addEventListener('click', () => {
         if (id === this.#current) return;
@@ -77,9 +80,9 @@ export class FwWheelSwitch extends HTMLElement {
     if (!b) return;
     const x = b.offsetLeft;
     const w = b.offsetWidth;
-    // A press bolds the pressed label, which resizes the switch: the observer then re-measures the same place, and
-    // jumping there would cancel the slide that's running (final review #1). Compare numbers, not the style strings:
-    // browsers normalise `translate`.
+    // Anything that resizes the switch during a slide (fonts loading) makes the observer re-measure the same place,
+    // and jumping there would cancel the slide that's running (final review #1). Compare numbers, not the style
+    // strings: browsers normalise `translate`.
     if (this.#placed && x === this.#at.x && w === this.#at.w) return;
     if (!animate) this.setAttribute('data-instant', '');
     this.#thumb.style.translate = `${x}px 0`;

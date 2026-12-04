@@ -777,9 +777,9 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
   };
 
   test("draws each cell's emoji and no words", () => {
-    expect(EMOJI.size).toBe(35);
+    expect(EMOJI.size).toBe(47);
     const rec = drawEmoji(desk);
-    expect(rec.texts.length).toBe(35);
+    expect(rec.texts.length).toBe(47);
     for (const t of rec.texts) expect(EMOJI.has(t), t).toBe(true);
   });
 
@@ -861,7 +861,7 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
   test('forced colors draws every emoji live, with no glow', () => {
     const forced: Palette = { ...palette, bg: 'Canvas', fg: 'CanvasText', gap: 'CanvasText', focus: 'Highlight', outline: 'Highlight', forced: true };
     const rec = drawEmoji(desk, {}, forced, buildFillTable(forced, 3, 'light'));
-    expect(rec.texts.length).toBe(35);
+    expect(rec.texts.length).toBe(47);
     for (const t of rec.texts) expect(EMOJI.has(t), t).toBe(true);
     for (const sh of rec.shadowAt) expect(sh.blur).toBe(0);
   });

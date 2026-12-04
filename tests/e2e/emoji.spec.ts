@@ -54,13 +54,13 @@ test.describe('the emoji wheel', () => {
     await expect(page).toHaveTitle('Amazed · Feels on Wheels');
     await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveText('😀Happy');
     await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveAccessibleName('Happy');
-    await expect(page.locator('fw-card p.fw-close-to a').first()).toHaveText('🥳Excited');
-    await expect(page.locator('fw-card p.fw-close-to a').first()).toHaveAccessibleName('Excited');
+    await expect(page.locator('fw-card p.fw-close-to a').first()).toHaveText('👀Interested');
+    await expect(page.locator('fw-card p.fw-close-to a').first()).toHaveAccessibleName('Interested');
     await expect(page.locator('fw-card .fw-jump')).toHaveCount(0);
   });
 
   test('a word that is on the feelings wheel but not the emoji wheel is not found there', async ({ page }) => {
-    await open(page, '/emoji/happy/proud');
+    await open(page, '/emoji/sad/inadequate');
     expect(await wheelId(page)).toBe('emoji');
     await expect(notFound(page)).toBeVisible();
   });

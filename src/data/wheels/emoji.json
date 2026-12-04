@@ -21,7 +21,16 @@
           "feeling": "amazed"
         },
         {
+          "feeling": "interested"
+        },
+        {
           "feeling": "excited"
+        },
+        {
+          "feeling": "joy"
+        },
+        {
+          "feeling": "cheerful"
         },
         {
           "feeling": "satisfied"
@@ -36,6 +45,15 @@
           "feeling": "grateful"
         },
         {
+          "feeling": "hopeful"
+        },
+        {
+          "feeling": "motivated"
+        },
+        {
+          "feeling": "proud"
+        },
+        {
           "feeling": "confident"
         }
       ]
@@ -44,6 +62,9 @@
       "feeling": "angry",
       "hue": "angry",
       "children": [
+        {
+          "feeling": "offended"
+        },
         {
           "feeling": "annoyed"
         },
@@ -69,6 +90,9 @@
           "feeling": "affection"
         },
         {
+          "feeling": "connected"
+        },
+        {
           "feeling": "compassion"
         }
       ]
@@ -84,10 +108,19 @@
           "feeling": "grief"
         },
         {
+          "feeling": "lonely"
+        },
+        {
           "feeling": "hurt"
         },
         {
           "feeling": "disappointed"
+        },
+        {
+          "feeling": "down"
+        },
+        {
+          "feeling": "ashamed"
         }
       ]
     },
@@ -127,6 +160,9 @@
         },
         {
           "feeling": "nervous"
+        },
+        {
+          "feeling": "vulnerable"
         },
         {
           "feeling": "terrified"

@@ -78,7 +78,9 @@ export function cardModel(layout: Layout, feelings: FeelingsDict, s: State, give
     if (notice.length > 0) sections.push({ kind: 'list', heading: t('youMightNotice'), items: notice });
     if (children.length > 0) {
       sections.push({ kind: 'links', heading: t('narrowDown'), inline: false, rows: children });
-    } else {
+    } else if (seg.ring === layout.rings.length - 1) {
+      // Close to is for the outer ring's words. A middle word with nothing under it (only on the emoji wheel, where
+      // most middle words have no outer emoji) shows no links: its dozen siblings are the wheel, not words close to it.
       const parent = seg.parent >= 0 ? layout.segments[seg.parent]!.node.kind : null;
       const rows = siblings(layout, seg.index).map(row);
       const heading = parent === 'sensation' ? t('couldAlsoBe') : t('closeTo');

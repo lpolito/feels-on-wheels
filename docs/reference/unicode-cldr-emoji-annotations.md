@@ -15,4 +15,4 @@ Unicode License v3: free to use, copy and change, with its copyright notice kept
 ## Takeaways for this project
 
 1. **A name or keyword that is the feeling's word is strong evidence** (😞's name is "disappointed face"; 😒's keywords include jealous).
-2. **The spoken name is often wrong for the wheel** ("star-struck" for Amazed), which is why every emoji on the wheel is spoken as its feeling's word instead.
+2. **The spoken name is often wrong for the wheel** ("star-struck" for Excited), which is why every emoji on the wheel is spoken as its feeling's word instead.

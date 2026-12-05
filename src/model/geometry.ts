@@ -52,7 +52,11 @@ export function ringAt(layout: Layout, r: number): number | null {
   return null;
 }
 
-export function segmentAt(layout: Layout, ring: number, theta: number): number {
+/**
+ * The cell on `ring` whose [start, end) covers theta, or null in a gap. On the emoji wheel a middle word with no
+ * outer emoji leaves a gap in the outer ring.
+ */
+export function cellAt(layout: Layout, ring: number, theta: number): number | null {
   const { starts, segments } = layout.rings[ring]!;
   const t = normAngle(theta);
   let lo = 0;
@@ -62,14 +66,30 @@ export function segmentAt(layout: Layout, ring: number, theta: number): number {
     if (starts[m]! <= t) lo = m;
     else hi = m - 1;
   }
-  return segments[lo]!;
+  if (starts[lo]! > t) return null;
+  const s = layout.segments[segments[lo]!]!;
+  return t < s.end ? s.index : null;
+}
+
+/** The cell covering theta; in a gap, the cell with the nearest edge (wrapping around 2π). */
+export function segmentAt(layout: Layout, ring: number, theta: number): number {
+  const hit = cellAt(layout, ring, theta);
+  if (hit !== null) return hit;
+  let best = layout.rings[ring]!.segments[0]!;
+  let bestDist = Infinity;
+  for (const i of layout.rings[ring]!.segments) {
+    const s = layout.segments[i]!;
+    const d = Math.min(Math.abs(angleDiff(theta, s.start)), Math.abs(angleDiff(theta, s.end)));
+    if (d < bestDist) { bestDist = d; best = i; }
+  }
+  return best;
 }
 
 export function hitTest(layout: Layout, cam: Camera, vp: Viewport, x: number, y: number): number | null {
   if (x < 0 || y < 0 || x > drawWidthOf(vp) || y > vp.height) return null;
   const { r, theta } = toPolar(x, y, cam, vp);
   const ring = ringAt(layout, r);
-  return ring === null ? null : segmentAt(layout, ring, theta);
+  return ring === null ? null : cellAt(layout, ring, theta);
 }
 
 /** The rotation that puts seg.mid at screen angle 0, choosing the equivalent nearest to current. */

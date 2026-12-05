@@ -777,22 +777,27 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
   };
 
   test("draws each cell's emoji and no words", () => {
-    expect(EMOJI.size).toBe(47);
+    expect(EMOJI.size).toBe(75);
     const rec = drawEmoji(desk);
-    expect(rec.texts.length).toBe(47);
+    expect(rec.texts.length).toBe(75);
     for (const t of rec.texts) expect(EMOJI.has(t), t).toBe(true);
   });
 
   test("emoji fill their cells: at rest on a computer they're bigger than words' 24 px cap, one size per ring", () => {
     const rec = drawEmoji(desk);
-    const outer = new Set(emoji.rings[1]!.segments.map((i) => wheelCellLabel(emoji.segments[i]!.node, 'emoji')));
-    const sizes = new Set(rec.texts.flatMap((t, k) => (outer.has(t) ? [pxOf(rec.fonts[k]!)] : [])));
-    expect(sizes.size).toBe(1);
-    expect([...sizes][0]).toBeGreaterThan(24);
-    // An emoji is about as tall as its size, so it takes most of its cell's height across the wedge.
+    expect(emoji.rings).toHaveLength(3);
+    const sizesOn = (ring: number): Set<number> => {
+      const on = new Set(emoji.rings[ring]!.segments.map((i) => wheelCellLabel(emoji.segments[i]!.node, 'emoji')));
+      return new Set(rec.texts.flatMap((t, k) => (on.has(t) ? [pxOf(rec.fonts[k]!)] : [])));
+    };
+    for (const ring of [0, 1, 2]) expect(sizesOn(ring).size, `ring ${ring}`).toBe(1);
+    expect([...sizesOn(2)][0]).toBeGreaterThan(24);
+    // An emoji is about as tall as its size, so it takes most of its cell's height across the wedge. Checked on the
+    // middle ring: this fake canvas measures a joined emoji such as 😶‍🌫️ as six letters wide, which the outer ring's
+    // depth can't hold, though a browser draws it as one.
     const ring = emoji.rings[1]!;
     const cellHeight = Math.min(...ring.segments.map((i) => emoji.segments[i]!.end - emoji.segments[i]!.start)) * ((ring.inner + ring.outer) / 2) * desk.radius;
-    expect([...sizes][0]).toBeGreaterThanOrEqual(0.65 * cellHeight - 0.5);
+    expect([...sizesOn(1)][0]).toBeGreaterThanOrEqual(0.65 * cellHeight - 0.5);
     // The feelings wheel's words at rest stay at their 16 px cap or under.
     const words = drawEmojiFree();
     for (const f of words.fonts) expect(pxOf(f)).toBeLessThanOrEqual(16);
@@ -861,7 +866,7 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
   test('forced colors draws every emoji live, with no glow', () => {
     const forced: Palette = { ...palette, bg: 'Canvas', fg: 'CanvasText', gap: 'CanvasText', focus: 'Highlight', outline: 'Highlight', forced: true };
     const rec = drawEmoji(desk, {}, forced, buildFillTable(forced, 3, 'light'));
-    expect(rec.texts.length).toBe(47);
+    expect(rec.texts.length).toBe(75);
     for (const t of rec.texts) expect(EMOJI.has(t), t).toBe(true);
     for (const sh of rec.shadowAt) expect(sh.blur).toBe(0);
   });

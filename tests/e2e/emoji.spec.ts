@@ -54,12 +54,12 @@ test.describe('the emoji wheel', () => {
     await expect(page).toHaveTitle('Amazed · Feels on Wheels');
     await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveText('😃Happy');
     await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveAccessibleName('Happy');
-    // Amazed has outer emoji, so its card narrows down to them; Joy has none, so its card lists its siblings.
+    // Amazed has outer emoji, so its card narrows down to them; Joy has none, so its card has no links.
     await expect(page.locator('fw-card ul.fw-rows a').first()).toHaveText(/^😲Awe/);
     await expect(page.locator('fw-card .fw-jump')).toHaveCount(0);
     await open(page, '/emoji/happy/joy');
-    await expect(page.locator('fw-card p.fw-close-to a').first()).toHaveText('🤯Amazed');
-    await expect(page.locator('fw-card p.fw-close-to a').first()).toHaveAccessibleName('Amazed');
+    await expect(title(page)).toHaveText('😄 Joy');
+    await expect(page.locator('fw-card p.fw-close-to, fw-card ul.fw-rows')).toHaveCount(0);
   });
 
   test("/emoji/happy/amazed/awe opens Awe's card, under Happy and Amazed", async ({ page }) => {
@@ -68,6 +68,8 @@ test.describe('the emoji wheel', () => {
     await expect(title(page)).toHaveText('😲 Awe');
     await expect(page).toHaveTitle('Awe · Feels on Wheels');
     await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveText(['😃Happy', '🤯Amazed']);
+    await expect(page.locator('fw-card p.fw-close-to a')).toHaveText(['👏Impressed']);
+    await expect(page.locator('fw-card p.fw-close-to a')).toHaveAccessibleName('Impressed');
   });
 
   test('a word that is on the feelings wheel but not the emoji wheel is not found there', async ({ page }) => {

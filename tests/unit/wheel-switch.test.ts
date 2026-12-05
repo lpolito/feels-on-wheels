@@ -29,6 +29,12 @@ describe('<fw-wheel-switch> v2.1', () => {
     expect(buttons(el).map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
   });
 
+  test('a button whose label is a symbol with a spoken name is marked, so it can be drawn larger (emoji wheel changes)', () => {
+    const { el } = mount();
+    el.wheels = THREE;
+    expect(buttons(el).map((b) => b.classList.contains('fw-switch-symbol'))).toEqual([false, false, true]);
+  });
+
   test('the highlight is one aria-hidden span before the buttons', () => {
     const { el } = mount();
     const thumb = el.firstElementChild!;

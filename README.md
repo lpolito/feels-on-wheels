@@ -180,6 +180,7 @@ Everything Feels on Wheels draws on, whether or not a license asks for credit. E
   - [Rozin and others](docs/reference/rozin-disgust.md)
   - [Goetz and others](docs/reference/goetz-compassion.md)
 - **Word data used to check the feelings wheel's words:** [NRC VAD Lexicon](docs/reference/nrc-vad-lexicon.md) (Saif M. Mohammad), [Warriner, Kuperman and Brysbaert](docs/reference/warriner-affective-norms.md), [the Glasgow Norms](docs/reference/glasgow-norms.md), [Baron-Cohen and others](docs/reference/baron-cohen-emotion-vocabulary.md), [Small World of Words](docs/reference/small-world-of-words.md), and [Google Books Ngram](docs/reference/google-books-ngram.md).
+- **Emoji wheel:** [Unicode CLDR's emoji names and keywords](docs/reference/unicode-cldr-emoji-annotations.md), [Emojipedia](docs/reference/emojipedia.md), [Dictionary.com's emoji dictionary](docs/reference/dictionary-com-emoji.md), [LEED](docs/reference/leed-emoji-norms.md) (Rodrigues and others), [Emoji-Dis](docs/reference/emoji-dis.md) (Ferré and others), [the Multidimensional Lexicon of Emojis](docs/reference/multidimensional-lexicon-of-emojis.md) (Godard and Holtzman), and [EmoTag1200](docs/reference/emotag1200.md) (Shoeb and de Melo).
 - **Research behind the body wheel** ([what the research found](#research-behind-the-body-wheel)):
   - [Nummenmaa and others](docs/reference/nummenmaa-bodily-maps.md)
   - [A. D. Craig](docs/reference/craig-interoception.md)

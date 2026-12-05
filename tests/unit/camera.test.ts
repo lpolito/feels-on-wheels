@@ -4,7 +4,7 @@ import { buildLayout, type Layout } from '../../src/model/layout';
 import { TAU, normAngle, type Viewport } from '../../src/model/geometry';
 import {
   createCameraController, restRotation, openedHalfHeight, overviewCamera, ringFocusCamera,
-  isPortrait, restView, sharedSizes, shouldStartZoomed, useHalfWheel, wheelCamera, type CameraController,
+  isPortrait, restView, sharedSizes, shouldStartZoomed, useHalfWheel, wheelCamera, type CameraController, type CameraOpts,
 } from '../../src/camera';
 
 const layout = buildLayout(loadData().wheel);
@@ -25,9 +25,9 @@ describe('v2.2.1: the left safe-area inset', () => {
   const notched: Viewport = { width: 476, height: 393, radius: 188.5 };
   const wheels = loadData().wheels.map((w, i) => (i === 0 ? layout : buildLayout(w)));
 
-  test('the opened cell starts 1rem after the inset and ends before the aim width, on every ring of both wheels', () => {
+  test('the opened cell starts 1rem after the inset and ends before the aim width, on every ring of every wheel', () => {
     for (const l of wheels) {
-      for (const ring of [0, 1, 2]) {
+      for (const ring of l.rings.keys()) {
         const r = l.rings[ring]!;
         const cam = ringFocusCamera(l, ring, notched, 0, { ...opts, insetLeft: 59 });
         const R = notched.radius * cam.scale;
@@ -38,12 +38,12 @@ describe('v2.2.1: the left safe-area inset', () => {
     }
   });
 
-  test('upright, the opened ring fits across the stage with 1rem clear, on every ring of both wheels', () => {
+  test('upright, the opened ring fits across the stage with 1rem clear, on every ring of every wheel', () => {
     const o = { remPx: 16, portrait: true, rest: 'half' as const, openedY: null, sideCoreWidth: SHARED.coreWidth };
     for (const [w, h] of [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932]] as const) {
       const vp: Viewport = { width: w, height: h, radius: w / 2 - 8 };
       for (const l of wheels) {
-        for (const ring of [0, 1, 2]) {
+        for (const ring of l.rings.keys()) {
           const r = l.rings[ring]!;
           const cam = ringFocusCamera(l, ring, vp, 0, o);
           const R = vp.radius * cam.scale;
@@ -60,7 +60,7 @@ describe('v2.2.1: the left safe-area inset', () => {
     const vp: Viewport = { width: 280, height: 653, radius: 132 };
     const o = { remPx: 16, portrait: true, rest: 'half' as const, openedY: null, sideCoreWidth: SHARED.coreWidth };
     for (const l of wheels) {
-      for (const ring of [0, 1, 2]) {
+      for (const ring of l.rings.keys()) {
         expect(segHeight(l, ring, vp, ringFocusCamera(l, ring, vp, 0, o).scale), `${l.wheelId} ring ${ring}`).toBeGreaterThanOrEqual(24 - 1e-9);
       }
     }
@@ -305,7 +305,28 @@ describe('sideways zoom spec: the core word stays in view', () => {
     for (const l of wheels) {
       for (const vp of stages) {
         const core = ringFocusCamera(l, 0, vp, 0, opts).scale;
-        expect(ringFocusCamera(l, 1, vp, 0, opts).scale / core, `${l.wheelId} ${vp.width}`).toBeGreaterThanOrEqual(1.25 - 1e-9);
+        const step = ringFocusCamera(l, 1, vp, 0, opts).scale / core;
+        // The emoji wheel's thick rings: its middle ring's own view can be under 1.25× the core's (on a big
+        // screen, no bigger at all), and the step never zooms past that view (the next test), so it never zooms out.
+        if (l.labels === 'emoji') expect(step, `${l.wheelId} ${vp.width}`).toBeGreaterThanOrEqual(1 - 1e-9);
+        else expect(step, `${l.wheelId} ${vp.width}`).toBeGreaterThanOrEqual(1.25 - 1e-9);
+      }
+    }
+  });
+
+  test("opening an outer emoji never zooms out from its middle word, since the emoji wheel's outer ring always fits", () => {
+    // Lucas, 2026-12-04: the emoji wheel's outer cells are wider than its middle ones, so the outer ring's own view
+    // zoomed out from its middle word's (1.36× against 2.02× at 1440 × 900). The feelings wheel's outer ring is deeper
+    // than its middle ring, so on phones its outer view still zooms out, to fit across the screen.
+    const views: { vp: Viewport; o: CameraOpts }[] = [
+      { vp: desk, o: opts }, { vp: { width: 996, height: 900, radius: 442 }, o: opts }, { vp: tablet, o: opts },
+      { vp: { width: 600, height: 768, radius: 292 }, o: opts }, { vp: { width: 476, height: 393, radius: 188.5 }, o: { ...opts, rest: 'side' } },
+      { vp: phone, o: { ...opts, portrait: true, rest: 'half' } }, { vp: { width: 768, height: 1024, radius: 376 }, o: { ...opts, portrait: true } },
+    ];
+    for (const l of wheels.filter((w) => w.labels === 'emoji')) {
+      for (const { vp, o } of views) {
+        const middle = ringFocusCamera(l, 1, vp, 0, o).scale;
+        expect(ringFocusCamera(l, 2, vp, 0, o).scale, `${l.wheelId} ${vp.width} × ${vp.height}`).toBeGreaterThanOrEqual(middle - 1e-9);
       }
     }
   });
@@ -328,7 +349,8 @@ describe('sideways zoom spec: the core word stays in view', () => {
 
   test('the side view is unchanged', () => {
     const side = { ...opts, rest: 'side' as const };
-    for (const l of wheels) {
+    // The two wheels of words, whose rings are the same; the emoji wheel's rings aren't.
+    for (const l of wheels.filter((w) => w.labels === 'words')) {
       expect(ringFocusCamera(l, 0, { width: 476, height: 393, radius: 188.5 }, 0, side).scale, l.wheelId).toBeCloseTo(2.64, 2);
     }
   });
@@ -337,7 +359,8 @@ describe('sideways zoom spec: the core word stays in view', () => {
     // A tiny aim width, where neither keeping the core ring in view nor the opened ring fitting leaves 24 px cells.
     const narrow: Viewport = { width: 120, height: 480, radius: 52 };
     const cap = (narrow.width - 12 - 16) / ((1 - layout.rings[0]!.inner) * narrow.radius);
-    for (const l of wheels) {
+    // The emoji wheel's middle cells are well over 24 px at this cap, so the floor never decides there.
+    for (const l of wheels.filter((w) => w.labels === 'words')) {
       const scale = ringFocusCamera(l, 1, narrow, 0, opts).scale;
       expect(scale, l.wheelId).toBeGreaterThan(cap);
       expect(segHeight(l, 1, narrow, scale), l.wheelId).toBeCloseTo(24, 6);
@@ -498,5 +521,13 @@ describe('camera controller', () => {
     expect(cam.current.rotation).toBeGreaterThanOrEqual(0);
     expect(cam.current.rotation).toBeLessThan(TAU);
     expect(cam.current.rotation).toBeCloseTo(normAngle(1000.1), 9);
+  });
+});
+
+describe('the emoji wheel and the shared rest view (emoji wheel spec §1)', () => {
+  test("adding the emoji wheel doesn't change the shared rest view", () => {
+    const all = loadData().wheels;
+    expect(all.map((w) => w.id)).toContain('emoji');
+    expect(sharedSizes(all)).toEqual(sharedSizes(all.filter((w) => w.id !== 'emoji')));
   });
 });

@@ -48,6 +48,13 @@ Notes on the outside sources this project draws on: what each one is, who made i
 | Baron-Cohen and others, children's feeling words | Opinionated feelings wheel: the cores' labels | [baron-cohen-emotion-vocabulary.md](baron-cohen-emotion-vocabulary.md) |
 | Small World of Words (De Deyne and others) | Opinionated feelings wheel: word links; the synonym flag | [small-world-of-words.md](small-world-of-words.md) |
 | Google Books Ngram | Opinionated feelings wheel: usage counts | [google-books-ngram.md](google-books-ngram.md) |
+| Unicode CLDR emoji names and keywords | Emoji wheel: what each emoji reads as | [unicode-cldr-emoji-annotations.md](unicode-cldr-emoji-annotations.md) |
+| EmoTag1200 (Shoeb and de Melo) | Emoji wheel: which emotions people link to an emoji | [emotag1200.md](emotag1200.md) |
+| Emojipedia | Emoji wheel: how people commonly use each emoji | [emojipedia.md](emojipedia.md) |
+| Dictionary.com's emoji dictionary | Emoji wheel: how people commonly use each emoji | [dictionary-com-emoji.md](dictionary-com-emoji.md) |
+| LEED (Rodrigues and others) | Emoji wheel: what people say an emoji means | [leed-emoji-norms.md](leed-emoji-norms.md) |
+| Emoji-Dis (Ferré and others) | Emoji wheel: which emotions people link to a face | [emoji-dis.md](emoji-dis.md) |
+| The Multidimensional Lexicon of Emojis (Godard and Holtzman) | Emoji wheel: which emotions go with an emoji in use | [multidimensional-lexicon-of-emojis.md](multidimensional-lexicon-of-emojis.md) |
 
 ## Adding a source
 
@@ -105,3 +112,10 @@ Every source the app's content draws on, credited here and in the root README's 
 - **Baron-Cohen, Golan, Wheelwright, Granader and Hill**, "Emotion word comprehension from 4 to 16 years old", *Frontiers in Evolutionary Neuroscience*, 2010 ([note](baron-cohen-emotion-vocabulary.md)): which feeling words children know.
 - **De Deyne, Navarro, Perfors, Brysbaert and Storms**, "The 'Small World of Words' English word association norms", *Behavior Research Methods*, 2019 ([note](small-world-of-words.md)): which words people link.
 - **Google Books Ngram** ([note](google-books-ngram.md)): how often people write a phrase.
+- **Unicode Consortium**, Unicode CLDR emoji annotations (English names and keywords) ([note](unicode-cldr-emoji-annotations.md)): what each emoji reads as, for the emoji wheel.
+- **Abu Awal Md Shoeb and Gerard de Melo**, "EmoTag1200: Understanding the Association between Emojis and Emotions", *EMNLP*, 2020 ([note](emotag1200.md)): which emotions people link to an emoji, for the emoji wheel.
+- **Emojipedia**, emoji reference pages ([note](emojipedia.md)): how people commonly use each emoji, for the emoji wheel.
+- **Dictionary.com**, emoji dictionary ([note](dictionary-com-emoji.md)): how people commonly use each emoji, for the emoji wheel.
+- **Rodrigues, Prada, Gaspar, Garrido, and Lopes**, "Lisbon Emoji and Emoticon Database (LEED)", *Behavior Research Methods*, 2018 ([note](leed-emoji-norms.md)): what people say an emoji means, for the emoji wheel.
+- **Ferré, Haro, Pérez-Sánchez, and Hinojosa**, "Emoji-Dis: A dataset of emojis characterised in 13 discrete emotions", *Scientific Data*, 2025 ([note](emoji-dis.md)): which emotions people link to a face, for the emoji wheel.
+- **Rebecca Godard and Susan Holtzman**, "The Multidimensional Lexicon of Emojis", *Frontiers in Psychology*, 2022 ([note](multidimensional-lexicon-of-emojis.md)): which emotions go with an emoji in use, for the emoji wheel.

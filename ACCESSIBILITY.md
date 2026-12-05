@@ -20,7 +20,7 @@ What the app is built to do:
 
 Every change that affects what people see or do should keep the app as usable as it was. Before opening a pull request:
 
-- Run `npm test` and `npm run test:e2e`. The end-to-end tests run [axe](https://github.com/dequelabs/axe-core) on both wheels and the About page, in light and dark mode, and check that the wheel and card work from the keyboard. They run in Chromium, Firefox and WebKit, at desktop and phone sizes, on every pull request, and must pass before it can merge.
+- Run `npm test` and `npm run test:e2e`. The end-to-end tests run [axe](https://github.com/dequelabs/axe-core) on every wheel and the About page, in light and dark mode, and check that the wheel and card work from the keyboard. They run in Chromium, Firefox and WebKit, at desktop and phone sizes, on every pull request, and must pass before it can merge.
 - Try your change with the keyboard alone: everything reachable with Tab and the arrow keys, focus always visible, nothing focused hidden under something else.
 - Give every new control a name a screen reader can say, and put all new text in the locale file (`src/data/locales/en.json`), never in the code.
 - Check new colors for contrast in both themes, and keep new animation off when reduced motion is on.
@@ -68,6 +68,7 @@ These are known and tracked in the [roadmap's known issues](docs/ROADMAP.md#know
 - **On the body sensations wheel, the names of the places can be very small to read before you've opened anything**: about 8 px on a 375 px wide phone, and 6.5 to 7.5 px on some tablets held sideways. They share one size, set by the longest names (Throat/mouth and The urge to…), and each fits on one line so the wheel doesn't jump as it zooms. Open a place and the wheel zooms in, so its name and the others grow; or pinch to zoom the wheel.
 - **On some phones, after turning the phone sideways and back several times**, taps were once reported to land on the wrong word. It couldn't be reproduced in testing. Reloading the page may set it right.
 - **Linux computers with a wide default font** may show the wheel switch overlapping the toolbar on very narrow windows.
+- **The emoji wheel uses your device's own emoji,** so it looks different on each kind of device, and an emoji can mean different things to different people. On older devices (Windows 10 in Chrome or Edge, iPhones before iOS 15.4, and Android phones without a system update since about 2022), a few of its emoji show as empty boxes. Each card names its feeling in words, and screen readers read the words, never the emoji's names.
 
 ## Feedback and improvements
 

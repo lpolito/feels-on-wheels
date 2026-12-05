@@ -46,6 +46,16 @@ describe('sprite cache', () => {
     expect(cache.size).toBe(1);
   });
 
+  test("a glow is part of a sprite's key (emoji wheel spec §1)", () => {
+    const { made, makeCanvas, g } = fakes();
+    const cache = createSpriteCache(makeCanvas, 600, font);
+    cache.draw(g, '😀', 30, '#ffffff', 0, 0, 0, { color: 'rgba(0,0,0,.45)', blur: 5 });
+    cache.draw(g, '😀', 30, '#ffffff', 0, 0, 0, { color: 'rgba(0,0,0,.6)', blur: 5 });
+    cache.draw(g, '😀', 30, '#ffffff', 0, 0, 0);
+    cache.draw(g, '😀', 30, '#ffffff', 0, 0, 0, { color: 'rgba(0,0,0,.45)', blur: 5 });
+    expect(made).toHaveLength(3);
+  });
+
   test('a different color or text is a different sprite', () => {
     const { made, makeCanvas, g } = fakes();
     const cache = createSpriteCache(makeCanvas, 600, font);

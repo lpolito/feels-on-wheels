@@ -33,6 +33,8 @@ export interface Ring {
 
 export interface Layout {
   wheelId: string;
+  /** What the cells show: their words, or each feeling's emoji (emoji wheel spec §5). */
+  labels: 'words' | 'emoji';
   /** The segment the wheel rests on at 3 o'clock: its `start` (wheel and card spec §1). */
   start: number;
   segments: Segment[];
@@ -42,7 +44,10 @@ export interface Layout {
 
 const TAU = Math.PI * 2;
 
-/** The number of leaves under a node (1 for a leaf). Every leaf is in the wheel's outer ring. */
+/**
+ * The number of leaves under a node (1 for a leaf). On the wheels of words every leaf is in the outer ring; on the
+ * emoji wheel a middle word with no outer emoji is a leaf on the middle ring.
+ */
 export function leaves(n: WheelNode): number {
   return n.children ? n.children.reduce((sum, c) => sum + leaves(c), 0) : 1;
 }
@@ -89,13 +94,16 @@ export function buildLayout(wheel: Wheel, home?: Map<FeelingId, Home>): Layout {
   };
   place(wheel.children, 0, 0, -1, '', '');
 
-  // Snap each ring's final end to exactly 2π so the rings close without float drift.
+  // Snap each ring's final end to exactly 2π so the rings close without float drift. A ring whose last cell ends
+  // short of 2π (a gap on the emoji wheel) keeps that end.
   for (const members of ringMembers) {
     const last = members[members.length - 1];
     if (last !== undefined) {
       const s = segments[last]!;
-      s.end = TAU;
-      s.mid = (s.start + s.end) / 2;
+      if (Math.abs(s.end - TAU) < 1e-9) {
+        s.end = TAU;
+        s.mid = (s.start + s.end) / 2;
+      }
     }
   }
 
@@ -108,7 +116,7 @@ export function buildLayout(wheel: Wheel, home?: Map<FeelingId, Home>): Layout {
   });
 
   const byPath = new Map(segments.map((s) => [s.path, s.index]));
-  return { wheelId: wheel.id, start: byPath.get(wheel.start)!, segments, rings, byPath };
+  return { wheelId: wheel.id, labels: wheel.labels ?? 'words', start: byPath.get(wheel.start)!, segments, rings, byPath };
 }
 
 /** 1 for segments that stay lit: the selection, its ancestors and its descendants. All 1 when nothing is selected. */

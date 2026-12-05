@@ -771,3 +771,104 @@ describe('<fw-card> across wheels (final review #1)', () => {
     expect(cardModel(layout, feelings, { ...initialState, selected: i })).toMatchObject({ wheel: 'core' });
   });
 });
+
+describe('the emoji wheel\'s card (emoji wheel spec §2)', () => {
+  const emoji = buildLayout(wheels.find((w) => w.id === 'emoji')!, home);
+  const eIdx = (p: string): number => emoji.byPath.get(p)!;
+  const eOpened = (p: string): State => ({ selected: eIdx(p), opened: true, view: { mode: 'ring', ring: emoji.segments[eIdx(p)]!.ring } });
+  const eRow = (p: string, label: string, e: string, hue = 'happy') => ({ index: eIdx(p), label, emoji: e, hue, path: p });
+
+  test('emoji then word in the title, emoji crumbs and rows, and no link out, even when given a jump', () => {
+    for (const j of [undefined, jump]) {
+      const m = cardModel(emoji, feelings, eOpened('happy/amazed'), j);
+      if (m.kind !== 'opened') throw new Error('expected opened');
+      expect(m.title).toBe('Amazed');
+      expect(m.emoji).toBe('🤯');
+      expect(m.crumbs).toEqual([eRow('happy', 'Happy', '😃')]);
+      expect(m.sections).toEqual([
+        { kind: 'text', text: locale.feelings['amazed']!.definition },
+        { kind: 'list', heading: 'You might notice', items: (feelings['amazed']?.sensations ?? []).map((x) => locale.sensationPhrases[x]) },
+        { kind: 'links', heading: 'Narrow it down', inline: false, rows: [
+          eRow('happy/amazed/awe', 'Awe', '😲'), eRow('happy/amazed/impressed', 'Impressed', '👏'),
+        ] },
+      ]);
+    }
+  });
+
+  test('a middle emoji with no outer emoji lists its siblings under Close to', () => {
+    const m = cardModel(emoji, feelings, eOpened('happy/joy'), jump);
+    if (m.kind !== 'opened') throw new Error('expected opened');
+    expect(m.sections.at(-1)).toEqual({ kind: 'links', heading: 'Close to', inline: true, rows: [
+      eRow('happy/amazed', 'Amazed', '🤯'), eRow('happy/interested', 'Interested', '👀'), eRow('happy/excited', 'Excited', '🤩'),
+      eRow('happy/cheerful', 'Cheerful', '😀'), eRow('happy/satisfied', 'Satisfied', '😊'), eRow('happy/calm', 'Calm', '😌'),
+      eRow('happy/relieved', 'Relieved', '😮‍💨'), eRow('happy/grateful', 'Grateful', '🙏'), eRow('happy/hopeful', 'Hopeful', '🤞'),
+      eRow('happy/motivated', 'Motivated', '💪'), eRow('happy/proud', 'Proud', '🥹'), eRow('happy/confident', 'Confident', '😎'),
+    ] });
+  });
+
+  test("an outer emoji's card names its core and middle emoji in the crumbs", () => {
+    const m = cardModel(emoji, feelings, eOpened('happy/amazed/awe'), jump);
+    if (m.kind !== 'opened') throw new Error('expected opened');
+    expect([m.emoji, m.title]).toEqual(['😲', 'Awe']);
+    expect(m.crumbs).toEqual([eRow('happy', 'Happy', '😃'), eRow('happy/amazed', 'Amazed', '🤯')]);
+    expect(m.sections.at(-1)).toEqual({ kind: 'links', heading: 'Close to', inline: true, rows: [eRow('happy/amazed/impressed', 'Impressed', '👏')] });
+  });
+
+  test("a core's emoji card lists its middle emoji under Narrow it down", () => {
+    const m = cardModel(emoji, feelings, eOpened('love'), jump);
+    if (m.kind !== 'opened') throw new Error('expected opened');
+    expect(m.emoji).toBe('❤️');
+    expect(m.sections.at(-1)).toEqual({ kind: 'links', heading: 'Narrow it down', inline: false, rows: [
+      eRow('love/attracted', 'Attracted', '😍', 'love'), eRow('love/affection', 'Affection', '🥰', 'love'),
+        eRow('love/connected', 'Connected', '🫶', 'love'), eRow('love/compassion', 'Compassion', '🫂', 'love'),
+    ] });
+    expect(m.sections.some((x) => x.kind === 'jump')).toBe(false);
+  });
+
+  test('the card reads emoji from the feelings it is given', () => {
+    const other = structuredClone(feelings);
+    other['amazed']!.emoji = '😮';
+    const m = cardModel(emoji, other, eOpened('happy/amazed'));
+    if (m.kind !== 'opened') throw new Error('expected opened');
+    expect(m.emoji).toBe('😮');
+  });
+
+  test('a selected emoji shows its emoji and word', () => {
+    expect(cardModel(emoji, feelings, { ...initialState, selected: eIdx('sad') })).toEqual({
+      kind: 'selected', wheel: 'emoji', index: eIdx('sad'), title: 'Sad', emoji: '😢', hue: 'sad',
+    });
+  });
+
+  test("rendered: the title and each link show the emoji, then the word; screen readers hear only the word", () => {
+    document.body.innerHTML = '<fw-card></fw-card>';
+    const el = document.querySelector<FwCard>('fw-card')!;
+    el.model = cardModel(emoji, feelings, eOpened('happy/amazed'));
+    const hidden = (a: Element): string[] => [...a.querySelectorAll('[aria-hidden="true"]')].map((x) => x.textContent!);
+    const crumb = el.querySelector<HTMLAnchorElement>('nav.fw-crumbs a')!;
+    expect(crumb.textContent).toBe('😃Happy');
+    expect(hidden(crumb)).toEqual(['😃']);
+    expect(crumb.hasAttribute('aria-label')).toBe(false);
+    const title = el.querySelector<HTMLElement>('.fw-card-title')!;
+    expect(title.textContent).toBe('🤯 Amazed');
+    expect(hidden(title)).toEqual(['🤯']);
+    el.model = cardModel(emoji, feelings, eOpened('happy/joy'));
+    const closeTo = [...el.querySelectorAll<HTMLAnchorElement>('p.fw-close-to a')];
+    expect(closeTo.map((a) => a.textContent)).toEqual([
+      '🤯Amazed', '👀Interested', '🤩Excited', '😀Cheerful', '😊Satisfied', '😌Calm', '😮‍💨Relieved', '🙏Grateful', '🤞Hopeful', '💪Motivated', '🥹Proud',
+      '😎Confident',
+    ]);
+    expect(closeTo.flatMap(hidden)).toEqual(['🤯', '👀', '🤩', '😀', '😊', '😌', '😮‍💨', '🙏', '🤞', '💪', '🥹', '😎']);
+    el.model = cardModel(emoji, feelings, eOpened('love'));
+    const rows = [...el.querySelectorAll<HTMLAnchorElement>('ul.fw-rows a')];
+    expect(rows.map((a) => a.textContent)).toEqual(['😍Attracted\u00A0›', '🥰Affection\u00A0›', '🫶Connected\u00A0›', '🫂Compassion\u00A0›']);
+    expect(rows.flatMap(hidden)).toEqual(['😍', '🥰', '🫶', '🫂']);
+  });
+
+  test('the feelings and body cards have no emoji', () => {
+    const m = cardModel(body, feelings, bOpened('chest/racing-heart'), jump);
+    if (m.kind !== 'opened') throw new Error('expected opened');
+    expect(m.emoji).toBeUndefined();
+    expect(m.crumbs.every((r) => r.emoji === undefined)).toBe(true);
+  });
+});
+

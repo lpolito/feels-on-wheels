@@ -144,11 +144,11 @@ test.describe('switching wheels (desktop)', () => {
     await open(page);
     await switchButton(page, 'Body').click();
     await idle(page);
-    // The toolbar (Share, theme) sits between the switch and the wheel.
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(page.locator('#a11y-tree [role="treeitem"]:focus')).toHaveCount(1);
+    // The switch's last option (Emoji), then the toolbar (Share, theme), sit between Body and the wheel; how many of
+    // those are Tab stops depends on the browser (Safari skips buttons by default).
+    const tree = page.locator('#a11y-tree [role="treeitem"]:focus');
+    for (let i = 0; i < 6 && (await tree.count()) === 0; i++) await page.keyboard.press('Tab');
+    await expect(tree).toHaveCount(1);
     // Question-first spec §3: reaching the wheel selects nothing; the first arrow does.
     expect((await state(page)).selected).toBeNull();
     await page.keyboard.press('ArrowDown');
@@ -554,6 +554,15 @@ test.describe('Back to the body wheel', () => {
     const c = (await page.locator('fw-card').boundingBox())!;
     expect(p.y + p.height).toBeLessThanOrEqual(c.y);
     await expect(page.locator('fw-card .fw-card-toggle')).toBeFocused();
+  });
+
+  test('switching to the emoji wheel drops Back to the body wheel, and the emoji wheel never shows it (emoji wheel spec §2)', async ({ page }) => {
+    await jumpFromExcited(page);
+    await expect(pill(page)).toBeVisible();
+    await page.locator('fw-wheel-switch button', { hasText: '😀' }).click();
+    await idle(page);
+    await expect(page).toHaveURL(/\/emoji$/);
+    await expect(pill(page)).toBeHidden();
   });
 
   test('Back to the body wheel returns to the card you came from', async ({ page }) => {

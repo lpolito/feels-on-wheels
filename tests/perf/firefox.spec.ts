@@ -63,18 +63,22 @@ async function pinch(page: Page, ms: number): Promise<void> {
   }, ms);
 }
 
-test('Firefox: pinching the whole wheel keeps frame delta p95 ≤ 20 ms', async ({ page }) => {
-  await setup(page, '/');
-  await page.evaluate(() => { window.__probe.length = 0; });
-  await pinch(page, 6000);
-  const deltas = await page.evaluate(() => window.__probe.slice(1).map((t, i) => t - window.__probe[i]!));
-  const draws = await page.evaluate(() => window.__fw.drawTimes());
-  console.log(`firefox pinch: frame delta p95 ${p95(deltas).toFixed(2)} ms over ${deltas.length} frames; draw p95 ${p95(draws).toFixed(2)} ms`);
-  expect(deltas.length).toBeGreaterThan(100);
-  expect(p95(deltas)).toBeLessThanOrEqual(20);
-});
+// The emoji wheel's emoji have no size cap, so every zoom frame redraws their sprites, each with its glow (emoji wheel
+// changes): it gets the same gate.
+for (const [name, url] of [['whole wheel', '/'], ['emoji wheel', '/emoji']] as const) {
+  test(`Firefox: pinching the ${name} keeps frame delta p95 ≤ 20 ms`, async ({ page }) => {
+    await setup(page, url);
+    await page.evaluate(() => { window.__probe.length = 0; });
+    await pinch(page, 6000);
+    const deltas = await page.evaluate(() => window.__probe.slice(1).map((t, i) => t - window.__probe[i]!));
+    const draws = await page.evaluate(() => window.__fw.drawTimes());
+    console.log(`firefox pinch ${name}: frame delta p95 ${p95(deltas).toFixed(2)} ms over ${deltas.length} frames; draw p95 ${p95(draws).toFixed(2)} ms`);
+    expect(deltas.length).toBeGreaterThan(100);
+    expect(p95(deltas)).toBeLessThanOrEqual(20);
+  });
+}
 
-for (const [name, url] of [['whole wheel', '/'], ['opened', '/angry/annoyed/irritable']] as const) {
+for (const [name, url] of [['whole wheel', '/'], ['opened', '/angry/annoyed/irritable'], ['emoji wheel', '/emoji']] as const) {
   test(`Firefox: spinning the ${name} keeps frame delta p95 ≤ 20 ms`, async ({ page }) => {
     await setup(page, url);
     await page.evaluate(() => { window.__probe.length = 0; });

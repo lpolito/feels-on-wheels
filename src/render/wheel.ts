@@ -3,9 +3,9 @@ import type { Edges } from '../model/glide';
 import type { Layout } from '../model/layout';
 import { inWindow, TAU, viewWindow, type Camera, type Viewport, type ViewWindow } from '../model/geometry';
 import type { FillTable, Palette } from './colors';
-import { fitLabel, labelRotation, type Measure } from './labels';
+import { fitLabel, HEIGHT_RATIO, labelRotation, type Measure } from './labels';
 import { FLOAT_INSET_RADIAL_PX, FLOAT_INSET_SIDE_PX, LIFT_RADIAL_PX, LIFT_SIDE_PX, OUTLINE_INNER_PX, OUTLINE_PX } from './selection';
-import type { SpriteCache } from './sprites';
+import type { Glow, SpriteCache } from './sprites';
 
 export interface Frame {
   cam: Camera;
@@ -59,6 +59,23 @@ const SHADOW = { blur: 12, color: 'rgba(0,0,0,.35)', offsetY: 3 } as const;
 const FOCUS_RING_PX = 3;
 const FOCUS_GAP_PX = 2;
 const PULSE_FROM = 0.96;
+/**
+ * Emoji wheel spec §1: a soft dark glow behind every emoji, so it stands off its cell (its blur a fraction of the
+ * emoji's size), the same in both themes, and how far a dimmed emoji fades with its cell.
+ */
+export const EMOJI_GLOW = { color: 'rgba(0,0,0,.45)', blur: 0.18 } as const;
+export const EMOJI_DIM_ALPHA = 0.4;
+/**
+ * Words fit 0.55 of their cell's height (labels.ts), room for their line; an emoji is a square about as tall as its
+ * size, so it takes 0.72 (emoji wheel spec §1: emoji fill their cells), leaving room for the glow.
+ */
+const EMOJI_HEIGHT_RATIO = 0.72;
+/**
+ * Emoji wheel changes: the largest an emoji is drawn, in rem, so it follows the text size as words' cap does. Emoji
+ * fill their cells up to it: on phones and laptops at rest it never decides, but a core opened on a phone (zoomed in,
+ * so Happy's cell is huge) or a big screen's cores would otherwise draw an emoji several times its neighbors' size.
+ */
+export const EMOJI_MAX_REM = 3.5;
 /** Label fits are reused while the box stays within this many px (pinch frames). */
 const FIT_TOLERANCE = 1;
 
@@ -72,7 +89,24 @@ export function createWheelRenderer(
   canvas: HTMLCanvasElement, layout: Layout, ctx?: CanvasRenderingContext2D, sprites?: SpriteCache,
 ): WheelRenderer {
   const g = ctx ?? canvas.getContext('2d', { alpha: false })!;
-  const texts = layout.segments.map((s) => wheelCellLabel(s.node));
+  const texts = layout.segments.map((s) => wheelCellLabel(s.node, layout.labels));
+  /** Emoji wheel spec §1: emoji fill their cells, glow, and fade when dimmed. */
+  const emoji = layout.labels === 'emoji';
+  const emojiAlpha = (lit: boolean): number => (lit ? 1 : EMOJI_DIM_ALPHA);
+  /** One glow per blur, so drawing an emoji allocates nothing each frame. */
+  const glows = new Map<number, Glow>();
+  const glowFor = (px: number): Glow => {
+    const blur = Math.max(0.5, Math.round(EMOJI_GLOW.blur * px * 2) / 2);
+    let glow = glows.get(blur);
+    if (glow === undefined) {
+      glow = { color: EMOJI_GLOW.color, blur };
+      glows.set(blur, glow);
+    }
+    return glow;
+  };
+  /** fitLabel, with an emoji's taller share of its cell. */
+  const fitText: typeof fitLabel = (text, m, box, size) =>
+    fitLabel(text, m, emoji ? { width: box.width, height: (box.height * EMOJI_HEIGHT_RATIO) / HEIGHT_RATIO } : box, size);
   const fonts = new Map<number, string>();
   const labelCache: (LabelCache | null)[] = layout.segments.map(() => null);
   /** The opened word's fit to its own cell (not its ring), kept apart so it never evicts its ring-size fit. */
@@ -159,7 +193,7 @@ export function createWheelRenderer(
       return c.result;
     }
     stats.labelFits++;
-    const result = fitLabel(texts[i]!, measure, { width: w, height: h }, { min, max });
+    const result = fitText(texts[i]!, measure, { width: w, height: h }, { min, max });
     cache[i] = { w, h, min, max, result };
     return result;
   }
@@ -176,7 +210,7 @@ export function createWheelRenderer(
     }
     const result = measureBold(regular.text, regular.px) <= w
       ? regular
-      : fitLabel(texts[i]!, measureBold, { width: w, height: h }, { min, max: regular.px }) ?? regular;
+      : fitText(texts[i]!, measureBold, { width: w, height: h }, { min, max: regular.px }) ?? regular;
     flatCache[i] = { w, h, min, regular, result };
     return result;
   }
@@ -196,7 +230,7 @@ export function createWheelRenderer(
     let px = max;
     for (const i of ring.segments) {
       const s = layout.segments[i]!;
-      const fit = fitLabel(texts[i]!, measure, { width: boxLen, height: (s.end - s.start) * rMid }, { min: floor, max });
+      const fit = fitText(texts[i]!, measure, { width: boxLen, height: (s.end - s.start) * rMid }, { min: floor, max });
       if (fit) px = Math.min(px, fit.px);
     }
     px = Math.max(Math.floor(px * 2) / 2, floor);
@@ -215,16 +249,21 @@ export function createWheelRenderer(
     if (c && c.i === i && Math.abs(c.w - w) <= FIT_TOLERANCE && Math.abs(c.h - h) <= FIT_TOLERANCE && c.min === min && c.max === max) {
       return c.result ?? fit;
     }
-    const result = fitLabel(texts[i]!, measureBold, { width: w, height: h }, { min, max });
+    const result = fitText(texts[i]!, measureBold, { width: w, height: h }, { min, max });
     openedFit = { i, w, h, min, max, result };
     return result ?? fit;
   }
 
-  function drawLabel(text: string, px: number, bold: boolean, x: number, y: number, angle: number, scale: number, color: string): void {
+  /** `alpha`: an emoji's fade (emoji wheel spec §1); words fade by their color instead. */
+  function drawLabel(text: string, px: number, bold: boolean, x: number, y: number, angle: number, scale: number, color: string, alpha = 1): void {
     const rot = labelRotation(angle);
+    // Emoji wheel spec §1: every emoji glows, except in forced colors, where a gray shadow isn't a system color.
+    const glow = emoji && !palette?.forced ? glowFor(px) : undefined;
+    g.globalAlpha = alpha;
     // Forced colors draw live: system colors must resolve on the page canvas, and stay current on theme change.
     if (sprites && !bold && !palette?.forced) {
-      sprites.draw(g, text, px, color, x, y, rot);
+      sprites.draw(g, text, px, color, x, y, rot, glow);
+      g.globalAlpha = 1;
       stats.labelsDrawn++;
       return;
     }
@@ -233,7 +272,15 @@ export function createWheelRenderer(
     g.setTransform(dpr * cos, dpr * sin, -dpr * sin, dpr * cos, dpr * x, dpr * y);
     g.fillStyle = color;
     g.font = font(px, bold);
+    if (glow) {
+      // Shadow blur is in device px, untouched by the transform.
+      g.shadowColor = glow.color;
+      g.shadowBlur = glow.blur * dpr * scale;
+      g.shadowOffsetY = 0;
+    }
     g.fillText(text, 0, 0);
+    if (glow) clearShadow();
+    g.globalAlpha = 1;
     stats.labelsDrawn++;
   }
 
@@ -311,15 +358,17 @@ export function createWheelRenderer(
       // never the app's mode; the 1 px floor only lets the fitting loop end. Every label in a ring shares one size
       // (ringSize).
       const floor = 1 * k;
-      // Quantised so pinch frames keep reusing label fits.
-      const maxPx = Math.floor(Math.min(Math.max(16 * k * cam.scale, 16 * k), 24 * k) * 2) / 2;
+      // Quantised so pinch frames keep reusing label fits. Emoji fill their cells up to EMOJI_MAX_REM (emoji wheel
+      // spec §1, and its changes): an emoji's size follows its cell's height, so a pinch refits its 75 cells, which is
+      // cheap.
+      const maxPx = emoji ? EMOJI_MAX_REM * f.remPx : Math.floor(Math.min(Math.max(16 * k * cam.scale, 16 * k), 24 * k) * 2) / 2;
       const lifted = f.opened ? f.selected : null;
       // Spin preview spec §2: while a turn will open another word, the word at 3 o'clock gets the outline and a bold label.
       const preview = lifted !== null ? f.preview ?? null : null;
       const previewSeg = preview && preview.segment !== lifted ? preview.segment : null;
       const flatT = lifted !== null ? Math.min(Math.max(f.flatT ?? 0, 0), 1) : 0;
       stats.flatT = flatT;
-      let bold: { text: string; px: number; x: number; y: number; angle: number; color: string; ring: number } | null = null;
+      let bold: { text: string; px: number; x: number; y: number; angle: number; color: string; ring: number; alpha: number } | null = null;
       viewWindow(cam, vp, win);
 
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -368,13 +417,15 @@ export function createWheelRenderer(
         const fit = fitted(s.index, boxLen, (s.end - s.start) * rMid, floor, size);
         if (!fit) continue;
         const lit = f.fadeT >= 0.5 ? f.lit[s.index] === 1 : f.prevLit[s.index] === 1;
+        // An emoji fades across the fade, as its cell's fill does.
+        const alpha = emoji ? emojiAlpha(f.prevLit[s.index] === 1) + (emojiAlpha(f.lit[s.index] === 1) - emojiAlpha(f.prevLit[s.index] === 1)) * Math.min(Math.max(f.fadeT, 0), 1) : 1;
         if (s.index === previewSeg) {
           // Drawn after the opened word, so nothing covers it.
           const b = flatBold(s.index, boxLen, (s.end - s.start) * rMid, fit, floor);
-          bold = { text: b.text, px: b.px, x, y, angle, color: table.label(s.hue, s.ring, lit), ring: s.ring };
+          bold = { text: b.text, px: b.px, x, y, angle, color: table.label(s.hue, s.ring, lit), ring: s.ring, alpha };
           continue;
         }
-        drawLabel(fit.text, fit.px, false, x, y, angle, 1, table.label(s.hue, s.ring, lit));
+        drawLabel(fit.text, fit.px, false, x, y, angle, 1, table.label(s.hue, s.ring, lit), alpha);
         stats.labelsByRing[s.ring]!++;
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -465,7 +516,7 @@ export function createWheelRenderer(
       }
 
       if (bold) {
-        drawLabel(bold.text, bold.px, true, bold.x, bold.y, bold.angle, 1, bold.color);
+        drawLabel(bold.text, bold.px, true, bold.x, bold.y, bold.angle, 1, bold.color, bold.alpha);
         stats.labelsByRing[bold.ring]!++;
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
       }

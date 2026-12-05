@@ -68,8 +68,8 @@ describe('validation', () => {
     }
   });
 
-  test('the feelings wheel starts on Happy and the body wheel on Whole body', () => {
-    expect(wheels.map((w) => [w.id, w.start])).toEqual([['core', 'happy'], ['body', 'whole-body']]);
+  test('the feelings wheel starts on Happy, the body wheel on Whole body, and the emoji wheel on Happy', () => {
+    expect(wheels.map((w) => [w.id, w.start])).toEqual([['core', 'happy'], ['body', 'whole-body'], ['emoji', 'happy']]);
   });
 
   test('validateWheel throws DataError on unknown feeling id', () => {
@@ -87,7 +87,7 @@ describe('validation', () => {
     expect(() => validateWheel(bad2, feelings, ids())).toThrow(DataError);
   });
 
-  test('every wheel but the first needs backTo text (wheel and card spec §2)', () => {
+  test('every wheel of words but the first needs backTo text (wheel and card spec §2); the emoji wheel never jumps, so needs none', () => {
     expect(locale.wheels['body']!.backTo).toBe('Back to the body wheel');
     const broken = structuredClone(locale);
     delete broken.wheels['body']!.backTo;
@@ -95,6 +95,23 @@ describe('validation', () => {
     const first = structuredClone(locale);
     delete first.wheels['core']!.backTo;
     expect(() => validateLocale(first, feelings, wheels)).not.toThrow();
+    expect(locale.wheels['emoji']!.backTo).toBeUndefined();
+  });
+
+  test('validateWheel: on an emoji wheel, every feeling needs an emoji, and none repeats (emoji wheel spec §5)', () => {
+    const emoji = wheels.find((w) => w.id === 'emoji')!;
+    expect(() => validateWheel(structuredClone(emoji), feelings, ids())).not.toThrow();
+    const noEmoji = structuredClone(feelings);
+    delete noEmoji['amazed']!.emoji;
+    expect(() => validateWheel(structuredClone(emoji), noEmoji, ids())).toThrow(DataError);
+    const repeated = structuredClone(feelings);
+    repeated['amazed']!.emoji = repeated['happy']!.emoji;
+    expect(() => validateWheel(structuredClone(emoji), repeated, ids())).toThrow(DataError);
+    const sensation = structuredClone(emoji) as unknown as { children: unknown[] };
+    sensation.children[0] = { sensation: 'racing-heart', hue: 'happy' };
+    expect(() => validateWheel(sensation, feelings, ids())).toThrow(DataError);
+    const odd = { ...structuredClone(emoji), labels: 'pictures' };
+    expect(() => validateWheel(odd, feelings, ids())).toThrow(DataError);
   });
 
   test('every feeling and every sensation id used has a locale label', () => {
@@ -183,9 +200,9 @@ describe('body wheel data', () => {
     }
   });
 
-  test('the wheel list is core then body; each suggests the other', () => {
-    expect(wheels.map((w) => w.id)).toEqual(['core', 'body']);
-    expect(loadData().suggests).toEqual({ core: 'body', body: 'core' });
+  test('the wheel list is core, body, then emoji; core and body suggest each other, and emoji suggests core', () => {
+    expect(wheels.map((w) => w.id)).toEqual(['core', 'body', 'emoji']);
+    expect(loadData().suggests).toEqual({ core: 'body', body: 'core', emoji: 'core' });
     expect(loadData().wheel).toBe(loadData().wheels[0]);
   });
 });
@@ -272,13 +289,13 @@ describe('loadData and validateLocale: wheels', () => {
     expect(() => validateLocale(twice, feelings, wheels)).toThrow(/scared.*kind/);
   });
 
-  test('validateLocale accepts switchName and rejects an empty one', () => {
+  test.each(['switchName', 'title'] as const)('validateLocale accepts %s and rejects an empty one', (key) => {
     const named = structuredClone(locale);
-    named.wheels['body'] = { ...named.wheels['body']!, switchName: 'Body sensations' };
+    named.wheels['body'] = { ...named.wheels['body']!, [key]: 'Body sensations' };
     expect(() => validateLocale(named, feelings, wheels)).not.toThrow();
     const empty = structuredClone(locale);
-    empty.wheels['body'] = { ...empty.wheels['body']!, switchName: '' };
-    expect(() => validateLocale(empty, feelings, wheels)).toThrow(/switchName/);
+    empty.wheels['body'] = { ...empty.wheels['body']!, [key]: '' };
+    expect(() => validateLocale(empty, feelings, wheels)).toThrow(new RegExp(`empty "${key}"`));
   });
 
   test('validateLocale rejects a missing area label', () => {

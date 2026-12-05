@@ -46,6 +46,7 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Search for a word](#search-for-a-word) | [New ways to identify an emotion](#new-ways-to-identify-an-emotion) | Idea |
 | [Open questions in the feelings wheel](#open-questions-in-the-feelings-wheel) | [The wheels' content](#the-wheels-content) | Idea |
 | [Narrower feelings on the body wheel's card](#narrower-feelings-on-the-body-wheels-card) | The wheels' content | Idea |
+| [More words on the emoji wheel](#more-words-on-the-emoji-wheel) | The wheels' content | Planned |
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
 | ["Did you mean" on not found](#did-you-mean-on-not-found) | URLs, routing and hosting | Idea |
 | [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Idea |
@@ -93,6 +94,10 @@ Left open when the [opinionated feelings wheel](superpowers/specs/2026-11-26-fee
   - whether each one links to its word on the feelings wheel, like the feelings they're nested under;
   - how long the card gets, since a core feeling can have several middle-ring words, and how the list reads to a screen reader.
 - Example: on the body wheel, Overwhelmed (a middle word) is under several sensations; its card would also list Burned out and Pressured, the words under it on the feelings wheel.
+
+#### More words on the emoji wheel
+
+- Lucas, 2026-12-05, fixing up the [emoji wheel](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md) PR: revisit the words with no emoji (87 of the feelings wheel's 162) to see if more can go on. Next after a cold check of every current pick, judged by how people actually use each emoji rather than its name or original meaning, which Lucas wants to see first.
 
 ### URLs, routing and hosting
 

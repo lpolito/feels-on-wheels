@@ -777,17 +777,20 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
   };
 
   test("draws each cell's emoji and no words", () => {
-    expect(EMOJI.size).toBe(75);
+    // 70 cells, 68 emoji: 🥹 is Proud under Happy and Moved under Love, and 🫥 is Lonely under Sad and Numb under Bad.
+    expect(EMOJI.size).toBe(68);
     const rec = drawEmoji(desk);
-    expect(rec.texts.length).toBe(75);
+    expect(rec.texts.length).toBe(70);
     for (const t of rec.texts) expect(EMOJI.has(t), t).toBe(true);
   });
 
   test("emoji fill their cells: at rest on a computer they're bigger than words' 24 px cap, one size per ring", () => {
     const rec = drawEmoji(desk);
     expect(emoji.rings).toHaveLength(3);
+    // By text, so an emoji on two rings (🥹, Proud and Moved) is left out.
+    const onRing = (ring: number): Set<string> => new Set(emoji.rings[ring]!.segments.map((i) => wheelCellLabel(emoji.segments[i]!.node, 'emoji')));
     const sizesOn = (ring: number): Set<number> => {
-      const on = new Set(emoji.rings[ring]!.segments.map((i) => wheelCellLabel(emoji.segments[i]!.node, 'emoji')));
+      const on = new Set([...onRing(ring)].filter((t) => [0, 1, 2].every((r) => r === ring || !onRing(r).has(t))));
       return new Set(rec.texts.flatMap((t, k) => (on.has(t) ? [pxOf(rec.fonts[k]!)] : [])));
     };
     for (const ring of [0, 1, 2]) expect(sizesOn(ring).size, `ring ${ring}`).toBe(1);
@@ -858,15 +861,19 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
     const sad = emoji.byPath.get('sad')!;
     const lit = litMask(emoji, sad);
     const rec = drawEmoji(desk, { lit, prevLit: lit, selected: sad });
-    const sadFamily = new Set(emoji.segments.filter((sg) => lit[sg.index] === 1).map((sg) => wheelCellLabel(sg.node, 'emoji')));
-    expect(sadFamily.has('😢')).toBe(true);
-    rec.texts.forEach((t, k) => expect(rec.alphaAt[k], t).toBeCloseTo(sadFamily.has(t) ? 1 : EMOJI_DIM_ALPHA, 9));
+    // As lists, not sets: 🫥 is Lonely under Sad (lit) and Numb under Bad (dimmed).
+    const labels = (on: boolean): string[] =>
+      emoji.segments.filter((sg) => (lit[sg.index] === 1) === on).map((sg) => wheelCellLabel(sg.node, 'emoji')).sort();
+    expect(labels(true)).toContain('😢');
+    const drawnAt = (alpha: number): string[] => rec.texts.filter((_, k) => Math.abs(rec.alphaAt[k]! - alpha) < 1e-9).sort();
+    expect(drawnAt(1)).toEqual(labels(true));
+    expect(drawnAt(EMOJI_DIM_ALPHA)).toEqual(labels(false));
   });
 
   test('forced colors draws every emoji live, with no glow', () => {
     const forced: Palette = { ...palette, bg: 'Canvas', fg: 'CanvasText', gap: 'CanvasText', focus: 'Highlight', outline: 'Highlight', forced: true };
     const rec = drawEmoji(desk, {}, forced, buildFillTable(forced, 3, 'light'));
-    expect(rec.texts.length).toBe(75);
+    expect(rec.texts.length).toBe(70);
     for (const t of rec.texts) expect(EMOJI.has(t), t).toBe(true);
     for (const sh of rec.shadowAt) expect(sh.blur).toBe(0);
   });

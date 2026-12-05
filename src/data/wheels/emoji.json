@@ -69,9 +69,6 @@
           "feeling": "calm",
           "children": [
             {
-              "feeling": "relaxed"
-            },
-            {
               "feeling": "at-peace"
             }
           ]
@@ -146,9 +143,6 @@
         },
         {
           "feeling": "disgusted"
-        },
-        {
-          "feeling": "jealous"
         }
       ]
     },
@@ -211,15 +205,7 @@
           "feeling": "disappointed"
         },
         {
-          "feeling": "down",
-          "children": [
-            {
-              "feeling": "defeated"
-            }
-          ]
-        },
-        {
-          "feeling": "ashamed"
+          "feeling": "down"
         }
       ]
     },
@@ -231,17 +217,15 @@
           "feeling": "embarrassed",
           "children": [
             {
+              "feeling": "mortified"
+            },
+            {
               "feeling": "cringe"
             }
           ]
         },
         {
-          "feeling": "uncomfortable",
-          "children": [
-            {
-              "feeling": "out-of-place"
-            }
-          ]
+          "feeling": "uncomfortable"
         },
         {
           "feeling": "physically-disgusted"
@@ -296,9 +280,6 @@
         {
           "feeling": "shocked",
           "children": [
-            {
-              "feeling": "startled"
-            },
             {
               "feeling": "stunned"
             }

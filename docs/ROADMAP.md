@@ -46,6 +46,7 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Search for a word](#search-for-a-word) | [New ways to identify an emotion](#new-ways-to-identify-an-emotion) | Idea |
 | [Open questions in the feelings wheel](#open-questions-in-the-feelings-wheel) | [The wheels' content](#the-wheels-content) | Idea |
 | [Narrower feelings on the body wheel's card](#narrower-feelings-on-the-body-wheels-card) | The wheels' content | Idea |
+| [An emoji wheel for kids](#an-emoji-wheel-for-kids) | The wheels' content | Idea |
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
 | ["Did you mean" on not found](#did-you-mean-on-not-found) | URLs, routing and hosting | Idea |
 | [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Idea |
@@ -93,6 +94,11 @@ Left open when the [opinionated feelings wheel](superpowers/specs/2026-11-26-fee
   - whether each one links to its word on the feelings wheel, like the feelings they're nested under;
   - how long the card gets, since a core feeling can have several middle-ring words, and how the list reads to a screen reader.
 - Example: on the body wheel, Overwhelmed (a middle word) is under several sensations; its card would also list Burned out and Pressured, the words under it on the feelings wheel.
+
+#### An emoji wheel for kids
+
+- Lucas, 2026-12-05, reviewing the [emoji wheel](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md)'s picks: the emoji wheel can't serve adults and kids at once, and trying makes the picks hard to decide. Its emoji follow how teens and adults send them (`src/data/README.md`), so 🥵 is Aroused, though kids send it for being too hot. A kids' switch on the emoji wheel would pick each emoji for "the face you'd make if you felt this way", not "how emoji are used when talking to people", and would likely flip many of them.
+- To decide when designing: where the switch lives, which words a kids' wheel has, and what research backs a kid's reading of a face.
 
 ### URLs, routing and hosting
 
@@ -168,7 +174,7 @@ Still open. None blocks the next change. The ones that get in someone's way are 
 
   Likely fixes: draw labels at exactly 0 when their angle is a whole number of turns, and refit the opened word fresh at rest. No fix chosen yet.
 
-- **Older devices show empty boxes on the emoji wheel.** Known since the [emoji wheel](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md) (Lucas, 2026-12-03, chose the newer emoji over every device showing every one). It uses emoji up to Emoji 14.0 (2021). Windows 10 stopped at 12.0, so Chrome and Edge there show boxes for 😮‍💨, 😶‍🌫️, 😵‍💫, ❤️‍🔥, ❤️‍🩹, 🫂, 🥲, 🥹, 🫠, 🫥, 🫶, 🫣, and 🫤; so do iPhones before iOS 15.4 and Android phones without a system update since about 2022. Each card still names its feeling in words. The fix if it comes up: an older stand-in for each newer emoji, used when the device can't draw it.
+- **Older devices show empty boxes on the emoji wheel.** Known since the [emoji wheel](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md) (Lucas, 2026-12-03, chose the newer emoji over every device showing every one). It uses emoji up to Emoji 14.0 (2021). Windows 10 stopped at 12.0, so Chrome and Edge there show boxes for 😮‍💨, 😶‍🌫️, 😵‍💫, ❤️‍🔥, ❤️‍🩹, 🫂, 🥹, 🫠, 🫥, 🫶, 🫣, and 🫤; so do iPhones before iOS 15.4 and Android phones without a system update since about 2022. Each card still names its feeling in words. The fix if it comes up: an older stand-in for each newer emoji, used when the device can't draw it.
 
 ### Navigation
 

@@ -98,7 +98,7 @@ describe('validation', () => {
     expect(locale.wheels['emoji']!.backTo).toBeUndefined();
   });
 
-  test('validateWheel: on an emoji wheel, every feeling needs an emoji, and none repeats (emoji wheel spec §5)', () => {
+  test('validateWheel: on an emoji wheel, every feeling needs an emoji, and none repeats under one core; different cores may share one', () => {
     const emoji = wheels.find((w) => w.id === 'emoji')!;
     expect(() => validateWheel(structuredClone(emoji), feelings, ids())).not.toThrow();
     const noEmoji = structuredClone(feelings);
@@ -107,6 +107,9 @@ describe('validation', () => {
     const repeated = structuredClone(feelings);
     repeated['amazed']!.emoji = repeated['happy']!.emoji;
     expect(() => validateWheel(structuredClone(emoji), repeated, ids())).toThrow(DataError);
+    const shared = structuredClone(feelings);
+    shared['amazed']!.emoji = shared['sad']!.emoji;
+    expect(() => validateWheel(structuredClone(emoji), shared, ids())).not.toThrow();
     const sensation = structuredClone(emoji) as unknown as { children: unknown[] };
     sensation.children[0] = { sensation: 'racing-heart', hue: 'happy' };
     expect(() => validateWheel(sensation, feelings, ids())).toThrow(DataError);

@@ -52,14 +52,17 @@ export function validateWheel(
   // Emoji wheel spec §5: every cell is a feeling drawn as its own emoji.
   if (w.labels !== undefined) {
     if (w.labels !== 'emoji') fail(`wheel ${w.id}: labels must be "emoji" or absent`);
-    const seen = new Map<string, string>();
-    for (const r of refsOf(w.children as WheelNode[])) {
-      if (r.kind !== 'feeling') fail(`wheel ${w.id}: an emoji wheel has only feelings ("${r.id}")`);
-      const e = dict[r.id]!.emoji;
-      if (!e) fail(`wheel ${w.id}: "${r.id}" has no emoji`);
-      const other = seen.get(e);
-      if (other !== undefined) fail(`wheel ${w.id}: "${r.id}" and "${other}" share ${e}`);
-      seen.set(e, r.id);
+    // An emoji is used once per core; different cores may share one (Lucas, 2026-12-05).
+    for (const core of w.children as WheelNode[]) {
+      const seen = new Map<string, string>();
+      for (const r of refsOf([core])) {
+        if (r.kind !== 'feeling') fail(`wheel ${w.id}: an emoji wheel has only feelings ("${r.id}")`);
+        const e = dict[r.id]!.emoji;
+        if (!e) fail(`wheel ${w.id}: "${r.id}" has no emoji`);
+        const other = seen.get(e);
+        if (other !== undefined) fail(`wheel ${w.id}: "${r.id}" and "${other}" share ${e} under one core`);
+        seen.set(e, r.id);
+      }
     }
   }
   // Wheel and card spec §1: the wheel rests on one of its center nodes.

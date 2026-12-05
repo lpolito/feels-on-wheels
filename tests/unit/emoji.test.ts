@@ -32,24 +32,24 @@ const emojiByPath = (w: Wheel): Record<string, string | undefined> =>
   Object.fromEntries(paths(w).map((p) => [p, feelings[p.split('/').pop()!]?.emoji]));
 
 describe('the emoji wheel (emoji wheel spec)', () => {
-  test("6 cores, 39 middle and 30 outer emoji, in the feelings wheel's order", () => {
+  test("6 cores, 37 middle and 27 outer emoji, in the feelings wheel's order", () => {
     expect(emojiWheel).toBeDefined();
     expect(paths(emojiWheel!)).toEqual([
       'happy', 'happy/amazed', 'happy/amazed/awe', 'happy/amazed/impressed', 'happy/interested',
       'happy/interested/curious', 'happy/excited', 'happy/excited/thrilled', 'happy/joy', 'happy/cheerful',
-      'happy/cheerful/amused', 'happy/cheerful/playful', 'happy/satisfied', 'happy/calm', 'happy/calm/relaxed',
+      'happy/cheerful/amused', 'happy/cheerful/playful', 'happy/satisfied', 'happy/calm',
       'happy/calm/at-peace', 'happy/relieved', 'happy/grateful', 'happy/grateful/blessed', 'happy/hopeful',
       'happy/motivated', 'happy/motivated/inspired', 'happy/proud', 'happy/proud/accomplished', 'happy/confident',
       'happy/confident/empowered', 'angry', 'angry/annoyed', 'angry/annoyed/irritable', 'angry/frustrated',
-      'angry/frustrated/fed-up', 'angry/furious', 'angry/furious/rage', 'angry/disgusted', 'angry/jealous', 'love',
+      'angry/frustrated/fed-up', 'angry/furious', 'angry/furious/rage', 'angry/disgusted', 'love',
       'love/attracted', 'love/attracted/desire', 'love/attracted/aroused', 'love/affection',
       'love/affection/cared-for', 'love/connected', 'love/compassion', 'love/compassion/moved',
       'love/compassion/sympathy', 'sad', 'sad/heartache', 'sad/grief', 'sad/lonely', 'sad/hurt', 'sad/disappointed',
-      'sad/down', 'sad/down/defeated', 'sad/ashamed', 'bad', 'bad/embarrassed', 'bad/embarrassed/cringe',
-      'bad/uncomfortable', 'bad/uncomfortable/out-of-place', 'bad/physically-disgusted', 'bad/bored', 'bad/numb',
+      'sad/down', 'bad', 'bad/embarrassed', 'bad/embarrassed/mortified', 'bad/embarrassed/cringe',
+      'bad/uncomfortable', 'bad/physically-disgusted', 'bad/bored', 'bad/numb',
       'bad/numb/disconnected', 'bad/confused', 'bad/confused/conflicted', 'bad/overwhelmed',
       'bad/overwhelmed/burned-out', 'scared', 'scared/anxious', 'scared/anxious/worried',
-      'scared/anxious/suspicious', 'scared/terrified', 'scared/shocked', 'scared/shocked/startled',
+      'scared/anxious/suspicious', 'scared/terrified', 'scared/shocked',
       'scared/shocked/stunned',
     ]);
   });
@@ -59,28 +59,27 @@ describe('the emoji wheel (emoji wheel spec)', () => {
       happy: '😃', 'happy/amazed': '🤯', 'happy/amazed/awe': '😲', 'happy/amazed/impressed': '👏',
       'happy/interested': '👀', 'happy/interested/curious': '🤔', 'happy/excited': '🤩', 'happy/excited/thrilled': '🥳',
       'happy/joy': '😄', 'happy/cheerful': '😀', 'happy/cheerful/amused': '😂', 'happy/cheerful/playful': '😛',
-      'happy/satisfied': '😊', 'happy/calm': '😌', 'happy/calm/relaxed': '☺️', 'happy/calm/at-peace': '🧘',
+      'happy/satisfied': '😊', 'happy/calm': '😌', 'happy/calm/at-peace': '🧘',
       'happy/relieved': '😮‍💨', 'happy/grateful': '🙏', 'happy/grateful/blessed': '😇', 'happy/hopeful': '🤞',
       'happy/motivated': '💪', 'happy/motivated/inspired': '💡', 'happy/proud': '🥹', 'happy/proud/accomplished': '🙌',
       'happy/confident': '😎', 'happy/confident/empowered': '✊', angry: '😠', 'angry/annoyed': '🙄',
       'angry/annoyed/irritable': '😾', 'angry/frustrated': '😤', 'angry/frustrated/fed-up': '🤦', 'angry/furious': '😡',
-      'angry/furious/rage': '🤬', 'angry/disgusted': '🤮', 'angry/jealous': '😒', love: '❤️', 'love/attracted': '😍',
+      'angry/furious/rage': '🤬', 'angry/disgusted': '🤮', love: '❤️', 'love/attracted': '😍',
       'love/attracted/desire': '❤️‍🔥', 'love/attracted/aroused': '🥵', 'love/affection': '🥰',
-      'love/affection/cared-for': '🤗', 'love/connected': '🫶', 'love/compassion': '🫂', 'love/compassion/moved': '🥲',
+      'love/affection/cared-for': '🤗', 'love/connected': '🫶', 'love/compassion': '🫂', 'love/compassion/moved': '🥹',
       'love/compassion/sympathy': '❤️‍🩹', sad: '😢', 'sad/heartache': '💔', 'sad/grief': '😭', 'sad/lonely': '🫥',
-      'sad/hurt': '🤕', 'sad/disappointed': '😞', 'sad/down': '😔', 'sad/down/defeated': '😩', 'sad/ashamed': '🫠',
-      bad: '😖', 'bad/embarrassed': '😳', 'bad/embarrassed/cringe': '🫣', 'bad/uncomfortable': '😬',
-      'bad/uncomfortable/out-of-place': '👽', 'bad/physically-disgusted': '🤢', 'bad/bored': '🥱', 'bad/numb': '😐',
+      'sad/hurt': '🤕', 'sad/disappointed': '😞', 'sad/down': '😔',
+      bad: '😖', 'bad/embarrassed': '😳', 'bad/embarrassed/mortified': '🫠', 'bad/embarrassed/cringe': '🫣', 'bad/uncomfortable': '😬',
+      'bad/physically-disgusted': '🤢', 'bad/bored': '🥱', 'bad/numb': '🫥',
       'bad/numb/disconnected': '😶‍🌫️', 'bad/confused': '😕', 'bad/confused/conflicted': '🫤', 'bad/overwhelmed': '😵‍💫',
       'bad/overwhelmed/burned-out': '😫', scared: '😨', 'scared/anxious': '😰', 'scared/anxious/worried': '😟',
-      'scared/anxious/suspicious': '🤨', 'scared/terrified': '😱', 'scared/shocked': '😧',
-      'scared/shocked/startled': '😦', 'scared/shocked/stunned': '😶',
+      'scared/anxious/suspicious': '🤨', 'scared/terrified': '😱', 'scared/shocked': '😧', 'scared/shocked/stunned': '😶',
     });
   });
 
   test('every emoji in feelings.json is Emoji 14.0 or older', () => {
     const used = Object.entries(feelings).filter(([, f]) => f.emoji);
-    expect(used).toHaveLength(75);
+    expect(used).toHaveLength(70);
     for (const [id, f] of used) expect(VERSION[f.emoji!], id).toBeLessThanOrEqual(14);
   });
 

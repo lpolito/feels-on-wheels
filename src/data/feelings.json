@@ -149,8 +149,7 @@
     "sensations": [
       "light-body",
       "nothing-much"
-    ],
-    "emoji": "☺️"
+    ]
   },
   "at-peace": {
     "sensations": [
@@ -510,8 +509,7 @@
       "knot-in-stomach",
       "tight-chest",
       "hot-face"
-    ],
-    "emoji": "😒"
+    ]
   },
   "envious": {
     "sensations": [
@@ -633,7 +631,7 @@
       "chills",
       "warm-chest"
     ],
-    "emoji": "🥲"
+    "emoji": "🥹"
   },
   "sympathy": {
     "sensations": [
@@ -827,8 +825,7 @@
       "give-up",
       "heaviness",
       "drained"
-    ],
-    "emoji": "😩"
+    ]
   },
   "inadequate": {
     "sensations": [
@@ -854,8 +851,7 @@
       "hot-face",
       "hide",
       "numb-out"
-    ],
-    "emoji": "🫠"
+    ]
   },
   "worthless": {
     "sensations": [
@@ -921,7 +917,8 @@
       "hide",
       "sinking-feeling",
       "frozen"
-    ]
+    ],
+    "emoji": "🫠"
   },
   "cringe": {
     "sensations": [
@@ -949,8 +946,7 @@
     "sensations": [
       "hide",
       "tense-shoulders"
-    ],
-    "emoji": "👽"
+    ]
   },
   "physically-disgusted": {
     "sensations": [
@@ -1004,7 +1000,7 @@
       "heaviness",
       "foggy-head"
     ],
-    "emoji": "😐"
+    "emoji": "🫥"
   },
   "disconnected": {
     "sensations": [
@@ -1206,8 +1202,7 @@
     "sensations": [
       "heart-in-throat",
       "racing-heart"
-    ],
-    "emoji": "😦"
+    ]
   },
   "stunned": {
     "sensations": [

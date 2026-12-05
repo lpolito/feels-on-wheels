@@ -4,7 +4,7 @@ import { buildLayout, type Layout } from '../../src/model/layout';
 import { TAU, normAngle, type Viewport } from '../../src/model/geometry';
 import {
   createCameraController, restRotation, openedHalfHeight, overviewCamera, ringFocusCamera,
-  isPortrait, restView, sharedSizes, shouldStartZoomed, useHalfWheel, wheelCamera, type CameraController,
+  isPortrait, restView, sharedSizes, shouldStartZoomed, useHalfWheel, wheelCamera, type CameraController, type CameraOpts,
 } from '../../src/camera';
 
 const layout = buildLayout(loadData().wheel);
@@ -306,10 +306,27 @@ describe('sideways zoom spec: the core word stays in view', () => {
       for (const vp of stages) {
         const core = ringFocusCamera(l, 0, vp, 0, opts).scale;
         const step = ringFocusCamera(l, 1, vp, 0, opts).scale / core;
-        // The emoji wheel's two thick rings: its middle ring's own view can be under 1.25× the core's (on a big
+        // The emoji wheel's thick rings: its middle ring's own view can be under 1.25× the core's (on a big
         // screen, no bigger at all), and the step never zooms past that view (the next test), so it never zooms out.
         if (l.labels === 'emoji') expect(step, `${l.wheelId} ${vp.width}`).toBeGreaterThanOrEqual(1 - 1e-9);
         else expect(step, `${l.wheelId} ${vp.width}`).toBeGreaterThanOrEqual(1.25 - 1e-9);
+      }
+    }
+  });
+
+  test("opening an outer emoji never zooms out from its middle word, since the emoji wheel's outer ring always fits", () => {
+    // Lucas, 2026-12-04: the emoji wheel's outer cells are wider than its middle ones, so the outer ring's own view
+    // zoomed out from its middle word's (1.36× against 2.02× at 1440 × 900). The feelings wheel's outer ring is deeper
+    // than its middle ring, so on phones its outer view still zooms out, to fit across the screen.
+    const views: { vp: Viewport; o: CameraOpts }[] = [
+      { vp: desk, o: opts }, { vp: { width: 996, height: 900, radius: 442 }, o: opts }, { vp: tablet, o: opts },
+      { vp: { width: 600, height: 768, radius: 292 }, o: opts }, { vp: { width: 476, height: 393, radius: 188.5 }, o: { ...opts, rest: 'side' } },
+      { vp: phone, o: { ...opts, portrait: true, rest: 'half' } }, { vp: { width: 768, height: 1024, radius: 376 }, o: { ...opts, portrait: true } },
+    ];
+    for (const l of wheels.filter((w) => w.labels === 'emoji')) {
+      for (const { vp, o } of views) {
+        const middle = ringFocusCamera(l, 1, vp, 0, o).scale;
+        expect(ringFocusCamera(l, 2, vp, 0, o).scale, `${l.wheelId} ${vp.width} × ${vp.height}`).toBeGreaterThanOrEqual(middle - 1e-9);
       }
     }
   });

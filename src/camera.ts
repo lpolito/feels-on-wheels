@@ -33,7 +33,10 @@ export interface SharedSizes {
   coreWidth: number;
 }
 
-/** Every leaf is in the outer ring, so a wheel's cell widths follow from its leaf counts, read from the wheel JSON. */
+/**
+ * A wheel's cell widths follow from its leaf counts, read from the wheel JSON. Every outer cell is one leaf wide; on the
+ * emoji wheel some leaves are middle words with no outer emoji, which leave gaps in the outer ring.
+ */
 export function sharedSizes(wheels: readonly Wheel[]): SharedSizes {
   const per = wheels.map((w) => {
     const count = w.children.reduce((sum, n) => sum + leaves(n), 0);
@@ -147,7 +150,16 @@ const MIN_STEP = 1.25;
 function ringScale(layout: Layout, ring: number, vp: Viewport, o: CameraOpts): number {
   const own = ownScale(layout, ring, vp, o);
   const plain = Math.max(own.fitted, own.floor);
-  if (o.portrait || o.rest !== 'whole' || ring > 1) return plain;
+  // Lucas, 2026-12-04: an outer word's view never zooms out from its middle word's when the outer ring is no deeper
+  // than the middle ring, so it fits wherever the middle ring does (the emoji wheel, whose outer cells are wider than
+  // its middle ones). The feelings and body wheels' deeper outer rings keep their own view, which on phones zooms out
+  // to fit across the screen.
+  if (ring > 1) {
+    const r = layout.rings[ring]!;
+    const m = layout.rings[ring - 1]!;
+    return r.outer - r.inner <= m.outer - m.inner ? Math.max(plain, ringScale(layout, ring - 1, vp, o)) : plain;
+  }
+  if (o.portrait || o.rest !== 'whole') return plain;
   if (ring === 0) {
     // A core word's view zooms at least halfway, on a log scale, from the rest view (1×) to the middle word's view
     // (Lucas picked this after comparing three amounts at 1180 × 820). It only raises.

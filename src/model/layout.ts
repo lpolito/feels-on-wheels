@@ -44,7 +44,10 @@ export interface Layout {
 
 const TAU = Math.PI * 2;
 
-/** The number of leaves under a node (1 for a leaf). Every leaf is in the wheel's outer ring. */
+/**
+ * The number of leaves under a node (1 for a leaf). On the wheels of words every leaf is in the outer ring; on the
+ * emoji wheel a middle word with no outer emoji is a leaf on the middle ring.
+ */
 export function leaves(n: WheelNode): number {
   return n.children ? n.children.reduce((sum, c) => sum + leaves(c), 0) : 1;
 }
@@ -91,13 +94,16 @@ export function buildLayout(wheel: Wheel, home?: Map<FeelingId, Home>): Layout {
   };
   place(wheel.children, 0, 0, -1, '', '');
 
-  // Snap each ring's final end to exactly 2π so the rings close without float drift.
+  // Snap each ring's final end to exactly 2π so the rings close without float drift. A ring whose last cell ends
+  // short of 2π (a gap on the emoji wheel) keeps that end.
   for (const members of ringMembers) {
     const last = members[members.length - 1];
     if (last !== undefined) {
       const s = segments[last]!;
-      s.end = TAU;
-      s.mid = (s.start + s.end) / 2;
+      if (Math.abs(s.end - TAU) < 1e-9) {
+        s.end = TAU;
+        s.mid = (s.start + s.end) / 2;
+      }
     }
   }
 

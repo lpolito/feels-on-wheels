@@ -359,7 +359,7 @@ export function createWheelRenderer(
       // (ringSize).
       const floor = 1 * k;
       // Quantised so pinch frames keep reusing label fits. Emoji fill their cells up to EMOJI_MAX_REM (emoji wheel
-      // spec §1, and its changes): an emoji's size follows its cell's height, so a pinch refits its 35 cells, which is
+      // spec §1, and its changes): an emoji's size follows its cell's height, so a pinch refits its 75 cells, which is
       // cheap.
       const maxPx = emoji ? EMOJI_MAX_REM * f.remPx : Math.floor(Math.min(Math.max(16 * k * cam.scale, 16 * k), 24 * k) * 2) / 2;
       const lifted = f.opened ? f.selected : null;

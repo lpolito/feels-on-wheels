@@ -88,6 +88,9 @@ Notes on the outside sources this project draws on: what each one is, who made i
 | Kutsuzawa and others, face emoji by age | Emoji use research | [kutsuzawa-facial-emoji-age.md](kutsuzawa-facial-emoji-age.md) |
 | Jones and others, face emoji by sex | Emoji use research | [jones-emoji-sex-differences.md](jones-emoji-sex-differences.md) |
 | Brittany Ferdinands, emoji across generations (The Conversation) | Emoji use research | [ferdinands-emoji-confusion.md](ferdinands-emoji-confusion.md) |
+| Thomson, Kluftinger, and Wentland, emoji in sexual messages | Emoji use research | [thomson-sexual-emoji.md](thomson-sexual-emoji.md) |
+| Franco and Fugate, emoji faces chosen for emotion words | Emoji use research | [franco-fugate-emoji-face-renderings.md](franco-fugate-emoji-face-renderings.md) |
+| Facebook Research, how people laugh in posts | Emoji use research | [facebook-research-laughter.md](facebook-research-laughter.md) |
 
 ## Adding a source
 
@@ -185,3 +188,6 @@ Every source the app's content draws on, credited here and in the root README's 
 - **Kutsuzawa, Umemura, Eto, and Kobayashi**, "Classification of 74 facial emoji's emotional states on the valence-arousal axes", *Scientific Reports*, 2022, and "Age Differences in the Interpretation of Facial Emojis", *Frontiers in Psychology*, 2022 ([note](kutsuzawa-facial-emoji-age.md)): face emoji by age, for the emoji use research.
 - **Jones, Wurm, Norville, and Mullins**, "Sex differences in emoji use, familiarity, and valence", *Computers in Human Behavior*, 2020 ([note](jones-emoji-sex-differences.md)): face emoji ratings, for the emoji use research.
 - **Brittany Ferdinands**, "Thumbs up: good or passive aggressive?", *The Conversation*, 2025 ([note](ferdinands-emoji-confusion.md)): commentary on emoji across generations, for the emoji use research.
+- **Thomson, Kluftinger, and Wentland**, "Are you fluent in sexual emoji?", *Canadian Journal of Human Sexuality*, 2018 ([note](thomson-sexual-emoji.md)): emoji sent in sexual messages, for the emoji use research.
+- **Courtny L. Franco and Jennifer M. B. Fugate**, "Emoji Face Renderings: Exploring the Role Emoji Platform Differences have on Emotional Interpretation", *Journal of Nonverbal Behavior*, 2020 ([note](franco-fugate-emoji-face-renderings.md)): emoji faces young US adults pick for emotion words, for the emoji use research.
+- **Facebook Research**, "The Not-So-Universal Language of Laughter", 2015 ([note](facebook-research-laughter.md)): how people laughed in Facebook posts, typed and with emoji, for the emoji use research.

@@ -215,6 +215,9 @@ Everything Feels on Wheels draws on, whether or not a license asks for credit. E
   - [Kutsuzawa and others](docs/reference/kutsuzawa-facial-emoji-age.md)
   - [Jones and others](docs/reference/jones-emoji-sex-differences.md)
   - [Brittany Ferdinands](docs/reference/ferdinands-emoji-confusion.md)
+  - [Thomson, Kluftinger and Wentland](docs/reference/thomson-sexual-emoji.md)
+  - [Franco and Fugate](docs/reference/franco-fugate-emoji-face-renderings.md)
+  - [Facebook Research](docs/reference/facebook-research-laughter.md)
 - **Research behind the body wheel** ([what the research found](#research-behind-the-body-wheel)):
   - [Nummenmaa and others](docs/reference/nummenmaa-bodily-maps.md)
   - [A. D. Craig](docs/reference/craig-interoception.md)

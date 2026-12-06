@@ -6,8 +6,11 @@ import { siblings, type Home, type Layout, type Path } from '../model/layout';
 import { isPlainClick } from '../router';
 import type { Action, State } from '../state/store';
 
-/** A word the card links to: its segment, label, hue and path on the card's wheel. */
-export type Row = { index: number; label: string; hue: string; path: Path };
+/**
+ * A word the card links to: its segment, label, hue and path on the card's wheel. `emoji`: on the emoji wheel, shown in
+ * place of the label, which stays its spoken name (emoji wheel spec §2).
+ */
+export type Row = { index: number; label: string; emoji?: string; hue: string; path: Path };
 
 /** One block of an opened card (spec v2 §6.1). `inline` links sit in a row of words; the others are one per line. */
 export type Section =
@@ -19,13 +22,15 @@ export type Section =
 
 export type CardModel =
   | { kind: 'none' }
-  /** `wheel` + `index` identify the word: indices are per wheel (final review #1). */
-  | { kind: 'selected'; wheel: string; index: number; title: string; hue: string }
+  /** `wheel` + `index` identify the word: indices are per wheel (final review #1). `emoji`: on the emoji wheel. */
+  | { kind: 'selected'; wheel: string; index: number; title: string; emoji?: string; hue: string }
   | {
       kind: 'opened';
       wheel: string;
       index: number;
       title: string;
+      /** On the emoji wheel, shown before the title (emoji wheel spec §2). */
+      emoji?: string;
       hue: string;
       /** The opened word's path on its wheel. */
       path: Path;
@@ -41,14 +46,21 @@ export interface JumpContext { wheel: string; home: Map<FeelingId, Home> }
  * Spec v2 §6.2: the sections follow the node's kind and its parent's kind, never the wheel. `jump` is given only on
  * wheels other than the first.
  */
-export function cardModel(layout: Layout, feelings: FeelingsDict, s: State, jump?: JumpContext): CardModel {
+export function cardModel(layout: Layout, feelings: FeelingsDict, s: State, given?: JumpContext): CardModel {
   if (s.selected === null) return { kind: 'none' };
+  // Emoji wheel spec §2: its card shows emoji for words, and never links to another wheel.
+  const emojiOn = layout.labels === 'emoji';
+  const jump = emojiOn ? undefined : given;
+  const emojiFor = (n: Layout['segments'][number]['node']): { emoji: string } | Record<string, never> => {
+    const e = emojiOn && n.kind === 'feeling' ? feelings[n.id]?.emoji : undefined;
+    return e ? { emoji: e } : {};
+  };
   const seg = layout.segments[s.selected]!;
   const title = nodeLabel(seg.node);
-  if (!s.opened) return { kind: 'selected', wheel: layout.wheelId, index: seg.index, title, hue: seg.hue };
+  if (!s.opened) return { kind: 'selected', wheel: layout.wheelId, index: seg.index, title, ...emojiFor(seg.node), hue: seg.hue };
   const row = (i: number): Row => {
     const x = layout.segments[i]!;
-    return { index: i, label: nodeLabel(x.node), hue: x.hue, path: x.path };
+    return { index: i, label: nodeLabel(x.node), ...emojiFor(x.node), hue: x.hue, path: x.path };
   };
   const crumbs: Row[] = [];
   for (let i = seg.parent; i >= 0; i = layout.segments[i]!.parent) crumbs.unshift(row(i));
@@ -66,7 +78,9 @@ export function cardModel(layout: Layout, feelings: FeelingsDict, s: State, jump
     if (notice.length > 0) sections.push({ kind: 'list', heading: t('youMightNotice'), items: notice });
     if (children.length > 0) {
       sections.push({ kind: 'links', heading: t('narrowDown'), inline: false, rows: children });
-    } else {
+    } else if (seg.ring === layout.rings.length - 1) {
+      // Close to is for the outer ring's words. A middle word with nothing under it (only on the emoji wheel, where
+      // most middle words have no outer emoji) shows no links: its dozen siblings are the wheel, not words close to it.
       const parent = seg.parent >= 0 ? layout.segments[seg.parent]!.node.kind : null;
       const rows = siblings(layout, seg.index).map(row);
       const heading = parent === 'sensation' ? t('couldAlsoBe') : t('closeTo');
@@ -77,7 +91,7 @@ export function cardModel(layout: Layout, feelings: FeelingsDict, s: State, jump
     const heading = seg.node.kind === 'sensation' ? t('couldBe') : t('narrowDown');
     sections.push({ kind: 'links', heading, inline: false, rows: children });
   }
-  return { kind: 'opened', wheel: layout.wheelId, index: seg.index, title, hue: seg.hue, path: seg.path, crumbs, sections };
+  return { kind: 'opened', wheel: layout.wheelId, index: seg.index, title, ...emojiFor(seg.node), hue: seg.hue, path: seg.path, crumbs, sections };
 }
 
 const h = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) => {
@@ -107,6 +121,13 @@ function dot(hue: string): HTMLSpanElement {
   d.style.setProperty('--dot-hue', `var(--hue-${hue})`);
   d.setAttribute('aria-hidden', 'true');
   return d;
+}
+
+/** An emoji before its word, in the card's title and links; hidden from screen readers, which hear only the word. */
+function emojiSpan(emoji: string): HTMLSpanElement {
+  const e = h('span', { className: 'fw-card-emoji' }, emoji);
+  e.setAttribute('aria-hidden', 'true');
+  return e;
 }
 
 type Shown = Exclude<CardModel, { kind: 'none' }>;
@@ -191,7 +212,11 @@ export class FwCard extends HTMLElement {
 
   #link(r: Row, trailing = ''): HTMLAnchorElement {
     const wheel = this.#model.kind === 'none' ? '' : this.#model.wheel;
-    return this.#anchor('fw-link', this.hrefFor(wheel, r.path), r.label + trailing, () => this.#emit({ type: 'open', segment: r.index }));
+    const a = this.#anchor('fw-link', this.hrefFor(wheel, r.path), r.label + trailing, () => this.#emit({ type: 'open', segment: r.index }));
+    // Emoji wheel changes: an emoji link reads as the card's title does, the emoji then the word; screen readers hear
+    // only the word. A margin, not a space, sets them apart, so the underline starts at the word (app.css).
+    if (r.emoji) a.prepend(emojiSpan(r.emoji));
+    return a;
   }
 
   /** A link that runs `onPlain` for a plain click and leaves any other click (new tab, Copy Link) to the browser. */
@@ -364,8 +389,11 @@ export class FwCard extends HTMLElement {
       this.replaceChildren();
       return;
     }
-    const toggle = h('button', { type: 'button', className: 'fw-card-toggle' },
-      dot(m.hue), h('span', { className: 'fw-card-title' }, m.title), chevronIcon());
+    // Emoji wheel spec §2: the emoji, then the word; screen readers hear only the word.
+    const title = h('span', { className: 'fw-card-title' });
+    if (m.emoji) title.append(emojiSpan(m.emoji), ' ');
+    title.append(m.title);
+    const toggle = h('button', { type: 'button', className: 'fw-card-toggle' }, dot(m.hue), title, chevronIcon());
     toggle.addEventListener('click', () => this.#emit(this.#model.kind === 'opened' ? { type: 'close' } : { type: 'activate' }));
     // Accordion pattern: the toggle sits inside a heading, so the sections below have a parent.
     const heading = h('div', { className: 'fw-card-heading' }, toggle);

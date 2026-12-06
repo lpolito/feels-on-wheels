@@ -40,6 +40,8 @@ export const SCREENS: Screen[] = [
   { name: 'deeper feeling opened', path: '/happy/cheerful/playful' },
   { name: 'body area opened', path: '/body/chest' },
   { name: 'sensation opened', path: '/body/chest/tight-chest' },
+  { name: 'emoji wheel', path: '/emoji' },
+  { name: 'emoji feeling opened', path: '/emoji/happy' },
   { name: 'about', path: '/about', only: FEW },
   { name: 'not found', path: '/happy/plaful', only: FEW },
 ];

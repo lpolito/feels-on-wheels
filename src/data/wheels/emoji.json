@@ -1,0 +1,291 @@
+{
+  "id": "emoji",
+  "start": "happy",
+  "labels": "emoji",
+  "rings": [
+    {
+      "inner": 0.12,
+      "outer": 0.42
+    },
+    {
+      "inner": 0.42,
+      "outer": 0.76
+    },
+    {
+      "inner": 0.76,
+      "outer": 1
+    }
+  ],
+  "children": [
+    {
+      "feeling": "happy",
+      "hue": "happy",
+      "children": [
+        {
+          "feeling": "amazed",
+          "children": [
+            {
+              "feeling": "awe"
+            },
+            {
+              "feeling": "impressed"
+            }
+          ]
+        },
+        {
+          "feeling": "interested",
+          "children": [
+            {
+              "feeling": "curious"
+            }
+          ]
+        },
+        {
+          "feeling": "excited",
+          "children": [
+            {
+              "feeling": "thrilled"
+            }
+          ]
+        },
+        {
+          "feeling": "joy"
+        },
+        {
+          "feeling": "cheerful",
+          "children": [
+            {
+              "feeling": "amused"
+            },
+            {
+              "feeling": "playful"
+            }
+          ]
+        },
+        {
+          "feeling": "satisfied"
+        },
+        {
+          "feeling": "calm",
+          "children": [
+            {
+              "feeling": "at-peace"
+            }
+          ]
+        },
+        {
+          "feeling": "relieved"
+        },
+        {
+          "feeling": "grateful",
+          "children": [
+            {
+              "feeling": "blessed"
+            }
+          ]
+        },
+        {
+          "feeling": "hopeful"
+        },
+        {
+          "feeling": "motivated",
+          "children": [
+            {
+              "feeling": "inspired"
+            }
+          ]
+        },
+        {
+          "feeling": "proud",
+          "children": [
+            {
+              "feeling": "accomplished"
+            }
+          ]
+        },
+        {
+          "feeling": "confident",
+          "children": [
+            {
+              "feeling": "empowered"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feeling": "angry",
+      "hue": "angry",
+      "children": [
+        {
+          "feeling": "annoyed",
+          "children": [
+            {
+              "feeling": "irritable"
+            }
+          ]
+        },
+        {
+          "feeling": "frustrated",
+          "children": [
+            {
+              "feeling": "fed-up"
+            }
+          ]
+        },
+        {
+          "feeling": "furious",
+          "children": [
+            {
+              "feeling": "rage"
+            }
+          ]
+        },
+        {
+          "feeling": "disgusted"
+        }
+      ]
+    },
+    {
+      "feeling": "love",
+      "hue": "love",
+      "children": [
+        {
+          "feeling": "attracted",
+          "children": [
+            {
+              "feeling": "desire"
+            },
+            {
+              "feeling": "aroused"
+            }
+          ]
+        },
+        {
+          "feeling": "affection",
+          "children": [
+            {
+              "feeling": "cared-for"
+            }
+          ]
+        },
+        {
+          "feeling": "connected"
+        },
+        {
+          "feeling": "compassion",
+          "children": [
+            {
+              "feeling": "moved"
+            },
+            {
+              "feeling": "sympathy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feeling": "sad",
+      "hue": "sad",
+      "children": [
+        {
+          "feeling": "heartache"
+        },
+        {
+          "feeling": "grief"
+        },
+        {
+          "feeling": "lonely"
+        },
+        {
+          "feeling": "hurt"
+        },
+        {
+          "feeling": "disappointed"
+        },
+        {
+          "feeling": "down"
+        }
+      ]
+    },
+    {
+      "feeling": "bad",
+      "hue": "bad",
+      "children": [
+        {
+          "feeling": "embarrassed",
+          "children": [
+            {
+              "feeling": "mortified"
+            },
+            {
+              "feeling": "cringe"
+            }
+          ]
+        },
+        {
+          "feeling": "uncomfortable"
+        },
+        {
+          "feeling": "physically-disgusted"
+        },
+        {
+          "feeling": "bored"
+        },
+        {
+          "feeling": "numb",
+          "children": [
+            {
+              "feeling": "disconnected"
+            }
+          ]
+        },
+        {
+          "feeling": "confused",
+          "children": [
+            {
+              "feeling": "conflicted"
+            }
+          ]
+        },
+        {
+          "feeling": "overwhelmed",
+          "children": [
+            {
+              "feeling": "burned-out"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "feeling": "scared",
+      "hue": "scared",
+      "children": [
+        {
+          "feeling": "anxious",
+          "children": [
+            {
+              "feeling": "worried"
+            },
+            {
+              "feeling": "suspicious"
+            }
+          ]
+        },
+        {
+          "feeling": "terrified"
+        },
+        {
+          "feeling": "shocked",
+          "children": [
+            {
+              "feeling": "stunned"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -49,6 +49,22 @@ export function validateWheel(
     }
   };
   visit(w.children as WheelNode[], 0);
+  // Emoji wheel spec §5: every cell is a feeling drawn as its own emoji.
+  if (w.labels !== undefined) {
+    if (w.labels !== 'emoji') fail(`wheel ${w.id}: labels must be "emoji" or absent`);
+    // An emoji is used once per core; different cores may share one (Lucas, 2026-12-05).
+    for (const core of w.children as WheelNode[]) {
+      const seen = new Map<string, string>();
+      for (const r of refsOf([core])) {
+        if (r.kind !== 'feeling') fail(`wheel ${w.id}: an emoji wheel has only feelings ("${r.id}")`);
+        const e = dict[r.id]!.emoji;
+        if (!e) fail(`wheel ${w.id}: "${r.id}" has no emoji`);
+        const other = seen.get(e);
+        if (other !== undefined) fail(`wheel ${w.id}: "${r.id}" and "${other}" share ${e} under one core`);
+        seen.set(e, r.id);
+      }
+    }
+  }
   // Wheel and card spec §1: the wheel rests on one of its center nodes.
   if (typeof w.start !== 'string' || !(w.children as WheelNode[]).some((n) => nodeRef(n).id === w.start)) {
     fail(`wheel ${w.id}: start must name one of its center nodes`);
@@ -100,8 +116,11 @@ export function validateLocale(l: unknown, dict: FeelingsDict, wheels: Wheel[]):
     for (const key of ['switch', 'name', 'hintTitle', 'hintTouch', 'hintPointer', 'hintLink'] as const) {
       if (!text?.[key]) fail(`locale ${lang}: wheel "${w.id}" is missing "${key}"`);
     }
-    if (text && 'switchName' in text && !text.switchName) fail(`locale ${lang}: wheel "${w.id}" has an empty "switchName"`);
-    if (w !== wheels[0] && !text?.backTo) fail(`locale ${lang}: wheel "${w.id}" is missing "backTo"`);
+    for (const key of ['switchName', 'title'] as const) {
+      if (text && key in text && !text[key]) fail(`locale ${lang}: wheel "${w.id}" has an empty "${key}"`);
+    }
+    // Wheel and card spec §2; an emoji wheel's card never jumps, so it has no Back to (emoji wheel spec §2).
+    if (w !== wheels[0] && w.labels !== 'emoji' && !text?.backTo) fail(`locale ${lang}: wheel "${w.id}" is missing "backTo"`);
     for (const r of refsOf(w.children)) {
       if (r.kind === 'sensation' && !loc.sensations[r.id]) fail(`locale ${lang}: missing sensation "${r.id}"`);
       if (r.kind === 'area' && !loc.areas[r.id]) fail(`locale ${lang}: missing area "${r.id}"`);

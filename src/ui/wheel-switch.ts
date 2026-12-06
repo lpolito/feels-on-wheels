@@ -6,7 +6,8 @@ import { t } from '../i18n';
  * moves aria-pressed, so focus stays on the pressed button.
  *
  * Spec v2.1 §4: the pressed fill is one highlight behind the buttons that slides to the pressed one, measured from it,
- * so any number of options and label widths work. A wheel with `name` shows `label` and is named `name`.
+ * so any number of options and label widths work. A wheel with `name` shows `label` and is named `name`; its label is
+ * a symbol (the emoji wheel's 😀), drawn larger than the words beside it.
  */
 export class FwWheelSwitch extends HTMLElement {
   #buttons = new Map<string, HTMLButtonElement>();
@@ -30,7 +31,13 @@ export class FwWheelSwitch extends HTMLElement {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = label;
-      if (name) b.setAttribute('aria-label', name);
+      if (name) {
+        b.setAttribute('aria-label', name);
+        b.classList.add('fw-switch-symbol');
+      } else {
+        // The pressed label is bold; the CSS keeps room for it in bold, so pressing never resizes the switch.
+        b.dataset.label = label;
+      }
       b.addEventListener('click', () => {
         if (id === this.#current) return;
         this.dispatchEvent(new CustomEvent('fw-wheel', { detail: { wheel: id }, bubbles: true }));
@@ -73,9 +80,9 @@ export class FwWheelSwitch extends HTMLElement {
     if (!b) return;
     const x = b.offsetLeft;
     const w = b.offsetWidth;
-    // A press bolds the pressed label, which resizes the switch: the observer then re-measures the same place, and
-    // jumping there would cancel the slide that's running (final review #1). Compare numbers, not the style strings:
-    // browsers normalise `translate`.
+    // Anything that resizes the switch during a slide (fonts loading) makes the observer re-measure the same place,
+    // and jumping there would cancel the slide that's running (final review #1). Compare numbers, not the style
+    // strings: browsers normalise `translate`.
     if (this.#placed && x === this.#at.x && w === this.#at.w) return;
     if (!animate) this.setAttribute('data-instant', '');
     this.#thumb.style.translate = `${x}px 0`;

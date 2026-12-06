@@ -432,7 +432,8 @@ function mount(next: Layout, initial: State, intro: boolean): void {
   unsubscribe();
   layout = next;
   mountedHidden = onAbout;
-  jump = layout.wheelId === firstId ? undefined : { wheel: firstId, home };
+  // Emoji wheel spec §2: the emoji wheel's card never jumps (cardModel ignores a jump there too).
+  jump = layout.wheelId === firstId || layout.labels === 'emoji' ? undefined : { wheel: firstId, home };
   ({ vp, opts } = measure());
   store = createStore(layout, initial);
   camera = createCameraController({

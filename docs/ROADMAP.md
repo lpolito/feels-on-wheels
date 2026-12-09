@@ -52,6 +52,7 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Idea |
 | [The wheel switch as real links](#the-wheel-switch-as-real-links) | URLs, routing and hosting | Idea |
 | [Page titles without "wheel"](#page-titles-without-wheel) | URLs, routing and hosting | Idea |
+| [Emoji in the emoji wheel's addresses](#emoji-in-the-emoji-wheels-addresses) | URLs, routing and hosting | Idea |
 | [Spin by grabbing the wheel](#spin-by-grabbing-the-wheel) | [Layout and touch](#layout-and-touch) | Idea |
 | [The start message beside the wheel on wide screens](#the-start-message-beside-the-wheel-on-wide-screens) | Layout and touch | Idea |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
@@ -133,6 +134,17 @@ What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheel
 
 - Lucas, 2026-12-03: the body wheel's page title should say "Body sensations", not "Body sensations wheel". The emoji wheel's already says "Emojis" ([changes](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md)).
 - A wheel's `title` in the locale sets its page title apart from its `name`, which still names it in the link preview's alt text ("the body sensations wheel") and in what screen readers hear when the wheel changes. So this is `"title": "Body sensations"` in `wheels.body`, and the tests that check the title.
+
+#### Emoji in the emoji wheel's addresses
+
+- Lucas, 2026-12-08: explore using the emoji themselves in the emoji wheel's addresses, such as `/emoji/😃/🤯/🤩` in place of `/emoji/happy/amazed/impressed`.
+- Each emoji is used once per core, so a path of emoji is as unique as a path of words, even where cores share one (😔 is Lonely under Sad and Guilty under Bad).
+- To decide when designing:
+  - how they look where people see them: browsers show emoji in the address bar, but a copied link is often percent-encoded (`%F0%9F%98%83`), and chat apps and link previews differ;
+  - the hard ones to spell in a path: pairs (😡🖕), joined emoji (❤️‍🩹, 😮‍💨), and the invisible character that makes ❤️ a color emoji, so an address without it still finds its cell;
+  - whether word addresses keep working, and which is the canonical one for search engines and the sitemap;
+  - what happens to shared links when an emoji pick changes, since picks have changed more often than words;
+  - what the Worker (`src/worker/`) and the router need to match them.
 
 ### Layout and touch
 

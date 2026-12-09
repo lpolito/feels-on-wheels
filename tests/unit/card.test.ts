@@ -788,34 +788,32 @@ describe('the emoji wheel\'s card (emoji wheel spec §2)', () => {
       expect(m.sections).toEqual([
         { kind: 'text', text: locale.feelings['amazed']!.definition },
         { kind: 'list', heading: 'You might notice', items: (feelings['amazed']?.sensations ?? []).map((x) => locale.sensationPhrases[x]) },
-        { kind: 'links', heading: 'Narrow it down', inline: false, rows: [
-          eRow('happy/amazed/awe', 'Awe', '😲'), eRow('happy/amazed/impressed', 'Impressed', '👏'),
-        ] },
+        { kind: 'links', heading: 'Narrow it down', inline: false, rows: [eRow('happy/amazed/impressed', 'Impressed', '🤩')] },
       ]);
     }
   });
 
   test('a middle emoji with no outer emoji has no links: no Close to, and no Narrow it down', () => {
-    const m = cardModel(emoji, feelings, eOpened('happy/joy'), jump);
+    const m = cardModel(emoji, feelings, eOpened('happy/excited'), jump);
     if (m.kind !== 'opened') throw new Error('expected opened');
     expect(m.sections.map((x) => x.kind)).toEqual(['text', 'list']);
   });
 
   test("an outer emoji's card names its core and middle emoji in the crumbs", () => {
-    const m = cardModel(emoji, feelings, eOpened('happy/amazed/awe'), jump);
+    const m = cardModel(emoji, feelings, eOpened('happy/cheerful/amused'), jump);
     if (m.kind !== 'opened') throw new Error('expected opened');
-    expect([m.emoji, m.title]).toEqual(['😲', 'Awe']);
-    expect(m.crumbs).toEqual([eRow('happy', 'Happy', '😃'), eRow('happy/amazed', 'Amazed', '🤯')]);
-    expect(m.sections.at(-1)).toEqual({ kind: 'links', heading: 'Close to', inline: true, rows: [eRow('happy/amazed/impressed', 'Impressed', '👏')] });
+    expect([m.emoji, m.title]).toEqual(['😂', 'Amused']);
+    expect(m.crumbs).toEqual([eRow('happy', 'Happy', '😃'), eRow('happy/cheerful', 'Cheerful', '😄')]);
+    expect(m.sections.at(-1)).toEqual({ kind: 'links', heading: 'Close to', inline: true, rows: [eRow('happy/cheerful/playful', 'Playful', '🤪')] });
   });
 
   test("a core's emoji card lists its middle emoji under Narrow it down", () => {
     const m = cardModel(emoji, feelings, eOpened('love'), jump);
     if (m.kind !== 'opened') throw new Error('expected opened');
-    expect(m.emoji).toBe('❤️');
+    expect(m.emoji).toBe('🥰');
     expect(m.sections.at(-1)).toEqual({ kind: 'links', heading: 'Narrow it down', inline: false, rows: [
-      eRow('love/attracted', 'Attracted', '😍', 'love'), eRow('love/affection', 'Affection', '🥰', 'love'),
-        eRow('love/connected', 'Connected', '🫶', 'love'), eRow('love/compassion', 'Compassion', '🫂', 'love'),
+      eRow('love/attracted', 'Attracted', '😍', 'love'), eRow('love/affection', 'Affection', '🫶', 'love'),
+      eRow('love/compassion', 'Compassion', '❤️‍🩹', 'love'),
     ] });
     expect(m.sections.some((x) => x.kind === 'jump')).toBe(false);
   });
@@ -846,14 +844,14 @@ describe('the emoji wheel\'s card (emoji wheel spec §2)', () => {
     const title = el.querySelector<HTMLElement>('.fw-card-title')!;
     expect(title.textContent).toBe('🤯 Amazed');
     expect(hidden(title)).toEqual(['🤯']);
-    el.model = cardModel(emoji, feelings, eOpened('happy/amazed/awe'));
+    el.model = cardModel(emoji, feelings, eOpened('happy/cheerful/amused'));
     const closeTo = [...el.querySelectorAll<HTMLAnchorElement>('p.fw-close-to a')];
-    expect(closeTo.map((a) => a.textContent)).toEqual(['👏Impressed']);
-    expect(closeTo.flatMap(hidden)).toEqual(['👏']);
+    expect(closeTo.map((a) => a.textContent)).toEqual(['🤪Playful']);
+    expect(closeTo.flatMap(hidden)).toEqual(['🤪']);
     el.model = cardModel(emoji, feelings, eOpened('love'));
     const rows = [...el.querySelectorAll<HTMLAnchorElement>('ul.fw-rows a')];
-    expect(rows.map((a) => a.textContent)).toEqual(['😍Attracted\u00A0›', '🥰Affection\u00A0›', '🫶Connected\u00A0›', '🫂Compassion\u00A0›']);
-    expect(rows.flatMap(hidden)).toEqual(['😍', '🥰', '🫶', '🫂']);
+    expect(rows.map((a) => a.textContent)).toEqual(['😍Attracted\u00A0›', '🫶Affection\u00A0›', '❤️‍🩹Compassion\u00A0›']);
+    expect(rows.flatMap(hidden)).toEqual(['😍', '🫶', '❤️‍🩹']);
   });
 
   test('the feelings and body cards have no emoji', () => {

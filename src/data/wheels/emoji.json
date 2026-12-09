@@ -25,9 +25,6 @@
           "feeling": "amazed",
           "children": [
             {
-              "feeling": "awe"
-            },
-            {
               "feeling": "impressed"
             }
           ]
@@ -41,15 +38,7 @@
           ]
         },
         {
-          "feeling": "excited",
-          "children": [
-            {
-              "feeling": "thrilled"
-            }
-          ]
-        },
-        {
-          "feeling": "joy"
+          "feeling": "excited"
         },
         {
           "feeling": "cheerful",
@@ -66,12 +55,7 @@
           "feeling": "satisfied"
         },
         {
-          "feeling": "calm",
-          "children": [
-            {
-              "feeling": "at-peace"
-            }
-          ]
+          "feeling": "calm"
         },
         {
           "feeling": "relieved"
@@ -88,14 +72,6 @@
           "feeling": "hopeful"
         },
         {
-          "feeling": "motivated",
-          "children": [
-            {
-              "feeling": "inspired"
-            }
-          ]
-        },
-        {
           "feeling": "proud",
           "children": [
             {
@@ -107,7 +83,7 @@
           "feeling": "confident",
           "children": [
             {
-              "feeling": "empowered"
+              "feeling": "powerful"
             }
           ]
         }
@@ -126,12 +102,7 @@
           ]
         },
         {
-          "feeling": "frustrated",
-          "children": [
-            {
-              "feeling": "fed-up"
-            }
-          ]
+          "feeling": "frustrated"
         },
         {
           "feeling": "furious",
@@ -142,7 +113,12 @@
           ]
         },
         {
-          "feeling": "disgusted"
+          "feeling": "disgusted",
+          "children": [
+            {
+              "feeling": "hatred"
+            }
+          ]
         }
       ]
     },
@@ -162,15 +138,7 @@
           ]
         },
         {
-          "feeling": "affection",
-          "children": [
-            {
-              "feeling": "cared-for"
-            }
-          ]
-        },
-        {
-          "feeling": "connected"
+          "feeling": "affection"
         },
         {
           "feeling": "compassion",
@@ -190,22 +158,29 @@
       "hue": "sad",
       "children": [
         {
-          "feeling": "heartache"
-        },
-        {
-          "feeling": "grief"
+          "feeling": "grief",
+          "children": [
+            {
+              "feeling": "heartbroken"
+            },
+            {
+              "feeling": "devastated"
+            }
+          ]
         },
         {
           "feeling": "lonely"
         },
         {
-          "feeling": "hurt"
-        },
-        {
           "feeling": "disappointed"
         },
         {
-          "feeling": "down"
+          "feeling": "down",
+          "children": [
+            {
+              "feeling": "defeated"
+            }
+          ]
         }
       ]
     },
@@ -214,10 +189,13 @@
       "hue": "bad",
       "children": [
         {
+          "feeling": "guilty"
+        },
+        {
           "feeling": "embarrassed",
           "children": [
             {
-              "feeling": "mortified"
+              "feeling": "foolish"
             },
             {
               "feeling": "cringe"
@@ -225,10 +203,12 @@
           ]
         },
         {
-          "feeling": "uncomfortable"
-        },
-        {
-          "feeling": "physically-disgusted"
+          "feeling": "physically-disgusted",
+          "children": [
+            {
+              "feeling": "repulsed"
+            }
+          ]
         },
         {
           "feeling": "bored"
@@ -273,6 +253,9 @@
               "feeling": "suspicious"
             }
           ]
+        },
+        {
+          "feeling": "nervous"
         },
         {
           "feeling": "terrified"

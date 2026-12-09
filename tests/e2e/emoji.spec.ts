@@ -54,67 +54,67 @@ test.describe('the emoji wheel', () => {
     await expect(page).toHaveTitle('Amazed · Feels on Wheels');
     await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveText('😃Happy');
     await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveAccessibleName('Happy');
-    // Amazed has outer emoji, so its card narrows down to them; Joy has none, so its card has no links.
-    await expect(page.locator('fw-card ul.fw-rows a').first()).toHaveText(/^😲Awe/);
+    // Amazed has an outer emoji, so its card narrows down to it; Excited has none, so its card has no links.
+    await expect(page.locator('fw-card ul.fw-rows a').first()).toHaveText(/^🤩Impressed/);
     await expect(page.locator('fw-card .fw-jump')).toHaveCount(0);
-    await open(page, '/emoji/happy/joy');
-    await expect(title(page)).toHaveText('😄 Joy');
+    await open(page, '/emoji/happy/excited');
+    await expect(title(page)).toHaveText('😆 Excited');
     await expect(page.locator('fw-card p.fw-close-to, fw-card ul.fw-rows')).toHaveCount(0);
   });
 
-  test("/emoji/happy/amazed/awe opens Awe's card, under Happy and Amazed", async ({ page }) => {
-    await open(page, '/emoji/happy/amazed/awe');
-    expect(await selectedPath(page)).toBe('happy/amazed/awe');
-    await expect(title(page)).toHaveText('😲 Awe');
-    await expect(page).toHaveTitle('Awe · Feels on Wheels');
-    await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveText(['😃Happy', '🤯Amazed']);
-    await expect(page.locator('fw-card p.fw-close-to a')).toHaveText(['👏Impressed']);
-    await expect(page.locator('fw-card p.fw-close-to a')).toHaveAccessibleName('Impressed');
+  test("/emoji/happy/cheerful/amused opens Amused's card, under Happy and Cheerful", async ({ page }) => {
+    await open(page, '/emoji/happy/cheerful/amused');
+    expect(await selectedPath(page)).toBe('happy/cheerful/amused');
+    await expect(title(page)).toHaveText('😂 Amused');
+    await expect(page).toHaveTitle('Amused · Feels on Wheels');
+    await expect(page.locator('fw-card nav.fw-crumbs a')).toHaveText(['😃Happy', '😄Cheerful']);
+    await expect(page.locator('fw-card p.fw-close-to a')).toHaveText(['🤪Playful']);
+    await expect(page.locator('fw-card p.fw-close-to a')).toHaveAccessibleName('Playful');
   });
 
   test('a word that is on the feelings wheel but not the emoji wheel is not found there', async ({ page }) => {
-    for (const path of ['/emoji/sad/inadequate', '/emoji/bad/guilty/apologetic']) {
+    for (const path of ['/emoji/sad/inadequate', '/emoji/bad/guilty/apologetic', '/emoji/happy/amazed/awe']) {
       await open(page, path);
       expect(await wheelId(page)).toBe('emoji');
       await expect(notFound(page), path).toBeVisible();
     }
   });
 
-  /** The point on the outer ring straight outward from Joy, which has no outer emoji: a gap. */
-  const gapBesideJoy = (page: Page) => page.evaluate(() => {
+  /** The point on the outer ring straight outward from Excited, which has no outer emoji: a gap. */
+  const gapBesideExcited = (page: Page) => page.evaluate(() => {
     const rect = document.getElementById('wheel')!.getBoundingClientRect();
     const cam = window.__fw.camera();
-    const joy = window.__fw.segmentScreenPoint('happy/joy');
+    const mid = window.__fw.segmentScreenPoint('happy/excited');
     // The outer ring's middle radius over the middle ring's.
     const k = 0.88 / 0.59;
     const c = { x: rect.left + cam.cx, y: rect.top + cam.cy };
-    return { x: c.x + (joy.x - c.x) * k, y: c.y + (joy.y - c.y) * k };
+    return { x: c.x + (mid.x - c.x) * k, y: c.y + (mid.y - c.y) * k };
   });
   const onCanvas = (page: Page, p: { x: number; y: number }) => page.evaluate((q) => document.elementFromPoint(q.x, q.y)?.id, p);
 
-  test('at rest, a tap in a gap of the outer ring, outside Joy, does what a tap off the wheel does', async ({ page }) => {
+  test('at rest, a tap in a gap of the outer ring, outside Excited, does what a tap off the wheel does', async ({ page }) => {
     await open(page, '/emoji');
-    await tapPath(page, 'happy/joy');
-    expect(await selectedPath(page)).toBe('happy/joy');
-    const gap = await gapBesideJoy(page);
+    await tapPath(page, 'happy/excited');
+    expect(await selectedPath(page)).toBe('happy/excited');
+    const gap = await gapBesideExcited(page);
     expect(await onCanvas(page, gap)).toBe('wheel');
     await page.mouse.click(gap.x, gap.y);
     await idle(page);
     expect((await state(page)).selected).toBeNull();
   });
 
-  test('with Joy opened, a tap in the gap outside it closes Joy, as a tap off the wheel does', async ({ page, isMobile }) => {
+  test('with Excited opened, a tap in the gap outside it closes Excited, as a tap off the wheel does', async ({ page, isMobile }) => {
     // On a phone, the outer ring beside an opened middle emoji is past the screen's edge.
     test.skip(Boolean(isMobile), 'off screen on a phone');
-    await open(page, '/emoji/happy/joy');
+    await open(page, '/emoji/happy/excited');
     await settled(page);
-    const gap = await gapBesideJoy(page);
+    const gap = await gapBesideExcited(page);
     expect(await onCanvas(page, gap)).toBe('wheel');
     await page.mouse.click(gap.x, gap.y);
     await idle(page);
     expect((await state(page)).opened).toBe(false);
-    expect(await selectedPath(page)).toBe('happy/joy');
-    await expect(title(page)).toHaveText('😄 Joy');
+    expect(await selectedPath(page)).toBe('happy/excited');
+    await expect(title(page)).toHaveText('😆 Excited');
   });
 
   test('keyboard: the tree reads words; arrows move through cores and into their emoji; Enter opens', async ({ page, isMobile }) => {
@@ -136,12 +136,20 @@ test.describe('the emoji wheel', () => {
       await idle(page);
     }
     expect(await selectedPath(page)).toBe('happy');
-    // Straight outward from Happy is Calm, which has outer emoji.
     await page.keyboard.press('ArrowRight');
     await idle(page);
     expect(await selectedPath(page)).toMatch(/^happy\/[a-z-]+$/);
-    await page.keyboard.press('ArrowRight');
-    await idle(page);
+    // Straight outward from Happy is Calm, which has no outer emoji, so ArrowRight stays there; step around the middle
+    // ring to a word that has them (Grateful is two away, Cheerful two the other way).
+    const at = async (): Promise<string> => (await selectedPath(page)) ?? '';
+    for (let i = 0; i < 5 && !/^happy\/[a-z-]+\/[a-z-]+$/.test(await at()); i++) {
+      await page.keyboard.press('ArrowRight');
+      await idle(page);
+      if (/^happy\/[a-z-]+$/.test(await at())) {
+        await page.keyboard.press('ArrowDown');
+        await idle(page);
+      }
+    }
     expect(await selectedPath(page)).toMatch(/^happy\/[a-z-]+\/[a-z-]+$/);
     await page.keyboard.press('Enter');
     await idle(page);
@@ -169,7 +177,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     test(`axe: emoji wheel at rest, a core opened, a middle and an outer emoji opened (${colorScheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
-      for (const path of ['/emoji', '/emoji/happy', '/emoji/happy/amazed', '/emoji/happy/amazed/awe']) {
+      for (const path of ['/emoji', '/emoji/happy', '/emoji/happy/amazed', '/emoji/happy/amazed/impressed']) {
         await open(page, path);
         await settled(page);
         expect((await axe(page).analyze()).violations, path).toEqual([]);

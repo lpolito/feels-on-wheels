@@ -1,15 +1,21 @@
 # How people use emoji for each feeling
 
-A record of what people actually send emoji to mean, for every word on the feelings wheel: 160 words, one section each, in the wheel's order (Betrayed and Empty sit under two cores, and their sections give both places). It makes no picks. The picks for the emoji wheel are made from it afterward. Researched on 2026-12-05 for the emoji wheel ([design](superpowers/specs/2026-12-05-feels-on-wheels-emoji-use-research-design.md)).
+A record of what people actually send emoji to mean, for every word on the feelings wheel: 160 words, one section each, in the wheel's order (Betrayed and Empty sit under two cores, and their sections give both places). It makes no picks. The picks for the emoji wheel were made from it afterward, and are in the emoji wheel's [changes](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md). Researched on 2026-12-05 for the [emoji wheel](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md).
+
+**Why.** Lucas, 2026-12-05: the emoji wheel should follow how people actually use emoji, not their names or what they were designed to mean, "because that's what people will look for and want to use." A cold check of the wheel's picks that day found real gaps between use and meaning (😒 is a side-eye, not jealousy), and showed that age changes use (😭 is sincere crying for many older adults and a laugh for many in Gen Z). So before any more picks were made, he wanted a record of how each emoji is used, and by whom.
 
 ## How it was done
 
 - **Use, not names.** What counts is what people send an emoji to mean. An emoji's name, its keywords, what it was drawn to show, and sayings aren't evidence of use. Ironic and slang use (😭 or 💀 for laughing) is use, and is recorded as such.
-- **Cold.** Six researchers each took a share of the words, with the method, a shared survey of sources, and the released datasets, and never saw the wheel's current emoji.
+- **Sources first, then words, then citations.** One agent surveyed the evidence that exists on how people use emoji for feelings and how use differs by age, and wrote a note in [reference/](reference/README.md) for each source it kept. Six researchers then each took a share of the words, split by count, not by core. A separate agent then checked the citations (below).
+- **Cold.** The researchers had the words and their definitions, the method, the shared survey of sources, and the released datasets, and never saw the wheel's current emoji, its spec, or its rules, so today's picks couldn't anchor them.
+- **Nothing filled in.** Where nothing was found, a word says "None found", and an age difference or a kids' reading appears only where a source shows it.
 - **Which word a source backs.** A source counts for a word only when its label is that word or a plain synonym. A broader label (a study's "sadness" under Grief) shows in Notes and never ranks.
 - **Ranking.** Emoji are listed by how reliably they mean the feeling when sent, with how often they're sent for it beside that, so a catch-all can be common and still unreliable.
 - **Whose use.** English-speaking use ranks, with each source's country labeled. Other languages and regions are in Notes only.
 - **Ages** are given only where a source shows a difference, in that source's own bands. Otherwise: "No age data."
+- **Dates.** Every finding carries its source's date, since emoji use moves fast. Where a newer, weaker source disagrees with an older, stronger one, both show.
+- **Abstracts and datasets.** A paywalled study read only in abstract is labeled "abstract only". Released datasets (EmoTag1200, LEED, the Emoji Sentiment Ranking, and others) were downloaded outside the repo and summarized in our own words; nothing from them is copied here.
 - **Versions** are Emojipedia's Emoji versions (E1.0 for everything up to Unicode 8.0).
 
 Each word's **Evidence** line names the strongest kind of evidence behind its top emoji, strongest first:

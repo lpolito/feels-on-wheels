@@ -122,7 +122,7 @@ The emoji wheel puts your device's own emoji in place of the feelings wheel's wo
 
 ### What the research found
 
-Every word on the feelings wheel was researched for which emoji people send to mean it, and by whom: [docs/emoji-use-research.md](docs/emoji-use-research.md).
+Every word on the feelings wheel was researched for which emoji people send to mean it, and by whom: [the emoji use research](https://github.com/lpolito/feels-on-wheels/blob/9f3d0e95dfb8050fb42334b8fd62c109ea41010b/docs/emoji-use-research.md), kept at commit 9f3d0e9.
 
 - **Most of the evidence is one survey:** US students, mostly about 20, saying what each of 105 emoji means to them. ([Was and Hamrick](docs/reference/was-hamrick-emoji-interpretations.md))
 - **Editors' descriptions of common use** fill in where no survey asked. ([Emojipedia](docs/reference/emojipedia.md), [Dictionary.com](docs/reference/dictionary-com-emoji.md))

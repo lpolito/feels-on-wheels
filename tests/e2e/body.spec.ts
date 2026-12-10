@@ -25,6 +25,16 @@ test.describe('switching wheels (desktop)', () => {
     await expect(switchLink(page, 'Feelings')).not.toHaveAttribute('aria-current');
   });
 
+  test('⌘ or Ctrl-click on a switch link opens that wheel in a new tab and leaves this one (spec 2026-12-10 §3)', async ({ page, context, browserName, isMobile }) => {
+    test.skip(browserName !== 'chromium' || Boolean(isMobile), 'new tabs from a modified click: checked in desktop Chromium');
+    await open(page);
+    const [tab] = await Promise.all([context.waitForEvent('page'), switchLink(page, 'Body').click({ modifiers: ['ControlOrMeta'] })]);
+    await tab.waitForLoadState();
+    expect(new URL(tab.url()).pathname).toBe('/body');
+    expect(await page.evaluate(() => location.pathname)).toBe('/');
+    expect(await wheelId(page)).toBe('core');
+  });
+
   test('the switch links point at each wheel at rest, wherever you are (spec 2026-12-10 §3)', async ({ page }) => {
     await open(page, '/happy/satisfied/fulfilled');
     const hrefs = await page.locator('fw-wheel-switch a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
@@ -290,7 +300,7 @@ test.describe('v2.1: the wheel switch', () => {
     expect(Math.abs(t.width - b.width)).toBeLessThanOrEqual(1);
   }
 
-  test('the switch highlight slides under the pressed button', async ({ page }) => {
+  test('the switch highlight slides under the current wheel\'s link', async ({ page }) => {
     await open(page);
     await expectUnder(page, 'Feelings');
     await switchLink(page, 'Body').click();
@@ -315,7 +325,7 @@ test.describe('v2.1: the wheel switch', () => {
     expect(running).toBeGreaterThan(0);
   });
 
-  test('quick presses end under the last pressed button', async ({ page }) => {
+  test('quick presses end under the last pressed link', async ({ page }) => {
     await open(page);
     await switchLink(page, 'Body').click();
     await switchLink(page, 'Feelings').click();

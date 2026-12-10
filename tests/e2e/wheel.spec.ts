@@ -1045,6 +1045,17 @@ test.describe('v2.2: the wheel under the column', () => {
     expect(notched.vp.left).toBe(59);
   });
 
+  // Final review (spec 2026-12-10): an Android phone may report its cutout on the right only. The box keeps clear of it,
+  // but the left side has nothing to clear, so the wheel's space starts at the one space (1.5rem less the 8 px inset).
+  test('852×393, a right inset only: the wheel\'s space still starts 16 px in on the left', async ({ page }) => {
+    await withInset(page, 'right');
+    await page.setViewportSize({ width: 852, height: 393 });
+    await open(page, '/happy/satisfied');
+    await settled(page);
+    expect((await opened(page)).vp.left).toBeCloseTo(16, 0);
+    await expectClearOfCard(page, 'right inset only');
+  });
+
   // v2.2.1: an iPhone sideways reports 59 px on both sides; the opened word clears the notch and the card.
   test('852×393, insets on both sides: the opened word starts 1rem after the left inset and ends before the card', async ({ page }) => {
     await withInset(page, 'left');

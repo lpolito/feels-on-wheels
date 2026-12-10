@@ -139,10 +139,11 @@ function measure(): { vp: Viewport; opts: CameraOpts } {
   const notch = Number.parseFloat(getComputedStyle(app).paddingLeft) || 0;
   // Spec v2.2 §3.1–§3.2: the canvas is the whole stage; sideways, the camera aims left of the card itself, so a
   // safe-area inset that pushes the card left can't cover the opened word. Spec 2026-12-10 §4: sideways, the space
-  // starts the box's own side margin in from the left (or past the notch), and ends the one space before the box, both
-  // measured to the wheel's drawn edge.
+  // starts the side space in from the left (or past the notch), and ends the one space before the box, both measured to
+  // the wheel's drawn edge. The side space is --side, not the box's margin, which may be a right inset instead.
   const f = float.getBoundingClientRect();
-  const left = portrait ? notch : Math.max(notch, box.right - f.right - WHEEL_INSET_PX);
+  const side = Number.parseFloat(getComputedStyle(float).getPropertyValue('--side')) || 0;
+  const left = portrait ? notch : Math.max(notch, side - WHEEL_INSET_PX);
   const right = portrait ? box.width : f.left - box.left - SPACE_REM * remPx + WHEEL_INSET_PX;
   const width = Math.max(right - left, 1);
   const { height } = box;
@@ -622,7 +623,7 @@ app.addEventListener('fw-wheel', (e) => {
     backTo = { origin: { wheel: originWheel, path: origin }, at: { wheel: layout.wheelId, index: at } };
     renderBackTo(store.get());
   }
-  // Focus: the switch keeps its own button; the message's link and the card's jump are rebuilt, so focus follows.
+  // Focus: the switch keeps its own link; the message's link and the card's jump are rebuilt, so focus follows.
   if (from === hint) hint.focusLink();
   else if (from === card && !opened) tree.focusSelected();
 });

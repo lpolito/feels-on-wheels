@@ -127,17 +127,23 @@ test.describe('one even space beside the wheel (spec 2026-12-10)', () => {
     });
   }
 
-  test('narrowing the window across the 1.5rem point moves nothing by more than the resize: no jump', async ({ page }) => {
-    let lastX = -Infinity;
+  test('widening the window across the 1.5rem point moves nothing by more than the resize: no jump', async ({ page }) => {
+    let last: { x: number; left: number } | null = null;
     for (let w = 1200; w <= 1320; w += 4) {
       await page.setViewportSize({ width: w, height: 800 });
       if (w === 1200) await open(page, '/');
       // The app has measured the new window, and the wheel has come to rest in it.
       await page.waitForFunction((n) => window.__fw.viewport().drawWidth === n && !window.__fw.moving(), w, { timeout: 2000 });
       const s = await spaces(page, w);
-      expect(s.msg.x, `${w}: the box never moves left as the window grows`).toBeGreaterThanOrEqual(lastX - 0.5);
       expect(Math.abs(s.gap - 24), `${w}: wheel to box`).toBeLessThanOrEqual(1);
-      lastX = s.msg.x;
+      if (last) {
+        // A 4 px wider window moves the box and the wheel's left space between 0 and 4 px, and never back.
+        expect(s.msg.x - last.x, `${w}: the box`).toBeGreaterThanOrEqual(-0.5);
+        expect(s.msg.x - last.x, `${w}: the box`).toBeLessThanOrEqual(4.5);
+        expect(s.left - last.left, `${w}: the left space`).toBeGreaterThanOrEqual(-0.5);
+        expect(s.left - last.left, `${w}: the left space`).toBeLessThanOrEqual(4.5);
+      }
+      last = { x: s.msg.x, left: s.left };
     }
   });
 

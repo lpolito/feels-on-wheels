@@ -15,7 +15,7 @@ import { routeMeta } from './meta';
 import { inAppLink } from './router';
 import { buildFillTable, inkFor, readPalette } from './render/colors';
 import { createSpriteCache } from './render/sprites';
-import { createWheelRenderer, labelFont, type WheelRenderer } from './render/wheel';
+import { createWheelRenderer, emojiRise, labelFont, type WheelRenderer } from './render/wheel';
 import { createStore, initialState, withFrom, type Action, type State, type Store } from './state/store';
 import { createHistoryWriter, historyOp } from './state/history';
 import { formatRoute, parsePath, pathOf, routeTable, stateFor, type Route } from './state/url';
@@ -149,6 +149,8 @@ const makeCanvas = (w: number, h: number): HTMLCanvasElement | OffscreenCanvas =
   typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
 /** Shared by every wheel: keyed on label, size and color (spec v1.2 §7). */
 const sprites = createSpriteCache(makeCanvas, 600, labelFont);
+/** The emoji font's rise (emoji wheel changes), read once, the first time the emoji wheel is drawn. */
+let rise: number | undefined;
 /** Spec §4.2: cells fade only while a word is opened. */
 const litFor = (s: State): Uint8Array => (s.opened ? litMask(layout, s.selected) : allLit);
 const openedKey = (s: State): number | null => (s.opened ? s.selected : null);
@@ -447,7 +449,8 @@ function mount(next: Layout, initial: State, intro: boolean): void {
     frame();
   });
   controller = createController(layout, store, camera, vp, opts);
-  renderer = createWheelRenderer(canvas, layout, undefined, sprites);
+  if (layout.labels === 'emoji') rise ??= emojiRise(makeCanvas, labelFont);
+  renderer = createWheelRenderer(canvas, layout, undefined, sprites, rise);
   allLit = litMask(layout, null);
   lit = litFor(store.get());
   prevLit = lit;

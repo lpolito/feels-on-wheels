@@ -76,6 +76,10 @@ const EMOJI_HEIGHT_RATIO = 0.72;
  * so Happy's cell is huge) or a big screen's cores would otherwise draw an emoji several times its neighbors' size.
  */
 export const EMOJI_MAX_REM = 3.5;
+/** emojiRise: the face it draws, the square canvas it draws it on, and the alpha that counts as drawn. */
+const RISE_FACE = '😀';
+const RISE_BOX = 200;
+const RISE_ALPHA = 40;
 /** Label fits are reused while the box stays within this many px (pinch frames). */
 const FIT_TOLERANCE = 1;
 
@@ -84,14 +88,48 @@ interface LabelCache { w: number; h: number; min: number; max: number; result: F
 
 const easeOut = (t: number): number => 1 - (1 - t) ** 3;
 
-/** `sprites`: optional label bitmap cache (spec §7); every label but the opened one is blitted from it. */
+/**
+ * Emoji wheel changes: how far the emoji font draws its pictures above the middle of their line, as a share of their
+ * size. The 'middle' baseline centers the font's line, and emoji fonts draw above it (on a Mac, about 6% of the size
+ * in Chrome and Firefox, 5% in Safari). Read from the pixels of one face drawn on a canvas from `make`, since Firefox's measureText reports
+ * less than half of it. Every emoji's picture sits in the same box, so one face gives them all. 0 when the canvas has
+ * no 2D context or the face draws nothing.
+ */
+export function emojiRise(make: (w: number, h: number) => HTMLCanvasElement | OffscreenCanvas, font: (px: number) => string): number {
+  const c = make(RISE_BOX, RISE_BOX);
+  const g = c.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+  if (!g) return 0;
+  g.font = font(MEASURE_PX);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(RISE_FACE, RISE_BOX / 2, RISE_BOX / 2);
+  const d = g.getImageData(0, 0, RISE_BOX, RISE_BOX).data;
+  let top = -1;
+  let bottom = -1;
+  for (let y = 0; y < RISE_BOX; y++) {
+    for (let x = 0; x < RISE_BOX; x++) {
+      if (d[(y * RISE_BOX + x) * 4 + 3]! > RISE_ALPHA) {
+        if (top < 0) top = y;
+        bottom = y + 1;
+        break;
+      }
+    }
+  }
+  return top < 0 ? 0 : (RISE_BOX / 2 - (top + bottom) / 2) / MEASURE_PX;
+}
+
+/**
+ * `sprites`: optional label bitmap cache (spec §7); every label but the opened one is blitted from it. `rise`: the
+ * emoji font's, from emojiRise; the emoji wheel moves every emoji down by it.
+ */
 export function createWheelRenderer(
-  canvas: HTMLCanvasElement, layout: Layout, ctx?: CanvasRenderingContext2D, sprites?: SpriteCache,
+  canvas: HTMLCanvasElement, layout: Layout, ctx?: CanvasRenderingContext2D, sprites?: SpriteCache, rise = 0,
 ): WheelRenderer {
   const g = ctx ?? canvas.getContext('2d', { alpha: false })!;
   const texts = layout.segments.map((s) => wheelCellLabel(s.node, layout.labels));
   /** Emoji wheel spec §1: emoji fill their cells, glow, and fade when dimmed. */
   const emoji = layout.labels === 'emoji';
+  const riseBy = emoji ? rise : 0;
   const emojiAlpha = (lit: boolean): number => (lit ? 1 : EMOJI_DIM_ALPHA);
   /** One glow per blur, so drawing an emoji allocates nothing each frame. */
   const glows = new Map<number, Glow>();
@@ -259,6 +297,12 @@ export function createWheelRenderer(
     const rot = labelRotation(angle);
     // Emoji wheel spec §1: every emoji glows, except in forced colors, where a gray shadow isn't a system color.
     const glow = emoji && !palette?.forced ? glowFor(px) : undefined;
+    if (emoji) {
+      // Centered on its picture, not its line: moved down the label's own "down", which turns with it.
+      const off = riseBy * px * scale;
+      x -= Math.sin(rot) * off;
+      y += Math.cos(rot) * off;
+    }
     g.globalAlpha = alpha;
     // Forced colors draw live: system colors must resolve on the page canvas, and stay current on theme change.
     if (sprites && !bold && !palette?.forced) {
@@ -359,7 +403,7 @@ export function createWheelRenderer(
       // (ringSize).
       const floor = 1 * k;
       // Quantised so pinch frames keep reusing label fits. Emoji fill their cells up to EMOJI_MAX_REM (emoji wheel
-      // spec §1, and its changes): an emoji's size follows its cell's height, so a pinch refits its 65 cells, which is
+      // spec §1, and its changes): an emoji's size follows its cell's height, so a pinch refits its 69 cells, which is
       // cheap.
       const maxPx = emoji ? EMOJI_MAX_REM * f.remPx : Math.floor(Math.min(Math.max(16 * k * cam.scale, 16 * k), 24 * k) * 2) / 2;
       const lifted = f.opened ? f.selected : null;

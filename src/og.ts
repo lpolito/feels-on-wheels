@@ -21,10 +21,13 @@ export function ogImagePath(w: { wheel: string; wedge: string }): string {
   return `og/${w.wheel}-${w.wedge}.png`;
 }
 
-/** A route's preview image path (no leading "/") and its alt text, filled into `altTemplate` ({wheel}, {wedge}). */
+/**
+ * A route's preview image path (no leading "/") and its alt text: the wheel's own `imageAlt` (emoji previews spec), or
+ * else `altTemplate`, filled with {wheel} and {wedge}.
+ */
 export function ogImage(route: Route, table: RouteTable, locale: Locale, altTemplate: string): { path: string; alt: string } {
   const w = ogWedge(route, table);
   const wheel = (locale.wheels[w.wheel]?.name ?? w.wheel).toLowerCase();
   const wedge = locale.feelings[w.wedge]?.label ?? locale.areas[w.wedge] ?? w.wedge;
-  return { path: ogImagePath(w), alt: fill(altTemplate, { wheel, wedge }) };
+  return { path: ogImagePath(w), alt: fill(locale.wheels[w.wheel]?.imageAlt ?? altTemplate, { wheel, wedge }) };
 }

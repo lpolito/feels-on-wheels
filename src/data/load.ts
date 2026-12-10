@@ -116,9 +116,11 @@ export function validateLocale(l: unknown, dict: FeelingsDict, wheels: Wheel[]):
     for (const key of ['switch', 'name', 'hintTitle', 'hintTouch', 'hintPointer', 'hintLink'] as const) {
       if (!text?.[key]) fail(`locale ${lang}: wheel "${w.id}" is missing "${key}"`);
     }
-    for (const key of ['switchName', 'title'] as const) {
+    for (const key of ['switchName', 'title', 'imageAlt'] as const) {
       if (text && key in text && !text[key]) fail(`locale ${lang}: wheel "${w.id}" has an empty "${key}"`);
     }
+    // Emoji previews spec: an emoji wheel's preview images show emoji, not wedges, so its alt text is its own.
+    if (w.labels === 'emoji' && !text?.imageAlt) fail(`locale ${lang}: emoji wheel "${w.id}" is missing "imageAlt"`);
     // Wheel and card spec §2; an emoji wheel's card never jumps, so it has no Back to (emoji wheel spec §2).
     if (w !== wheels[0] && w.labels !== 'emoji' && !text?.backTo) fail(`locale ${lang}: wheel "${w.id}" is missing "backTo"`);
     for (const r of refsOf(w.children)) {

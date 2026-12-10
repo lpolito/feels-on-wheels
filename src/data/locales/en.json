@@ -826,7 +826,8 @@
       "hintTitle": "What's your emoji right now?",
       "hintTouch": "Tap, spin, or zoom to explore, or {link}.",
       "hintPointer": "Click, spin, zoom, or use the arrow keys to explore, or {link}.",
-      "hintLink": "start from words instead"
+      "hintLink": "start from words instead",
+      "imageAlt": "The {wheel} with its {wedge} emoji in front, beside the words \"Feels on Wheels: Find the word for what you feel\"."
     }
   },
   "titles": {

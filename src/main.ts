@@ -124,8 +124,10 @@ let onAbout = false;
 /** The wheel was mounted while About hid it (a first load at /about), so it measured nothing. */
 let mountedHidden = false;
 
-/** Spec v2.2 §3.2: in the sideways layout the camera's aim width ends this far left of the card. */
-const CARD_GAP_REM = 1.5;
+/** Spec 2026-12-10 §4: the one even space around the wheel and the box; mirrors --space in app.css. */
+const SPACE_REM = 1.5;
+/** The resting wheel is drawn this far inside its space on every side. */
+const WHEEL_INSET_PX = 8;
 
 function measure(): { vp: Viewport; opts: CameraOpts } {
   const box = stage.getBoundingClientRect();
@@ -133,15 +135,18 @@ function measure(): { vp: Viewport; opts: CameraOpts } {
   const remPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   // Spec v2.1 §6.1: the one portrait rule, matching the stylesheet's container query.
   const portrait = isPortrait(whole);
-  // v2.2.1: the app's left padding is env(safe-area-inset-left), a sideways phone's notch; the wheel's space starts after
-  // it (spec 2026-12-10).
-  const left = Number.parseFloat(getComputedStyle(app).paddingLeft) || 0;
+  // v2.2.1: the app's left padding is env(safe-area-inset-left), a sideways phone's notch.
+  const notch = Number.parseFloat(getComputedStyle(app).paddingLeft) || 0;
   // Spec v2.2 §3.1–§3.2: the canvas is the whole stage; sideways, the camera aims left of the card itself, so a
-  // safe-area inset that pushes the card left can't cover the opened word.
-  const right = portrait ? box.width : float.getBoundingClientRect().left - box.left - CARD_GAP_REM * remPx;
+  // safe-area inset that pushes the card left can't cover the opened word. Spec 2026-12-10 §4: sideways, the space
+  // starts the box's own side margin in from the left (or past the notch), and ends the one space before the box, both
+  // measured to the wheel's drawn edge.
+  const f = float.getBoundingClientRect();
+  const left = portrait ? notch : Math.max(notch, box.right - f.right - WHEEL_INSET_PX);
+  const right = portrait ? box.width : f.left - box.left - SPACE_REM * remPx + WHEEL_INSET_PX;
   const width = Math.max(right - left, 1);
   const { height } = box;
-  const vp = { left, width, height, radius: Math.max(Math.min(width, height) / 2 - 8, 1), drawWidth: box.width };
+  const vp = { left, width, height, radius: Math.max(Math.min(width, height) / 2 - WHEEL_INSET_PX, 1), drawWidth: box.width };
   return { vp, opts: { remPx, portrait, rest: restView(shared.outerArc, vp, whole), openedY: null, sideCoreWidth: shared.coreWidth } };
 }
 

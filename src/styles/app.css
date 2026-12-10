@@ -256,8 +256,16 @@ fw-toolbar .fw-start-over[hidden] { display: none; }
 .fw-icon { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ── Floating hint and card (spec §5) ───────────────────────────────── */
-/* Spec v1.2 §4.1: the card's column; the card sits 1.5rem in from each side of it. */
-#app { --column: min(30rem, 40vw); }
+/*
+ * Spec v1.2 §4.1: the card's column; the card sits 1.5rem in from each side of it. Spec 2026-12-10 §4: one even space
+ * (--space, mirrored by SPACE_REM in main.ts) from the window to the wheel, the wheel to the box, and the box to the
+ * window; --side is the space on each outer side, never less than --space.
+ */
+#app {
+  --column: min(30rem, 40vw);
+  --space: 1.5rem;
+  --card: min(27rem, calc(var(--column) - 3rem));
+}
 /* Spec v2.2 §3.1: the wheel draws under the column too; main.ts aims the camera left of the card (§3.2). */
 
 .fw-float {
@@ -268,8 +276,9 @@ fw-toolbar .fw-start-over[hidden] { display: none; }
   /* Centered in the reserved column, below the toolbar. */
   top: calc(max(1rem, env(safe-area-inset-top)) + 44px + 1rem);
   bottom: max(1rem, env(safe-area-inset-bottom));
-  right: max(1.5rem, env(safe-area-inset-right));
-  width: min(27rem, calc(var(--column) - 3rem));
+  --side: var(--space);
+  right: max(var(--side), env(safe-area-inset-right));
+  width: var(--card);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -277,6 +286,15 @@ fw-toolbar .fw-start-over[hidden] { display: none; }
   pointer-events: none;
 }
 .fw-float > * { pointer-events: auto; }
+/*
+ * Spec 2026-12-10 §4: from 480 px tall, sideways screens rest on the whole wheel (SIDE_BELOW_PX in camera.ts), and the
+ * wheel, the gap, and the box are centered together: each outer side gets half of what's left after the resting wheel
+ * (the height less its 8 px inset on each side), the gap, and the box. Shorter screens rest on the side view, which has
+ * no whole wheel to center. Portrait places the box itself (below).
+ */
+@container app (min-height: 480px) {
+  .fw-float { --side: max(var(--space), (100cqw - (100cqh - 16px) - var(--space) - var(--card)) / 2); }
+}
 
 fw-hint, fw-card {
   background: var(--surface);

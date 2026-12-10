@@ -455,7 +455,7 @@ test.describe('desktop', () => {
       await open(page, `/${path}`);
       const { cam, vp } = await page.evaluate(() => ({ cam: window.__fw.camera(), vp: window.__fw.viewport() }));
       // The opened cell's 10px lift and 2px of outline end exactly at the column.
-      expect(Math.abs(cam.cx + vp.radius * cam.scale + 12 - vp.width), path).toBeLessThanOrEqual(1);
+      expect(Math.abs(cam.cx + vp.radius * cam.scale + 12 - ((vp.left ?? 0) + vp.width)), path).toBeLessThanOrEqual(1);
     }
   });
 
@@ -1012,7 +1012,9 @@ test.describe('v2.2: the wheel under the column', () => {
     const app = await box(page, '#app');
     const rem = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).fontSize));
     expect(edge, `${label}: the opened word ends at the aim width`).toBeLessThanOrEqual(aim + 0.5);
-    expect(aim + 1.5 * rem, `${label}: 1.5rem before the card`).toBeLessThanOrEqual(card.x + 1);
+    // Spec 2026-12-10 §4: the space ends 1.5rem before the card, measured to the resting wheel's drawn edge, which is
+    // 8 px inside it.
+    expect(aim + 1.5 * rem - 8, `${label}: 1.5rem before the card`).toBeLessThanOrEqual(card.x + 1);
     expect(Math.abs((await box(page, '#stage')).width - app.width), `${label}: the stage is the whole app`).toBeLessThanOrEqual(1);
     expect(Math.abs(vp.drawWidth - app.width), `${label}: the canvas is the whole app`).toBeLessThanOrEqual(1);
   }
@@ -1105,7 +1107,7 @@ test.describe('v2.2: the wheel under the column', () => {
     const toolbar = await box(page, 'fw-toolbar');
     const R = vp.radius * cam.scale;
     for (let y = toolbar.y + toolbar.height + 6; y < card.y - 6; y += 2) {
-      for (let x = vp.width + 24; x < card.x + card.width; x += 2) {
+      for (let x = (vp.left ?? 0) + vp.width + 24; x < card.x + card.width; x += 2) {
         const r = Math.hypot(x - cam.cx, y - cam.cy) / R;
         if (r > 0.66 && r < 0.96) return { x, y };
       }

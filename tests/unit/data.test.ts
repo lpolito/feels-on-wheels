@@ -98,6 +98,14 @@ describe('validation', () => {
     expect(locale.wheels['emoji']!.backTo).toBeUndefined();
   });
 
+  test("an emoji wheel needs its own preview alt text, since its images show emoji, not wedges (emoji previews spec); other wheels use the page's", () => {
+    const broken = structuredClone(locale);
+    delete broken.wheels['emoji']!.imageAlt;
+    expect(() => validateLocale(broken, feelings, wheels)).toThrow(DataError);
+    expect(locale.wheels['body']!.imageAlt).toBeUndefined();
+    expect(() => validateLocale(locale, feelings, wheels)).not.toThrow();
+  });
+
   test('validateWheel: on an emoji wheel, every feeling needs an emoji, and none repeats under one core; different cores may share one', () => {
     const emoji = wheels.find((w) => w.id === 'emoji')!;
     expect(() => validateWheel(structuredClone(emoji), feelings, ids())).not.toThrow();

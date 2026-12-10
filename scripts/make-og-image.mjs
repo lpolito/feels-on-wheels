@@ -248,8 +248,13 @@ const emojiFont = await tab.evaluate(async ({ texts, face, box, alpha, measure }
       }
     }
   }
-  return { width, rise: top < 0 ? 0 : (box / 2 - (top + bottom) / 2) / measure };
-}, { texts: emojiTexts, face: RISE_FACE, box: RISE_BOX, alpha: RISE_ALPHA, measure: MEASURE_PX });
+  return { width, face: g.measureText(face).width / measure, rise: top < 0 ? 0 : (box / 2 - (top + bottom) / 2) / measure };
+}, { texts: emojiTexts.concat(RISE_FACE), face: RISE_FACE, box: RISE_BOX, alpha: RISE_ALPHA, measure: MEASURE_PX });
+// A joined emoji (❤️‍🩹) Noto doesn't join draws as its parts, wider than one picture: each emoji must be as wide as
+// the emoji people see in it (grapheme clusters), so 😭😭 is two and ❤️‍🩹 is one.
+const graphemes = new Intl.Segmenter('en', { granularity: 'grapheme' });
+const unjoined = emojiTexts.filter((t) => Math.abs(emojiFont.width[t] - [...graphemes.segment(t)].length * emojiFont.face) > 0.05 * emojiFont.face);
+if (unjoined.length) throw new Error(`Noto Color Emoji draws these as more than one picture: ${unjoined.join(' ')}`);
 
 const outDir = new URL('../public/og/', import.meta.url);
 rmSync(outDir, { recursive: true, force: true });

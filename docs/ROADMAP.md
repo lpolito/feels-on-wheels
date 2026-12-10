@@ -37,6 +37,7 @@ Each change is used before the next one is designed. When Lucas picks an idea to
 | One-line labels: labels never wrap, so nothing jumps while a word opens; Throat/mouth and Head/face | Shipped 2026-12-02 | [spec](superpowers/specs/2026-12-02-feels-on-wheels-one-line-labels-design.md), [plan](superpowers/plans/2026-12-02-feels-on-wheels-one-line-labels.md), [changes](superpowers/specs/2026-12-02-feels-on-wheels-one-line-labels-changes.md) |
 | <a id="emoji-wheel"></a>Emoji wheel: a third wheel with the device's own emoji in place of words, for the words people commonly send an emoji for, each with a soft glow, and a card that stays on it | Shipped 2026-12-03 | [spec](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md), [plan](superpowers/plans/2026-12-03-feels-on-wheels-emoji-wheel.md), [third-ring plan](superpowers/plans/2026-12-03-feels-on-wheels-emoji-third-ring.md), [changes](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md), [research](https://github.com/lpolito/feels-on-wheels/blob/9f3d0e95dfb8050fb42334b8fd62c109ea41010b/docs/emoji-use-research.md) |
 | Emoji wheel link previews with the emoji on them: the wheel's own cells, each with its emoji in Noto's artwork, the core's emoji big | Shipped 2026-12-10 | [spec](superpowers/specs/2026-12-10-feels-on-wheels-emoji-previews-design.md), [plan](superpowers/plans/2026-12-10-feels-on-wheels-emoji-previews.md) |
+| <a id="the-wheel-switch-as-real-links"></a><a id="page-titles-without-wheel"></a><a id="the-start-message-beside-the-wheel-on-wide-screens"></a>A tagline with the emoji wheel, page titles without "wheel", the wheel switch as real links, and the start message beside the wheel with one even space around them | In progress | [spec](superpowers/specs/2026-12-10-feels-on-wheels-tagline-switch-links-wide-layout-design.md) |
 
 ## Ideas
 
@@ -51,11 +52,8 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
 | ["Did you mean" on not found](#did-you-mean-on-not-found) | URLs, routing and hosting | Idea |
 | [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Idea |
-| [The wheel switch as real links](#the-wheel-switch-as-real-links) | URLs, routing and hosting | Idea |
-| [Page titles without "wheel"](#page-titles-without-wheel) | URLs, routing and hosting | Idea |
 | [Emoji in the emoji wheel's addresses](#emoji-in-the-emoji-wheels-addresses) | URLs, routing and hosting | Idea |
 | [Spin by grabbing the wheel](#spin-by-grabbing-the-wheel) | [Layout and touch](#layout-and-touch) | Idea |
-| [The start message beside the wheel on wide screens](#the-start-message-beside-the-wheel-on-wide-screens) | Layout and touch | Idea |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
 These are what Lucas asked for. Each idea's brainstorm starts here. The sources named below are described in [reference/](reference/README.md).
@@ -125,17 +123,6 @@ What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheel
 - To decide when designing: stable English slugs in every language (`/es/happy/…`) or translated ones (`/es/feliz/…`). The URL shape (a `/es/` prefix, English unprefixed) is set by the [URL redesign spec](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md) §9.
 - The link preview's alt text lowercases the wheel's name in code (`src/og.ts`: "the feelings wheel"), which is wrong for languages that capitalize nouns, such as German. To decide when designing: a separate lowercase name per wheel in the locale, or alt text written whole per wheel. A wheel can already have its own alt text (`imageAlt` in its locale text, which the emoji wheel uses), but it still fills in the lowercased name.
 
-#### The wheel switch as real links
-
-- Lucas, 2026-12-03: he wants to Command-click a wheel in the switch to open it in a new tab, and can't, since its options are buttons.
-- Each wheel has its own address (`/`, `/body`, `/emoji`), so the options could be links to them, with a plain click switching in place as today and any other click (new tab, Copy Link) left to the browser, as the card's links already do ([keys and focus spec](superpowers/specs/2026-11-14-feels-on-wheels-keys-and-focus-design.md)).
-- To decide when designing: how a group of links still reads as a switch to screen readers (today it's a group of buttons with the current one pressed), what the sliding pill and arrow keys do with links, and whether a link opens the wheel at rest or at the word you're on.
-
-#### Page titles without "wheel"
-
-- Lucas, 2026-12-03: the body wheel's page title should say "Body sensations", not "Body sensations wheel". The emoji wheel's already says "Emojis" ([changes](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md)).
-- A wheel's `title` in the locale sets its page title apart from its `name`, which still names it in the link preview's alt text ("the body sensations wheel") and in what screen readers hear when the wheel changes. So this is `"title": "Body sensations"` in `wheels.body`, and the tests that check the title.
-
 #### Emoji in the emoji wheel's addresses
 
 - Lucas, 2026-12-08: explore using the emoji themselves in the emoji wheel's addresses, such as `/emoji/😃/🤯/🤩` in place of `/emoji/happy/amazed/impressed`.
@@ -155,12 +142,6 @@ What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheel
 - Today a drag spins the wheel from anywhere on the stage (v1.3 [§3.5](superpowers/specs/2026-11-07-feelings-wheel-v1.3-design.md)), and since v2.2 from the column beside the card too ([§3.1](superpowers/specs/2026-11-08-feelings-wheel-v2.2-design.md)). The grab cursor already shows only over the wheel's disc.
 - Meets the known issue [Going back on phones](#navigation): swiping back doesn't work anywhere on the page.
 - To decide when designing: what a pinch or scroll off the wheel does, whether a tap off the wheel still closes or clears, and how much is left to swipe on a phone, where the zoomed wheel fills most of the screen.
-
-#### The start message beside the wheel on wide screens
-
-- Lucas, 2026-12-03: on a computer with the window maximized, the "How are you feeling?" message is too far from the wheel. A maximum width for the layout, or for the message, would keep it close beside the wheel, as in a screenshot he shared with the message just right of the wheel's edge.
-- Today on a computer the message sits in the column on the right, and the whole wheel is centered in the space left of it (v2.2 [§3.1](superpowers/specs/2026-11-08-feelings-wheel-v2.2-design.md)), so the gap grows with the window.
-- To decide when designing: whether the column moves in toward the wheel or the whole layout gets a maximum width, whether the card follows the message, and how it looks on a very wide screen.
 
 ### Tests
 
@@ -232,6 +213,11 @@ The app is called **Feels on Wheels** (decided 2026-11-09). Going public happens
 - **Draft text for Lucas to edit:** the body wheel's preview description ("Start from what you notice in your body to find the word for what you feel.") is a draft, and it's shorter than the 100 to 160 characters the home description uses.
 - **Let search engines in:** set `indexable: true` in `site.config.ts` (removes `noindex`), deploy, and re-check the link previews.
   - Decide first whether the preview links should say `noindex` once the domain is indexable, since they serve the same pages. (The `workers.dev` address is off since 2026-12-02.)
+- **Check how search engines see every address.** Lucas, 2026-12-10. What's done: every real address gets its own title, description, canonical URL and link preview from the Worker ([URL redesign](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md)), not found is a real 404, and the sitemap lists all 413 addresses. What hasn't been thought through:
+  - **The wheel's pages have no words or links in their HTML.** Words appear only once JavaScript draws the wheel and builds its tree, and the tree has no links, so search engines find a word mostly through the sitemap and the card's links. Google runs JavaScript; Bing and others do so less reliably.
+  - **The emoji wheel's pages duplicate the feelings wheel's.** Its 70 addresses have the same titles and descriptions as the matching feelings-wheel addresses, and each is its own canonical URL. The same goes, by design, for a word in two places on one wheel (URL redesign §1); whether that holds up for search is worth checking too.
+  - **The body wheel's descriptions are one sentence each, with only the name filled in** (`titles.sensationDescription` and `titles.areaDescription`), and every word's title is just the word ("Amazed · Feels on Wheels"), while people search for "feelings wheel" or what a word means.
+  - To decide when designing: whether word pages get their definition and links in the HTML from the Worker, which address is canonical for a word on more than one wheel or in more than one place, and what titles and descriptions say.
 - **Optional, after letting search engines in:** add the site to Google Search Console and Bing Webmaster Tools and submit the sitemap.
 - **Add the icon to lucaspolito.dev**, linking the domain, not github.io. Follow `docs/website-icon/README.md`. Chosen 2026-11-09: the app icon's silhouette, gray like the site's other icons; on hover it takes the wheel's six colors and spins once, settling.
 - **Known issues and ideas:** decide which to finish before announcing it. Help adding it to the home screen and a dark home-screen icon were dropped (2026-11-15).

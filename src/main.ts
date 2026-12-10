@@ -133,14 +133,16 @@ function measure(): { vp: Viewport; opts: CameraOpts } {
   const remPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   // Spec v2.1 §6.1: the one portrait rule, matching the stylesheet's container query.
   const portrait = isPortrait(whole);
+  // v2.2.1: the app's left padding is env(safe-area-inset-left), a sideways phone's notch; the wheel's space starts after
+  // it (spec 2026-12-10).
+  const left = Number.parseFloat(getComputedStyle(app).paddingLeft) || 0;
   // Spec v2.2 §3.1–§3.2: the canvas is the whole stage; sideways, the camera aims left of the card itself, so a
   // safe-area inset that pushes the card left can't cover the opened word.
-  const width = portrait ? box.width : Math.max(float.getBoundingClientRect().left - box.left - CARD_GAP_REM * remPx, 1);
+  const right = portrait ? box.width : float.getBoundingClientRect().left - box.left - CARD_GAP_REM * remPx;
+  const width = Math.max(right - left, 1);
   const { height } = box;
-  const vp = { width, height, radius: Math.max(Math.min(width, height) / 2 - 8, 1), drawWidth: box.width };
-  // v2.2.1: the app's left padding is env(safe-area-inset-left), a sideways phone's notch; the camera keeps clear of it.
-  const insetLeft = Number.parseFloat(getComputedStyle(app).paddingLeft) || 0;
-  return { vp, opts: { remPx, portrait, rest: restView(shared.outerArc, vp, whole), openedY: null, insetLeft, sideCoreWidth: shared.coreWidth } };
+  const vp = { left, width, height, radius: Math.max(Math.min(width, height) / 2 - 8, 1), drawWidth: box.width };
+  return { vp, opts: { remPx, portrait, rest: restView(shared.outerArc, vp, whole), openedY: null, sideCoreWidth: shared.coreWidth } };
 }
 
 let vp!: Viewport;
@@ -686,7 +688,7 @@ function remeasure(onlyIfChanged: boolean): void {
   const next = measure();
   if (onlyIfChanged && next.vp.width === vp.width && next.vp.height === vp.height && drawWidthOf(next.vp) === drawWidthOf(vp)
     && next.opts.remPx === opts.remPx && next.opts.portrait === opts.portrait && next.opts.rest === opts.rest
-    && next.opts.insetLeft === opts.insetLeft) return;
+    && next.vp.left === vp.left) return;
   ({ vp, opts } = next);
   renderer.resize(drawWidthOf(vp), vp.height, devicePixelRatio || 1);
   // The card's cap depends on --opened-half, and the opened word's place on the card: set both before the camera.

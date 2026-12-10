@@ -16,8 +16,6 @@ export interface CameraOpts {
   rest: RestView;
   /** Portrait ring views: the stage y (CSS px) for the opened word's center (spec v1.3 §4.2); null centers it. */
   openedY: number | null;
-  /** v2.2.1: the left safe-area inset (a sideways phone's notch); the ring view's 1rem left margin starts after it. */
-  insetLeft?: number;
   /**
    * Known-issues spec §3: in the side layout (`rest: 'side'`), the core ring's cell width (radians) for every wheel:
    * `SharedSizes.coreWidth`, so both wheels rest, and open a core word, at the same zoom.
@@ -70,8 +68,11 @@ function typicalWidth(layout: Layout, ring: number): number {
 
 const ringMid = (layout: Layout, ring: number): number => (layout.rings[ring]!.inner + layout.rings[ring]!.outer) / 2;
 
+/** Spec 2026-12-10: every camera here works inside the wheel's space and is shifted by its `left` once, on return. */
+const shifted = (cam: Camera, vp: Viewport): Camera => ({ ...cam, cx: cam.cx + (vp.left ?? 0) });
+
 export function overviewCamera(vp: Viewport, rotation: number): Camera {
-  return { scale: 1, rotation, cx: vp.width / 2, cy: vp.height / 2 };
+  return shifted({ scale: 1, rotation, cx: vp.width / 2, cy: vp.height / 2 }, vp);
 }
 
 /** The half-wheel's outer edge reaches this fraction of the stage width. */
@@ -79,7 +80,7 @@ const HALF_REACH = 0.95;
 
 /** The whole-wheel resting camera for `o.rest`: centered in the stage, the half-wheel, or the side view. */
 export function wheelCamera(layout: Layout, vp: Viewport, rotation: number, o: CameraOpts): Camera {
-  if (o.rest === 'half') return { scale: (HALF_REACH * vp.width) / vp.radius, rotation, cx: 0, cy: vp.height / 2 };
+  if (o.rest === 'half') return shifted({ scale: (HALF_REACH * vp.width) / vp.radius, rotation, cx: 0, cy: vp.height / 2 }, vp);
   // Spec v2.1 §6.2: the core ring view, with nothing selected.
   if (o.rest === 'side') return ringFocusCamera(layout, 0, vp, rotation, { ...o, openedY: null });
   return overviewCamera(vp, rotation);
@@ -124,7 +125,9 @@ function ownScale(layout: Layout, ring: number, vp: Viewport, o: CameraOpts): { 
   const rMid = ringMid(layout, ring);
   const width = ring === 0 && o.rest === 'side' ? o.sideCoreWidth : typicalWidth(layout, ring);
   const arcAtScale1 = width * rMid * vp.radius;
-  const bandClamp = (MAX_BAND_FRACTION * vp.width) / ((r.outer - r.inner) * vp.radius);
+  // The band's share of the screen left of the card, counted from the canvas's left edge: the notch strip and the side
+  // margin show the wheel too (spec 2026-12-10).
+  const bandClamp = (MAX_BAND_FRACTION * ((vp.left ?? 0) + vp.width)) / ((r.outer - r.inner) * vp.radius);
   const want = Math.max(
     Math.min((TARGET_SEGMENT_REM * o.remPx) / arcAtScale1, bandClamp),
     MIN_TARGET_PX / arcAtScale1,
@@ -136,7 +139,7 @@ function ownScale(layout: Layout, ring: number, vp: Viewport, o: CameraOpts): { 
   const band = (r.outer - r.inner) * vp.radius;
   const fit = o.portrait
     ? (vp.width - 2 * o.remPx - 2 * (LIFT_RADIAL_PX + OUTLINE_OUTSIDE_PX)) / band
-    : (vp.width - (o.insetLeft ?? 0) - o.remPx - 2 * LIFT_RADIAL_PX - OUTLINE_OUTSIDE_PX) / band;
+    : (vp.width - o.remPx - 2 * LIFT_RADIAL_PX - OUTLINE_OUTSIDE_PX) / band;
   // Known issues, round two: on the portrait half-wheel, the core view is the rest view moved up, so it never zooms
   // out from it (an upright iPad would otherwise leave its right side empty).
   const restScale = o.portrait && ring === 0 && o.rest === 'half' ? (HALF_REACH * vp.width) / vp.radius : 0;
@@ -168,7 +171,7 @@ function ringScale(layout: Layout, ring: number, vp: Viewport, o: CameraOpts): n
   // A middle word's view keeps the whole core ring on screen, 1rem after the notch; the wheel meets the aim width on the
   // right (Lucas, 2026-11-18, a sideways iPad). But it always zooms in at least MIN_STEP from the core word's own view,
   // never past its own fitted target (Lucas, 2026-11-19: small windows would otherwise zoom out).
-  const keepCore = (vp.width - LIFT_RADIAL_PX - OUTLINE_OUTSIDE_PX - (o.insetLeft ?? 0) - o.remPx)
+  const keepCore = (vp.width - LIFT_RADIAL_PX - OUTLINE_OUTSIDE_PX - o.remPx)
     / ((1 - layout.rings[0]!.inner) * vp.radius);
   const core = ownScale(layout, 0, vp, o);
   const step = Math.min(MIN_STEP * Math.max(core.fitted, core.floor), own.fitted);
@@ -182,15 +185,16 @@ export function ringFocusCamera(layout: Layout, ring: number, vp: Viewport, rota
   const R = vp.radius * scale;
   // Spec v1.2 §4.1–§4.2: phones center the ring's middle; elsewhere the wheel meets the stage's right edge (the
   // card's column) — its outer edge plus the opened cell's lift and outline, so an opened outer word isn't clipped —
-  // unless that would start the opened cell (with its lift) within 1rem of the left — of the notch, if any (v2.2.1).
+  // unless that would start the opened cell (with its lift) within 1rem of the space's left edge, which is past the
+  // notch, if any (v2.2.1, spec 2026-12-10).
   // Known issues, round two (Lucas, 2026-11-18): on the portrait half-wheel, a core word keeps the rest view's
   // horizontal position (the wheel's center on the left edge), so the whole wedge stays in view.
-  const leftClear = (o.insetLeft ?? 0) + o.remPx - (r.inner * R - LIFT_RADIAL_PX);
+  const leftClear = o.remPx - (r.inner * R - LIFT_RADIAL_PX);
   const cx = o.portrait
     ? ring === 0 && o.rest === 'half' ? Math.max(0, leftClear) : 0.5 * vp.width - rMid * R
     : Math.max(vp.width - (R + LIFT_RADIAL_PX + OUTLINE_OUTSIDE_PX), leftClear);
   const cy = o.portrait && o.openedY !== null ? o.openedY : vp.height / 2;
-  return { scale, rotation, cx, cy };
+  return shifted({ scale, rotation, cx, cy }, vp);
 }
 
 /**

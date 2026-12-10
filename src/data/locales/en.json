@@ -812,6 +812,7 @@
     "body": {
       "switch": "Body",
       "name": "Body sensations wheel",
+      "title": "Body sensations",
       "hintTitle": "What do you notice in your body?",
       "hintTouch": "Tap, spin, or zoom to explore, or {link}.",
       "hintPointer": "Click, spin, zoom, or use the arrow keys to explore, or {link}.",
@@ -832,7 +833,7 @@
   },
   "titles": {
     "home": "Feels on Wheels: find the word for what you feel",
-    "homeDescription": "A free feelings wheel and body sensations wheel that helps you find the word for what you feel. Fast, accessible, and works offline.",
+    "homeDescription": "A free feelings wheel to find the word for what you feel, starting from a feeling, your body, or an emoji. Fast, accessible, and works offline.",
     "about": "About Feels on Wheels",
     "aboutDescription": "What Feels on Wheels is for, how to use it, the feelings wheels it draws on, and how to help translate it into your language.",
     "route": "{name} · Feels on Wheels",
@@ -851,7 +852,7 @@
     "noscript": "Feels on Wheels needs JavaScript to draw the wheel. [About Feels on Wheels]({about})",
     "about": {
       "heading": "Feels on Wheels",
-      "summary": "A free feelings wheel and body sensations wheel, to help you find the word for what you feel.",
+      "summary": "A free feelings wheel, to help you find the word for what you feel, starting from a feeling, your body, or an emoji.",
       "back": "Back to the wheel",
       "newTab": "(opens in a new tab)",
       "sections": [

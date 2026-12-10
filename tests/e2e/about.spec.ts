@@ -40,7 +40,7 @@ test('from a word on the body wheel, Start over then About: "Back to the wheel" 
   await idle(page);
   expect(await page.evaluate(() => window.__fw.wheel())).toBe('body');
   expect((await state(page)).selected).toBeNull();
-  await expect(page).toHaveTitle('Body sensations wheel · Feels on Wheels');
+  await expect(page).toHaveTitle('Body sensations · Feels on Wheels');
   expect(await page.evaluate(() => history.length)).toBe(entries);
   await expect(aboutLink(page)).toBeFocused();
   await expect(page.locator('#about')).toBeHidden();

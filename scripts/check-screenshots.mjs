@@ -7,8 +7,8 @@ import { join } from 'node:path';
 
 const ROOT = 'test-results/chromatic-archives';
 const ARCHIVE = join(ROOT, 'archive');
-/** Screens spec: 19 devices × 6 wheel screens + About and not found on 3 devices each. */
-const EXPECTED = 120;
+/** 19 devices × 9 wheel screens (the screens spec's 6, and 3 for the emoji wheel) + About and not found on 3 devices each. */
+const EXPECTED = 177;
 
 const problems = [];
 

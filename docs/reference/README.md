@@ -48,6 +48,49 @@ Notes on the outside sources this project draws on: what each one is, who made i
 | Baron-Cohen and others, children's feeling words | Opinionated feelings wheel: the cores' labels | [baron-cohen-emotion-vocabulary.md](baron-cohen-emotion-vocabulary.md) |
 | Small World of Words (De Deyne and others) | Opinionated feelings wheel: word links; the synonym flag | [small-world-of-words.md](small-world-of-words.md) |
 | Google Books Ngram | Opinionated feelings wheel: usage counts | [google-books-ngram.md](google-books-ngram.md) |
+| Unicode CLDR emoji names and keywords | Emoji wheel: what each emoji reads as | [unicode-cldr-emoji-annotations.md](unicode-cldr-emoji-annotations.md) |
+| EmoTag1200 (Shoeb and de Melo) | Emoji wheel: which emotions people link to an emoji | [emotag1200.md](emotag1200.md) |
+| Emojipedia | Emoji wheel: how people commonly use each emoji | [emojipedia.md](emojipedia.md) |
+| Dictionary.com's emoji dictionary | Emoji wheel: how people commonly use each emoji | [dictionary-com-emoji.md](dictionary-com-emoji.md) |
+| LEED (Rodrigues and others) | Emoji wheel: what people say an emoji means | [leed-emoji-norms.md](leed-emoji-norms.md) |
+| Emoji-Dis (Ferré and others) | Emoji wheel: which emotions people link to a face | [emoji-dis.md](emoji-dis.md) |
+| The Multidimensional Lexicon of Emojis (Godard and Holtzman) | Emoji wheel: which emotions go with an emoji in use | [multidimensional-lexicon-of-emojis.md](multidimensional-lexicon-of-emojis.md) |
+| Kralj Novak and others, Emoji Sentiment Ranking | Emoji use research | [kralj-novak-emoji-sentiment-ranking.md](kralj-novak-emoji-sentiment-ranking.md) |
+| Felbo and others, DeepMoji | Emoji use research | [felbo-deepmoji.md](felbo-deepmoji.md) |
+| Unicode's emoji frequency ranking | Emoji use research | [unicode-emoji-frequency.md](unicode-emoji-frequency.md) |
+| Apple's 2017 emoji counts | Emoji use research | [apple-emoji-usage-2017.md](apple-emoji-usage-2017.md) |
+| Emojitracker (Rothenberg; Emojipedia) | Emoji use research | [emojitracker.md](emojitracker.md) |
+| Emojipedia's analyses of emoji on Twitter | Emoji use research | [emojipedia-usage-analyses.md](emojipedia-usage-analyses.md) |
+| SwiftKey Emoji Report | Emoji use research | [swiftkey-emoji-report.md](swiftkey-emoji-report.md) |
+| Lu and others, emoji on a smartphone keyboard | Emoji use research | [lu-kika-emoji-usage.md](lu-kika-emoji-usage.md) |
+| Barbieri and others, emoji across languages | Emoji use research | [barbieri-emoji-semantics-across-languages.md](barbieri-emoji-semantics-across-languages.md) |
+| Xu, Manrique and Pereira Nunes, emoji in mourning tweets | Emoji use research | [xu-mourning-emoji-twitter.md](xu-mourning-emoji-twitter.md) |
+| Christina Siever, emoji in mourning | Emoji use research | [siever-mourning-emoji.md](siever-mourning-emoji.md) |
+| Koch, Romero and Stachl, WhatsApp by age | Emoji use research | [koch-whatsapp-age-gender.md](koch-whatsapp-age-gender.md) |
+| Palacios Martínez and Núñez Pertejo, emoji by age on Twitter/X | Emoji use research | [palacios-nunez-emoji-age-twitter.md](palacios-nunez-emoji-age-twitter.md) |
+| Cramer, de Juan and Tetreault, what senders meant | Emoji use research | [cramer-sender-emoji-functions.md](cramer-sender-emoji-functions.md) |
+| Miller and others, how much people disagree about emoji | Emoji use research | [miller-emoji-misinterpretation.md](miller-emoji-misinterpretation.md) |
+| Herring and Dainas, emoji by age and gender | Emoji use research | [herring-dainas-emoji-age-gender.md](herring-dainas-emoji-age-gender.md) |
+| Zhukova and Herring, emoji by generation | Emoji use research | [zhukova-herring-emoji-generations.md](zhukova-herring-emoji-generations.md) |
+| Was and Hamrick, 105 emoji in young adults' words | Emoji use research | [was-hamrick-emoji-interpretations.md](was-hamrick-emoji-interpretations.md) |
+| Jaeger and others, 33 face emoji | Emoji use research | [jaeger-facial-emoji-meanings.md](jaeger-facial-emoji-meanings.md) |
+| Chen and others, emoji comprehension by age | Emoji use research | [chen-emoji-comprehension-age.md](chen-emoji-comprehension-age.md) |
+| Boutet and others, emoji across the adult lifespan | Emoji use research | [boutet-emoji-older-adults.md](boutet-emoji-older-adults.md) |
+| Adobe's emoji trend reports | Emoji use research | [adobe-emoji-trend-reports.md](adobe-emoji-trend-reports.md) |
+| Minich, Kerr and Moreno, teenagers' emoji | Emoji use research | [minich-adolescent-emoji-focus-groups.md](minich-adolescent-emoji-focus-groups.md) |
+| Katherine Gallo, children's feeling words and emoji | Emoji use research | [gallo-children-emoji-food.md](gallo-children-emoji-food.md) |
+| Verheijen and Mauro, children's and adults' emoji | Emoji use research | [verheijen-mauro-children-emoji.md](verheijen-mauro-children-emoji.md) |
+| Sick and others, emoji meanings for children aged 9 to 13 | Emoji use research | [sick-preadolescent-emoji-meanings.md](sick-preadolescent-emoji-meanings.md) |
+| Bisagno and others, early adolescents reading face emoji | Emoji use research | [bisagno-adolescent-emoji-comprehension.md](bisagno-adolescent-emoji-comprehension.md) |
+| Wu, Zhang and Zhang, WeChat emoji by generation | Emoji use research | [wu-wechat-emoji-generations.md](wu-wechat-emoji-generations.md) |
+| Scheffler and Nenchev, face emoji norms | Emoji use research | [scheffler-nenchev-face-emoji-norms.md](scheffler-nenchev-face-emoji-norms.md) |
+| Emoji-SP (Ferré and others) | Emoji use research | [ferre-emoji-sp.md](ferre-emoji-sp.md) |
+| Kutsuzawa and others, face emoji by age | Emoji use research | [kutsuzawa-facial-emoji-age.md](kutsuzawa-facial-emoji-age.md) |
+| Jones and others, face emoji by sex | Emoji use research | [jones-emoji-sex-differences.md](jones-emoji-sex-differences.md) |
+| Brittany Ferdinands, emoji across generations (The Conversation) | Emoji use research | [ferdinands-emoji-confusion.md](ferdinands-emoji-confusion.md) |
+| Thomson, Kluftinger, and Wentland, emoji in sexual messages | Emoji use research | [thomson-sexual-emoji.md](thomson-sexual-emoji.md) |
+| Franco and Fugate, emoji faces chosen for emotion words | Emoji use research | [franco-fugate-emoji-face-renderings.md](franco-fugate-emoji-face-renderings.md) |
+| Facebook Research, how people laugh in posts | Emoji use research | [facebook-research-laughter.md](facebook-research-laughter.md) |
 
 ## Adding a source
 
@@ -105,3 +148,46 @@ Every source the app's content draws on, credited here and in the root README's 
 - **Baron-Cohen, Golan, Wheelwright, Granader and Hill**, "Emotion word comprehension from 4 to 16 years old", *Frontiers in Evolutionary Neuroscience*, 2010 ([note](baron-cohen-emotion-vocabulary.md)): which feeling words children know.
 - **De Deyne, Navarro, Perfors, Brysbaert and Storms**, "The 'Small World of Words' English word association norms", *Behavior Research Methods*, 2019 ([note](small-world-of-words.md)): which words people link.
 - **Google Books Ngram** ([note](google-books-ngram.md)): how often people write a phrase.
+- **Unicode Consortium**, Unicode CLDR emoji annotations (English names and keywords) ([note](unicode-cldr-emoji-annotations.md)): what each emoji reads as, for the emoji wheel.
+- **Abu Awal Md Shoeb and Gerard de Melo**, "EmoTag1200: Understanding the Association between Emojis and Emotions", *EMNLP*, 2020 ([note](emotag1200.md)): which emotions people link to an emoji, for the emoji wheel.
+- **Emojipedia**, emoji reference pages ([note](emojipedia.md)): how people commonly use each emoji, for the emoji wheel.
+- **Dictionary.com**, emoji dictionary ([note](dictionary-com-emoji.md)): how people commonly use each emoji, for the emoji wheel.
+- **Rodrigues, Prada, Gaspar, Garrido, and Lopes**, "Lisbon Emoji and Emoticon Database (LEED)", *Behavior Research Methods*, 2018 ([note](leed-emoji-norms.md)): what people say an emoji means, for the emoji wheel.
+- **Ferré, Haro, Pérez-Sánchez, and Hinojosa**, "Emoji-Dis: A dataset of emojis characterised in 13 discrete emotions", *Scientific Data*, 2025 ([note](emoji-dis.md)): which emotions people link to a face, for the emoji wheel.
+- **Rebecca Godard and Susan Holtzman**, "The Multidimensional Lexicon of Emojis", *Frontiers in Psychology*, 2022 ([note](multidimensional-lexicon-of-emojis.md)): which emotions go with an emoji in use, for the emoji wheel.
+- **Petra Kralj Novak, Jasmina Smailović, Borut Sluban, and Igor Mozetič**, "Sentiment of Emojis", *PLOS ONE*, 2015 ([note](kralj-novak-emoji-sentiment-ranking.md)): how pleasant the tweets are that carry an emoji, for the emoji use research.
+- **Felbo, Mislove, Søgaard, Rahwan, and Lehmann**, "Using millions of emoji occurrences to learn any-domain representations for detecting sentiment, emotion and sarcasm", *EMNLP*, 2017 ([note](felbo-deepmoji.md)): which emoji are sent on similar sentences, for the emoji use research.
+- **Unicode Consortium**, emoji frequency rankings, 2019 and 2021 ([note](unicode-emoji-frequency.md)): how often each emoji is sent, for the emoji use research.
+- **Apple Differential Privacy Team**, "Learning with Privacy at Scale", 2017 ([note](apple-emoji-usage-2017.md)): the most used emoji in US English, for the emoji use research.
+- **Matthew Rothenberg and Emojipedia**, Emojitracker ([note](emojitracker.md)): live counts of emoji use, for the emoji use research.
+- **Emojipedia**, analyses of emoji on Twitter ([note](emojipedia-usage-analyses.md)): how emoji use changes over time, for the emoji use research.
+- **SwiftKey**, "SwiftKey Emoji Report", 2015 ([note](swiftkey-emoji-report.md)): which kinds of emoji people type, for the emoji use research.
+- **Lu, Ai, Liu, Li, Wang, Huang, and Mei**, "Learning from the Ubiquitous Language", *UbiComp*, 2016 ([note](lu-kika-emoji-usage.md)): emoji use across countries, for the emoji use research.
+- **Barbieri, Kruszewski, Ronzano, and Saggion**, "How Cosmopolitan Are Emojis?", *ACM Multimedia*, 2016 ([note](barbieri-emoji-semantics-across-languages.md)): emoji meaning across languages, for the emoji use research.
+- **Xu, Manrique, and Pereira Nunes**, "RIP Emojis and Words to Contextualize Mourning on Twitter", *ACM Hypertext*, 2021 ([note](xu-mourning-emoji-twitter.md)): emoji in mourning, for the emoji use research.
+- **Christina Margrit Siever**, "Emojis in the Context of Digital Mourning", *IMAGE*, 2023 ([note](siever-mourning-emoji.md)): emoji in mourning, for the emoji use research.
+- **Timo K. Koch, Peter Romero, and Clemens Stachl**, "Age and gender in language, emoji, and emoticon usage in instant messages", *Computers in Human Behavior*, 2022 ([note](koch-whatsapp-age-gender.md)): emoji use by age, for the emoji use research.
+- **Ignacio M. Palacios Martínez and Paloma Núñez Pertejo**, "The Use of Emoji Across Age Groups", *Complutense Journal of English Studies*, 2025 ([note](palacios-nunez-emoji-age-twitter.md)): emoji use by age, for the emoji use research.
+- **Henriette Cramer, Paloma de Juan, and Joel Tetreault**, "Sender-Intended Functions of Emojis in US Messaging", *MobileHCI*, 2016 ([note](cramer-sender-emoji-functions.md)): what senders meant by an emoji, for the emoji use research.
+- **Miller, Thebault-Spieker, Chang, Johnson, Terveen, and Hecht**, "'Blissfully Happy' or 'Ready to Fight'", *ICWSM*, 2016, and **Miller, Kluver, Thebault-Spieker, Terveen, and Hecht**, "Understanding Emoji Ambiguity in Context", *ICWSM*, 2017 ([note](miller-emoji-misinterpretation.md)): how much people disagree about an emoji, for the emoji use research.
+- **Susan C. Herring and Ashley R. Dainas**, "Gender and Age Influences on Interpretation of Emoji Functions", *ACM Transactions on Social Computing*, 2020 ([note](herring-dainas-emoji-age-gender.md)): how age changes emoji reading, for the emoji use research.
+- **Marina Zhukova and Susan C. Herring**, "Benign or Toxic?", *Language@Internet*, 2024 ([note](zhukova-herring-emoji-generations.md)): emoji reading by generation, for the emoji use research.
+- **Christopher A. Was and Phillip Hamrick**, "What Did They Mean by That? Young Adults' Interpretations of 105 Common Emojis", *Frontiers in Psychology*, 2021 ([note](was-hamrick-emoji-interpretations.md)): what emoji mean to young US adults, for the emoji use research.
+- **Jaeger, Roigard, Jin, Vidal, and Ares**, "Valence, arousal and sentiment meanings of 33 facial emoji", *Food Research International*, 2019 ([note](jaeger-facial-emoji-meanings.md)): what face emoji mean to US adults, for the emoji use research.
+- **Yihua Chen, Xingchen Yang, Hannah Howman, and Ruth Filik**, "Individual differences in emoji comprehension: Gender, age, and culture", *PLOS ONE*, 2024 ([note](chen-emoji-comprehension-age.md)): emoji reading by age, for the emoji use research.
+- **Boutet, Goulet-Pelletier, Sutera, and Meinhardt-Injac**, "Are older adults adapting to new forms of communication?", *Computers in Human Behavior Reports*, 2024 ([note](boutet-emoji-older-adults.md)): emoji use across the adult lifespan, for the emoji use research.
+- **Adobe**, U.S. and Global Emoji Trend Reports, 2021 and 2022 ([note](adobe-emoji-trend-reports.md)): what frequent emoji users say, by generation, for the emoji use research.
+- **Matt Minich, Bradley Kerr, and Megan Moreno**, "Adolescent Emoji Use in Text-Based Messaging", *JMIR Formative Research*, 2025 ([note](minich-adolescent-emoji-focus-groups.md)): how teenagers use emoji, for the emoji use research.
+- **Katherine Elizabeth Gallo**, "Understanding children's food-related emotions using words and emojis in the United States and Ghana", Kansas State University, 2016 ([note](gallo-children-emoji-food.md)): which emoji children choose, for the emoji use research.
+- **Lieke Verheijen and Tamara Mauro**, "Emoji use by children and adults", *Research in Corpus Linguistics*, 2025 ([note](verheijen-mauro-children-emoji.md)): children's emoji choices, for the emoji use research.
+- **Sick, Monteleone, Pierguidi, Ares, and Spinelli**, "The Meaning of Emoji to Describe Food Experiences in Pre-Adolescents", *Foods*, 2020, and **Sick and others**, *Food Quality and Preference*, 2023 ([note](sick-preadolescent-emoji-meanings.md)): what emoji mean to children, for the emoji use research.
+- **Bisagno, Pinetti, Lucarini, Basciano, and Cadamuro**, "Theory of mind predicts emoji comprehension in a sample of early adolescents", *Cyberpsychology*, 2025 ([note](bisagno-adolescent-emoji-comprehension.md)): how children read face emoji, for the emoji use research.
+- **Donghang Wu, Xinxiu Zhang, and Xinjia Zhang**, "Is there an intergenerational discrepancy in the comprehension and aesthetic preference regarding emoji usage?", *Frontiers in Psychology*, 2024 ([note](wu-wechat-emoji-generations.md)): emoji by generation in China, for the emoji use research.
+- **Tatjana Scheffler and Ivan Nenchev**, "Affective, semantic, frequency, and descriptive norms for 107 face emojis", *Behavior Research Methods*, 2024 ([note](scheffler-nenchev-face-emoji-norms.md)): face emoji meanings and counts, for the emoji use research.
+- **Ferré, Haro, Pérez-Sánchez, Moreno, and Hinojosa**, "Emoji-SP, the Spanish emoji database", *Behavior Research Methods*, 2023 ([note](ferre-emoji-sp.md)): ratings for 1,031 emoji, for the emoji use research.
+- **Kutsuzawa, Umemura, Eto, and Kobayashi**, "Classification of 74 facial emoji's emotional states on the valence-arousal axes", *Scientific Reports*, 2022, and "Age Differences in the Interpretation of Facial Emojis", *Frontiers in Psychology*, 2022 ([note](kutsuzawa-facial-emoji-age.md)): face emoji by age, for the emoji use research.
+- **Jones, Wurm, Norville, and Mullins**, "Sex differences in emoji use, familiarity, and valence", *Computers in Human Behavior*, 2020 ([note](jones-emoji-sex-differences.md)): face emoji ratings, for the emoji use research.
+- **Brittany Ferdinands**, "Thumbs up: good or passive aggressive?", *The Conversation*, 2025 ([note](ferdinands-emoji-confusion.md)): commentary on emoji across generations, for the emoji use research.
+- **Thomson, Kluftinger, and Wentland**, "Are you fluent in sexual emoji?", *Canadian Journal of Human Sexuality*, 2018 ([note](thomson-sexual-emoji.md)): emoji sent in sexual messages, for the emoji use research.
+- **Courtny L. Franco and Jennifer M. B. Fugate**, "Emoji Face Renderings: Exploring the Role Emoji Platform Differences have on Emotional Interpretation", *Journal of Nonverbal Behavior*, 2020 ([note](franco-fugate-emoji-face-renderings.md)): emoji faces young US adults pick for emotion words, for the emoji use research.
+- **Facebook Research**, "The Not-So-Universal Language of Laughter", 2015 ([note](facebook-research-laughter.md)): how people laughed in Facebook posts, typed and with emoji, for the emoji use research.

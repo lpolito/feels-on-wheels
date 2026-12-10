@@ -130,6 +130,25 @@ fw-wheel-switch button {
   transition: color 250ms ease-out;
 }
 fw-wheel-switch button[aria-pressed="true"] { color: var(--bg); font-weight: 600; }
+/*
+ * Each word button is as wide as its label in bold, pressed or not, so a press never resizes the switch: a hidden bold
+ * copy of the label sits under it with no height, and nothing reads it out.
+ */
+fw-wheel-switch button[data-label] { display: inline-grid; align-content: center; justify-items: center; }
+fw-wheel-switch button[data-label]::after {
+  content: attr(data-label);
+  content: attr(data-label) / "";
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+  pointer-events: none;
+}
+/*
+ * Emoji wheel changes: the emoji wheel's 😀 stands for the wheel by itself, so it's drawn larger than the words. It's
+ * never bold: an emoji has no bold, and Firefox draws a bold one wider, which would resize the switch.
+ */
+fw-wheel-switch button.fw-switch-symbol { font-size: 1.5rem; line-height: 1; font-weight: normal; }
 /* Spec v2.1 §4.1: the pressed fill is one highlight that slides to the pressed button (wheel-switch.ts measures it). */
 .fw-switch-thumb {
   position: absolute;
@@ -149,11 +168,21 @@ fw-wheel-switch[data-instant] :is(.fw-switch-thumb, button) { transition: none; 
   .fw-switch-thumb { background: Highlight; forced-color-adjust: none; }
   fw-wheel-switch button[aria-pressed="true"] { color: HighlightText; forced-color-adjust: none; }
 }
-/* Spec v2.1 §4.2: on the smallest phones, three options fit beside Start over's icon and the theme button. */
-@media (max-width: 359.98px) {
+/*
+ * Spec v2.1 §4.2: on the smallest phones, three options fit beside Start over's icon and the theme button. With the
+ * emoji wheel's third option it starts at 390 px, not 360 (emoji wheel changes), and tightens once more under 300 px
+ * (a folded Galaxy Fold, 280 px), every button keeping its 44 px height. Each word keeps room for its bold label (see
+ * above), so there the padding is 0.3rem.
+ */
+@media (max-width: 389.98px) {
   fw-wheel-switch { left: max(0.75rem, env(safe-area-inset-left)); top: max(0.75rem, env(safe-area-inset-top)); }
   fw-wheel-switch button { padding: 0 0.6rem; }
   fw-toolbar { right: max(0.75rem, env(safe-area-inset-right)); top: max(0.75rem, env(safe-area-inset-top)); gap: 0.35rem; }
+}
+@media (max-width: 299.98px) {
+  fw-wheel-switch { left: max(0.5rem, env(safe-area-inset-left)); }
+  fw-wheel-switch button { padding: 0 0.3rem; font-size: 0.9375rem; }
+  fw-toolbar { right: max(0.5rem, env(safe-area-inset-right)); gap: 0.25rem; }
 }
 /* Spec v1.3 §6.2: the theme toggle and its short-lived label. */
 .fw-theme, .fw-share-wrap { position: relative; display: inline-flex; }
@@ -202,8 +231,11 @@ fw-toolbar :is(.fw-theme-toggle, .fw-share) { width: 44px; padding: 0; display: 
 @media (prefers-reduced-motion: reduce) { :is(.fw-theme-label, .fw-share-label) { transition: none; } }
 fw-toolbar .fw-start-over { display: inline-flex; align-items: center; gap: 0.4rem; }
 fw-toolbar .fw-start-over[hidden] { display: none; }
-/* v2: on narrow phones the wheel switch shares the top edge, so "Start over" keeps only its icon; the words stay its name. */
-@media (max-width: 26rem) {
+/*
+ * v2: on narrow phones the wheel switch shares the top edge, so "Start over" keeps only its icon; the words stay its
+ * name. Up to 30rem since the switch's third option (emoji wheel changes).
+ */
+@media (max-width: 30rem) {
   fw-toolbar .fw-start-over { width: 44px; padding: 0; justify-content: center; }
   .fw-start-over-label {
     position: absolute;
@@ -487,6 +519,13 @@ fw-card[data-open] :is(.fw-crumbs-wrap, .fw-card-body) { grid-template-rows: 1fr
 }
 .fw-rows .fw-link:hover { background: color-mix(in srgb, var(--ink, var(--fg)) 8%, transparent); }
 .fw-close-to { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; }
+/*
+ * Emoji wheel changes: the card's title and links show the emoji, then the word. Inline-block keeps a link's underline
+ * off the emoji, so only the word is underlined, as on the other wheels.
+ */
+.fw-card-emoji { display: inline-block; margin-inline-end: 0.2em; }
+/* In a link, the margin stands in for the title's space, which the underline would run under. */
+.fw-link .fw-card-emoji { margin-inline-end: 0.45em; }
 /* Spec v2 §6.2: the jump to the feeling on the feelings wheel. */
 .fw-jump-row { margin: 1rem 0 0; }
 .fw-jump { display: inline-flex; align-items: center; min-height: 44px; text-align: start; }

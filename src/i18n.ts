@@ -1,4 +1,5 @@
 import { fill } from './fill';
+import { emojiOf } from './data/emoji';
 import type { FeelingId, Locale, NodeRef, SensationId, WheelText } from './data/types';
 
 let active: Locale | null = null;
@@ -58,8 +59,15 @@ export function nodeLabel(n: NodeRef): string {
   return active?.areas[n.id] ?? missing(`areas.${n.id}`);
 }
 
-/** What the drawn wheel writes in a cell: its label, except where an area has a wheel-only one ("The urge to…"). */
-export function wheelCellLabel(n: NodeRef): string {
+/**
+ * What the drawn wheel writes in a cell: its label, except where an area has a wheel-only one ("The urge to…"), and on
+ * the emoji wheel, a feeling's emoji (emoji wheel spec §1).
+ */
+export function wheelCellLabel(n: NodeRef, labels: 'words' | 'emoji' = 'words'): string {
+  if (labels === 'emoji' && n.kind === 'feeling') {
+    const e = emojiOf(n.id);
+    if (e) return e;
+  }
   return (n.kind === 'area' ? active?.areaWheelLabels[n.id] : undefined) ?? nodeLabel(n);
 }
 

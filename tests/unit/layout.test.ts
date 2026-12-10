@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { loadData } from '../../src/data/load';
 import { buildLayout, homes, litMask, ringNeighbor, siblings } from '../../src/model/layout';
+import type { Wheel } from '../../src/data/types';
 
 const { wheel, wheels } = loadData();
 const layout = buildLayout(wheel);
@@ -147,5 +148,47 @@ describe('nodes, homes and the hue rule (v2 §5.1)', () => {
     expect(bodyLayout.segments[bodyLayout.byPath.get('chest')!]!.node).toEqual({ kind: 'area', id: 'chest' });
     expect(bodyLayout.segments[bodyLayout.byPath.get('chest/racing-heart')!]!.node).toEqual({ kind: 'sensation', id: 'racing-heart' });
     expect(bodyLayout.wheelId).toBe('body');
+  });
+});
+
+describe('labels (emoji wheel spec §5)', () => {
+  test("buildLayout copies labels: the emoji wheel's are emoji, the others' are words", () => {
+    const home = homes(layout);
+    expect(layout.labels).toBe('words');
+    expect(bodyLayout.labels).toBe('words');
+    expect(buildLayout(wheels.find((w) => w.id === 'emoji')!, home).labels).toBe('emoji');
+  });
+});
+
+const gapped: Wheel = {
+  id: 'gapped', start: 'happy',
+  rings: [{ inner: 0.12, outer: 0.42 }, { inner: 0.42, outer: 0.76 }, { inner: 0.76, outer: 1 }],
+  children: [
+    { feeling: 'happy', hue: 'happy', children: [{ feeling: 'amazed', children: [{ feeling: 'awe' }] }, { feeling: 'joy' }, { feeling: 'cheerful' }] },
+    { feeling: 'sad', hue: 'sad', children: [{ feeling: 'grief', children: [{ feeling: 'empty' }] }] },
+  ],
+};
+// 4 leaves: amazed/awe [0, π/2], joy [π/2, π], cheerful [π, 3π/2], grief/empty [3π/2, 2π]. Ring 2 has awe and empty only.
+
+describe('a ring with gaps', () => {
+  test("the last cell of a ring keeps its own end; it isn't stretched to 2π", () => {
+    const noEmpty: Wheel = { ...gapped, children: [gapped.children[0]!, { feeling: 'sad', hue: 'sad', children: [{ feeling: 'grief' }] }] };
+    const L = buildLayout(noEmpty);
+    const awe = L.segments[L.byPath.get('happy/amazed/awe')!]!;
+    expect(awe.end).toBeCloseTo(TAU / 4, 12);
+    expect(awe.mid).toBeCloseTo(TAU / 8, 12);
+  });
+
+  test('every cell still lies within its parent', () => {
+    const L = buildLayout(gapped);
+    for (const s of L.segments) {
+      for (const c of s.children) {
+        const child = L.segments[c]!;
+        expect(child.parent).toBe(s.index);
+        expect(child.ring).toBe(s.ring + 1);
+        expect(child.start).toBeGreaterThanOrEqual(s.start - 1e-12);
+        expect(child.end).toBeLessThanOrEqual(s.end + 1e-12);
+      }
+    }
   });
 });

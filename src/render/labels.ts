@@ -8,7 +8,8 @@ export function labelRotation(screenAngle: number): number {
 
 export type Measure = (text: string, px: number) => number;
 
-const HEIGHT_RATIO = 0.55;
+/** The share of its cell's height a label's size may take. */
+export const HEIGHT_RATIO = 0.55;
 const STEP = 0.5;
 
 /** Largest px ≤ start that makes `text` fit `width`, or null if that is below `min`. */

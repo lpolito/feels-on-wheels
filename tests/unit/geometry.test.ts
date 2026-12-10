@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { loadData } from '../../src/data/load';
 import { buildLayout } from '../../src/model/layout';
+import type { Wheel } from '../../src/data/types';
 import {
-  TAU, hitTest, inWindow, normAngle, overDisc, ringAt, rotationToCenter, segmentAt, snapRotation, toPolar, viewWindow,
+  TAU, cellAt, hitTest, inWindow, normAngle, overDisc, ringAt, rotationToCenter, segmentAt, snapRotation, toPolar, viewWindow,
   type Camera, type Viewport,
 } from '../../src/model/geometry';
 
@@ -147,5 +148,68 @@ describe('drawWidth (spec v2.2 §3.1)', () => {
   test('viewWindow reaches the canvas corners, not the aim width', () => {
     const off: Camera = { scale: 4, rotation: 0, cx: -300, cy: 200 };
     expect(viewWindow(off, wide).rMax).toBeCloseTo(Math.hypot(800 + 300, 200) / (192 * 4), 6);
+  });
+});
+
+const gapped: Wheel = {
+  id: 'gapped', start: 'happy',
+  rings: [{ inner: 0.12, outer: 0.42 }, { inner: 0.42, outer: 0.76 }, { inner: 0.76, outer: 1 }],
+  children: [
+    { feeling: 'happy', hue: 'happy', children: [{ feeling: 'amazed', children: [{ feeling: 'awe' }] }, { feeling: 'joy' }, { feeling: 'cheerful' }] },
+    { feeling: 'sad', hue: 'sad', children: [{ feeling: 'grief', children: [{ feeling: 'empty' }] }] },
+  ],
+};
+// 4 leaves: amazed/awe [0, π/2], joy [π/2, π], cheerful [π, 3π/2], grief/empty [3π/2, 2π]. Ring 2 has awe and empty only.
+
+describe('a ring with gaps', () => {
+  const L = buildLayout(gapped);
+  const at = (p: string): number => L.byPath.get(p)!;
+  const awe = at('happy/amazed/awe');
+  const empty = at('sad/grief/empty');
+
+  test('cellAt finds the covering cell, or null in a gap', () => {
+    expect(cellAt(L, 2, L.segments[awe]!.mid)).toBe(awe);
+    expect(cellAt(L, 2, (3 * Math.PI) / 4)).toBeNull();
+    expect(cellAt(L, 2, (5 * Math.PI) / 4)).toBeNull();
+    expect(cellAt(L, 1, (3 * Math.PI) / 4)).toBe(at('happy/joy'));
+  });
+
+  test('segmentAt in a gap settles on the nearest cell, wrapping around', () => {
+    expect(segmentAt(L, 2, (3 * Math.PI) / 4)).toBe(awe);
+    expect(segmentAt(L, 2, (5 * Math.PI) / 4)).toBe(empty);
+    expect(segmentAt(L, 2, 0.01)).toBe(awe);
+    expect(segmentAt(L, 2, TAU - 0.01)).toBe(empty);
+  });
+
+  test('hitTest returns null in a gap of the outer ring', () => {
+    const cam = centered(1, 0);
+    const gap = project(cam, 0.88, (3 * Math.PI) / 4);
+    expect(hitTest(L, cam, vp, gap.x, gap.y)).toBeNull();
+    const joy = project(cam, 0.59, (3 * Math.PI) / 4);
+    expect(hitTest(L, cam, vp, joy.x, joy.y)).toBe(at('happy/joy'));
+  });
+
+  test('a gap at the start of the circle: nothing found there, and the nearest cell on either side', () => {
+    // Joy first, with no outer word, so the outer ring starts with a gap: joy [0, π/2], amazed/awe [π/2, π], …
+    const first: Wheel = { ...gapped, children: [
+      { feeling: 'happy', hue: 'happy', children: [{ feeling: 'joy' }, { feeling: 'amazed', children: [{ feeling: 'awe' }] }, { feeling: 'cheerful' }] },
+      gapped.children[1]!,
+    ] };
+    const F = buildLayout(first);
+    const fAwe = F.byPath.get('happy/amazed/awe')!;
+    const fEmpty = F.byPath.get('sad/grief/empty')!;
+    expect(cellAt(F, 2, 0.01)).toBeNull();
+    expect(cellAt(F, 2, TAU - 0.01)).toBe(fEmpty);
+    expect(segmentAt(F, 2, 0.01)).toBe(fEmpty);
+    expect(segmentAt(F, 2, Math.PI / 2 - 0.01)).toBe(fAwe);
+  });
+
+  test('snapRotation in a ring with gaps lands on a real cell', () => {
+    for (let rotation = -10; rotation <= 10; rotation += 0.137) {
+      const snap = snapRotation(L, 2, rotation);
+      const seg = L.segments[snap.segment]!;
+      expect(seg.ring).toBe(2);
+      expect(Math.cos(seg.mid + snap.rotation)).toBeCloseTo(1, 9);
+    }
   });
 });

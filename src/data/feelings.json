@@ -4,13 +4,15 @@
       "warm-chest",
       "light-body",
       "relaxed"
-    ]
+    ],
+    "emoji": "😃"
   },
   "amazed": {
     "sensations": [
       "heart-in-throat",
       "chills"
-    ]
+    ],
+    "emoji": "🤯"
   },
   "awe": {
     "sensations": [
@@ -18,19 +20,22 @@
       "heart-in-throat",
       "relaxed",
       "light-body"
-    ]
+    ],
+    "emoji": "😮"
   },
   "impressed": {
     "sensations": [
       "chills",
       "warm-chest"
-    ]
+    ],
+    "emoji": "🤩"
   },
   "interested": {
     "sensations": [
       "buzzing",
       "restless"
-    ]
+    ],
+    "emoji": "👀"
   },
   "fascinated": {
     "sensations": [
@@ -42,7 +47,8 @@
     "sensations": [
       "buzzing",
       "restless"
-    ]
+    ],
+    "emoji": "🤔"
   },
   "excited": {
     "sensations": [
@@ -50,7 +56,8 @@
       "racing-heart",
       "buzzing",
       "shaky-hands"
-    ]
+    ],
+    "emoji": "😆"
   },
   "thrilled": {
     "sensations": [
@@ -72,7 +79,8 @@
       "light-body",
       "warm-chest",
       "buzzing"
-    ]
+    ],
+    "emoji": "😁"
   },
   "elated": {
     "sensations": [
@@ -91,25 +99,29 @@
     "sensations": [
       "light-body",
       "warm-chest"
-    ]
+    ],
+    "emoji": "😄"
   },
   "amused": {
     "sensations": [
       "light-body",
       "relaxed"
-    ]
+    ],
+    "emoji": "😂"
   },
   "playful": {
     "sensations": [
       "light-body",
       "buzzing"
-    ]
+    ],
+    "emoji": "🤪"
   },
   "satisfied": {
     "sensations": [
       "relaxed",
       "warm-chest"
-    ]
+    ],
+    "emoji": "😌"
   },
   "fulfilled": {
     "sensations": [
@@ -129,7 +141,8 @@
     "sensations": [
       "relaxed",
       "nothing-much"
-    ]
+    ],
+    "emoji": "🧘"
   },
   "relaxed": {
     "sensations": [
@@ -155,7 +168,8 @@
     "sensations": [
       "light-body",
       "relaxed"
-    ]
+    ],
+    "emoji": "😮‍💨"
   },
   "reassured": {
     "sensations": [
@@ -184,14 +198,16 @@
       "warm-chest",
       "cry",
       "relaxed"
-    ]
+    ],
+    "emoji": "🙏"
   },
   "blessed": {
     "sensations": [
       "warm-chest",
       "relaxed",
       "light-body"
-    ]
+    ],
+    "emoji": "🙏😇"
   },
   "honored": {
     "sensations": [
@@ -205,7 +221,8 @@
       "light-body",
       "warm-chest",
       "relaxed"
-    ]
+    ],
+    "emoji": "🤞"
   },
   "encouraged": {
     "sensations": [
@@ -245,14 +262,16 @@
     "sensations": [
       "warm-chest",
       "feeling-tall"
-    ]
+    ],
+    "emoji": "🥹"
   },
   "accomplished": {
     "sensations": [
       "feeling-tall",
       "warm-chest",
       "relaxed"
-    ]
+    ],
+    "emoji": "🏆"
   },
   "flattered": {
     "sensations": [
@@ -273,7 +292,8 @@
     "sensations": [
       "feeling-tall",
       "relaxed"
-    ]
+    ],
+    "emoji": "😎"
   },
   "brave": {
     "sensations": [
@@ -294,7 +314,8 @@
       "feeling-tall",
       "relaxed",
       "buzzing"
-    ]
+    ],
+    "emoji": "💪"
   },
   "angry": {
     "sensations": [
@@ -302,7 +323,8 @@
       "clenched-teeth",
       "tight-fists",
       "racing-heart"
-    ]
+    ],
+    "emoji": "😠"
   },
   "offended": {
     "sensations": [
@@ -331,7 +353,8 @@
       "tense-shoulders",
       "restless",
       "clenched-teeth"
-    ]
+    ],
+    "emoji": "🙄"
   },
   "provoked": {
     "sensations": [
@@ -347,7 +370,8 @@
       "tense-shoulders",
       "clenched-teeth",
       "be-alone"
-    ]
+    ],
+    "emoji": "😒"
   },
   "impatient": {
     "sensations": [
@@ -361,7 +385,8 @@
       "tense-shoulders",
       "tight-fists",
       "cry"
-    ]
+    ],
+    "emoji": "😤"
   },
   "fed-up": {
     "sensations": [
@@ -385,7 +410,8 @@
       "lash-out",
       "hot-face",
       "tight-fists"
-    ]
+    ],
+    "emoji": "😡"
   },
   "rage": {
     "sensations": [
@@ -393,7 +419,8 @@
       "shaky-hands",
       "lash-out",
       "tight-fists"
-    ]
+    ],
+    "emoji": "🤬"
   },
   "violated": {
     "sensations": [
@@ -415,7 +442,8 @@
     "sensations": [
       "queasy",
       "back-away"
-    ]
+    ],
+    "emoji": "🤮"
   },
   "appalled": {
     "sensations": [
@@ -435,7 +463,8 @@
       "clenched-teeth",
       "tight-chest",
       "lash-out"
-    ]
+    ],
+    "emoji": "😡🖕"
   },
   "resentful": {
     "sensations": [
@@ -496,21 +525,24 @@
       "warm-chest",
       "be-close",
       "relaxed"
-    ]
+    ],
+    "emoji": "🥰"
   },
   "attracted": {
     "sensations": [
       "butterflies",
       "racing-heart",
       "hot-face"
-    ]
+    ],
+    "emoji": "😍"
   },
   "desire": {
     "sensations": [
       "be-close",
       "racing-heart",
       "buzzing"
-    ]
+    ],
+    "emoji": "🥵"
   },
   "aroused": {
     "sensations": [
@@ -518,14 +550,16 @@
       "warm-chest",
       "racing-heart",
       "hot-face"
-    ]
+    ],
+    "emoji": "😏"
   },
   "affection": {
     "sensations": [
       "warm-chest",
       "be-close",
       "relaxed"
-    ]
+    ],
+    "emoji": "🫶"
   },
   "tenderness": {
     "sensations": [
@@ -581,7 +615,8 @@
       "fix-things",
       "warm-chest",
       "be-close"
-    ]
+    ],
+    "emoji": "❤️‍🩹"
   },
   "moved": {
     "sensations": [
@@ -589,14 +624,16 @@
       "lump-in-throat",
       "chills",
       "warm-chest"
-    ]
+    ],
+    "emoji": "🥺"
   },
   "sympathy": {
     "sensations": [
       "be-close",
       "heavy-heart",
       "fix-things"
-    ]
+    ],
+    "emoji": "🫂"
   },
   "sad": {
     "sensations": [
@@ -604,7 +641,8 @@
       "lump-in-throat",
       "heavy-heart",
       "cry"
-    ]
+    ],
+    "emoji": "😢"
   },
   "heartache": {
     "sensations": [
@@ -639,7 +677,8 @@
       "cry",
       "hollow-chest",
       "drained"
-    ]
+    ],
+    "emoji": "😭"
   },
   "heartbroken": {
     "sensations": [
@@ -647,14 +686,16 @@
       "lump-in-throat",
       "cry",
       "heavy-heart"
-    ]
+    ],
+    "emoji": "💔"
   },
   "devastated": {
     "sensations": [
       "cry",
       "heaviness",
       "numb-empty"
-    ]
+    ],
+    "emoji": "😭😭"
   },
   "empty": {
     "sensations": [
@@ -669,7 +710,8 @@
       "be-close",
       "numb-out",
       "heaviness"
-    ]
+    ],
+    "emoji": "😔"
   },
   "abandoned": {
     "sensations": [
@@ -701,7 +743,8 @@
       "hollow-chest",
       "cry",
       "lash-out"
-    ]
+    ],
+    "emoji": "🤕"
   },
   "rejected": {
     "sensations": [
@@ -725,7 +768,8 @@
       "sinking-feeling",
       "heavy-heart",
       "hollow-chest"
-    ]
+    ],
+    "emoji": "😕"
   },
   "disillusioned": {
     "sensations": [
@@ -754,7 +798,8 @@
       "drained",
       "heavy-heart",
       "sleep"
-    ]
+    ],
+    "emoji": "😞"
   },
   "hopeless": {
     "sensations": [
@@ -775,7 +820,8 @@
       "give-up",
       "heaviness",
       "drained"
-    ]
+    ],
+    "emoji": "😩"
   },
   "inadequate": {
     "sensations": [
@@ -823,7 +869,8 @@
       "drained",
       "heaviness",
       "foggy-head"
-    ]
+    ],
+    "emoji": "😖"
   },
   "guilty": {
     "sensations": [
@@ -831,7 +878,8 @@
       "heavy-heart",
       "knot-in-stomach",
       "fix-things"
-    ]
+    ],
+    "emoji": "😔"
   },
   "remorse": {
     "sensations": [
@@ -850,14 +898,16 @@
     "sensations": [
       "hot-face",
       "hide"
-    ]
+    ],
+    "emoji": "😳"
   },
   "foolish": {
     "sensations": [
       "hot-face",
       "hide",
       "sinking-feeling"
-    ]
+    ],
+    "emoji": "🤡"
   },
   "mortified": {
     "sensations": [
@@ -872,7 +922,8 @@
       "hot-face",
       "tense-shoulders",
       "hide"
-    ]
+    ],
+    "emoji": "😬"
   },
   "uncomfortable": {
     "sensations": [
@@ -899,7 +950,8 @@
       "tight-throat",
       "skin-crawling",
       "back-away"
-    ]
+    ],
+    "emoji": "🤮"
   },
   "squeamish": {
     "sensations": [
@@ -914,14 +966,16 @@
       "back-away",
       "queasy",
       "skin-crawling"
-    ]
+    ],
+    "emoji": "🤢"
   },
   "bored": {
     "sensations": [
       "restless",
       "drained",
       "sleep"
-    ]
+    ],
+    "emoji": "🥱"
   },
   "restless": {
     "sensations": [
@@ -942,20 +996,23 @@
       "numb-empty",
       "heaviness",
       "foggy-head"
-    ]
+    ],
+    "emoji": "😐"
   },
   "disconnected": {
     "sensations": [
       "numb-empty",
       "foggy-head",
       "be-alone"
-    ]
+    ],
+    "emoji": "🫥"
   },
   "confused": {
     "sensations": [
       "foggy-head",
       "lightheaded"
-    ]
+    ],
+    "emoji": "🤨"
   },
   "lost": {
     "sensations": [
@@ -967,7 +1024,8 @@
     "sensations": [
       "knot-in-stomach",
       "restless"
-    ]
+    ],
+    "emoji": "🫤"
   },
   "overwhelmed": {
     "sensations": [
@@ -975,14 +1033,16 @@
       "tense-shoulders",
       "numb-out",
       "cry"
-    ]
+    ],
+    "emoji": "😵‍💫"
   },
   "burned-out": {
     "sensations": [
       "drained",
       "foggy-head",
       "sleep"
-    ]
+    ],
+    "emoji": "🪫"
   },
   "pressured": {
     "sensations": [
@@ -999,7 +1059,8 @@
       "shaky-hands",
       "frozen",
       "run"
-    ]
+    ],
+    "emoji": "😨"
   },
   "anxious": {
     "sensations": [
@@ -1007,7 +1068,8 @@
       "tight-chest",
       "restless",
       "control-things"
-    ]
+    ],
+    "emoji": "😟"
   },
   "worried": {
     "sensations": [
@@ -1015,7 +1077,8 @@
       "fix-things",
       "knot-in-stomach",
       "tense-shoulders"
-    ]
+    ],
+    "emoji": "😰"
   },
   "dread": {
     "sensations": [
@@ -1028,7 +1091,8 @@
     "sensations": [
       "tense-shoulders",
       "knot-in-stomach"
-    ]
+    ],
+    "emoji": "🤨"
   },
   "nervous": {
     "sensations": [
@@ -1036,14 +1100,16 @@
       "sweaty-palms",
       "dry-mouth",
       "heart-in-throat"
-    ]
+    ],
+    "emoji": "😅"
   },
   "uneasy": {
     "sensations": [
       "knot-in-stomach",
       "restless",
       "butterflies"
-    ]
+    ],
+    "emoji": "😬"
   },
   "on-edge": {
     "sensations": [
@@ -1096,7 +1162,8 @@
       "dry-mouth",
       "cold-hands",
       "run"
-    ]
+    ],
+    "emoji": "😱"
   },
   "panicked": {
     "sensations": [
@@ -1127,7 +1194,8 @@
       "frozen",
       "numb-empty",
       "sinking-feeling"
-    ]
+    ],
+    "emoji": "😧"
   },
   "startled": {
     "sensations": [
@@ -1140,6 +1208,7 @@
       "frozen",
       "numb-empty",
       "lightheaded"
-    ]
+    ],
+    "emoji": "😶"
   }
 }

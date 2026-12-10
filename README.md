@@ -109,6 +109,43 @@ What backs each sensation is in the [design spec](docs/superpowers/specs/2026-11
 
 **If a word seems wrong or missing,** or you know research that says otherwise, please [open a Wheel content issue](https://github.com/lpolito/feels-on-wheels/issues/new?template=wheel-content.yml). Corrections from therapists and researchers are especially welcome.
 
+## Research behind the emoji wheel
+
+The emoji wheel puts your device's own emoji in place of the feelings wheel's words. It's for fun, not anyone's first stop, but its emoji aren't picked by looks: each one is an emoji people actually send to mean that feeling.
+
+### How it's built
+
+- **Use decides,** not an emoji's name or what it was drawn to show. 😒's Unicode keywords include "jealous", but people read it as annoyed or "whatever", and almost nobody as jealous.
+- **A word gets an emoji only when people commonly pick one for it:** about 10% or more of people read the emoji as that word, or Emojipedia's or Dictionary.com's editors list the word among its uses. 91 of the feelings wheel's words have none, so they aren't on it.
+- **Adults of all ages.** Where young and older people send an emoji differently, it's decided case by case. Kids read faces differently (🥵 is "too hot" to a kid), and a kids' version is an idea for later.
+- **It has to read at a glance,** on its own and beside the emoji around it.
+
+### What the research found
+
+Every word on the feelings wheel was researched for which emoji people send to mean it, and by whom: [docs/emoji-use-research.md](docs/emoji-use-research.md).
+
+- **Most of the evidence is one survey:** US students, mostly about 20, saying what each of 105 emoji means to them. ([Was and Hamrick](docs/reference/was-hamrick-emoji-interpretations.md))
+- **Editors' descriptions of common use** fill in where no survey asked. ([Emojipedia](docs/reference/emojipedia.md), [Dictionary.com](docs/reference/dictionary-com-emoji.md))
+- **For most words, nothing shows people send an emoji for them:** 73 of 160 words.
+- **Age differences with data behind them are small.** Younger and older UK adults read angry, sad, and fearful faces almost alike ([Chen](docs/reference/chen-emoji-comprehension-age.md)), and younger generations find 😊 a little more passive-aggressive, though every generation rates it friendly ([Zhukova and Herring](docs/reference/zhukova-herring-emoji-generations.md)). The common claim that younger people send 😭 and 💀 for laughing is commentary, not data.
+- **Readers and editors can disagree.** Most US students read 😭 as crying or sad, and 11% as laughing ([Was and Hamrick](docs/reference/was-hamrick-emoji-interpretations.md)), while editors say it's now sent mostly for any strong feeling, laughter included, and less often for real grief ([Emojipedia](docs/reference/emojipedia.md)).
+
+### What isn't research
+
+- **Our own picks:** a few words hold up others and have no emoji of their own that people commonly pick, so Lucas chose one: Cheerful 😄, Proud 🥹, Compassion ❤️‍🩹, Bad 😖, and Numb 😐. Three more he kept because the face shows the feeling: Desire 🥵, Guilty 😔, and Terrified 😱.
+- **Pairs:** Blessed 🙏😇, Hatred 😡🖕, and Devastated 😭😭 are Lucas's own combinations.
+
+What backs each emoji is in the emoji wheel's [changes](docs/superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md).
+
+### How it was decided
+
+- **Claude did the research:** separate AI researchers, who never saw the wheel's emoji, wrote up the evidence for each word, and another checked their citations against the sources.
+- **Lucas made every call,** word by word against the research, and settled the rules.
+- **A cold check** had AI guess each emoji's word from the whole wheel's list, knowing only where it sits, and Lucas looked again at every one it got wrong. The few added after it, he weighed one at a time with the emoji around them.
+- **The rules** are in [src/data/README.md](src/data/README.md).
+
+**If an emoji seems wrong,** or you know research on how people use one, please [open a Wheel content issue](https://github.com/lpolito/feels-on-wheels/issues/new?template=wheel-content.yml).
+
 ## Made with AI, with love
 
 Feels on Wheels was built with AI, openly and on purpose. It's the first project Lucas has taken from idea to finished app with AI.
@@ -180,6 +217,44 @@ Everything Feels on Wheels draws on, whether or not a license asks for credit. E
   - [Rozin and others](docs/reference/rozin-disgust.md)
   - [Goetz and others](docs/reference/goetz-compassion.md)
 - **Word data used to check the feelings wheel's words:** [NRC VAD Lexicon](docs/reference/nrc-vad-lexicon.md) (Saif M. Mohammad), [Warriner, Kuperman and Brysbaert](docs/reference/warriner-affective-norms.md), [the Glasgow Norms](docs/reference/glasgow-norms.md), [Baron-Cohen and others](docs/reference/baron-cohen-emotion-vocabulary.md), [Small World of Words](docs/reference/small-world-of-words.md), and [Google Books Ngram](docs/reference/google-books-ngram.md).
+- **Emoji wheel:** [Unicode CLDR's emoji names and keywords](docs/reference/unicode-cldr-emoji-annotations.md), [Emojipedia](docs/reference/emojipedia.md), [Dictionary.com's emoji dictionary](docs/reference/dictionary-com-emoji.md), [LEED](docs/reference/leed-emoji-norms.md) (Rodrigues and others), [Emoji-Dis](docs/reference/emoji-dis.md) (Ferré and others), [the Multidimensional Lexicon of Emojis](docs/reference/multidimensional-lexicon-of-emojis.md) (Godard and Holtzman), and [EmoTag1200](docs/reference/emotag1200.md) (Shoeb and de Melo).
+- **Emoji use research** (how people use emoji for feelings, and how that differs by age):
+  - [Kralj Novak and others' Emoji Sentiment Ranking](docs/reference/kralj-novak-emoji-sentiment-ranking.md)
+  - [Felbo and others' DeepMoji](docs/reference/felbo-deepmoji.md)
+  - [Unicode's emoji frequency ranking](docs/reference/unicode-emoji-frequency.md)
+  - [Apple's 2017 emoji counts](docs/reference/apple-emoji-usage-2017.md)
+  - [Emojitracker](docs/reference/emojitracker.md)
+  - [Emojipedia's analyses of emoji on Twitter](docs/reference/emojipedia-usage-analyses.md)
+  - [SwiftKey's Emoji Report](docs/reference/swiftkey-emoji-report.md)
+  - [Lu and others](docs/reference/lu-kika-emoji-usage.md)
+  - [Barbieri and others](docs/reference/barbieri-emoji-semantics-across-languages.md)
+  - [Xu, Manrique and Pereira Nunes](docs/reference/xu-mourning-emoji-twitter.md)
+  - [Christina Siever](docs/reference/siever-mourning-emoji.md)
+  - [Koch, Romero and Stachl](docs/reference/koch-whatsapp-age-gender.md)
+  - [Palacios Martínez and Núñez Pertejo](docs/reference/palacios-nunez-emoji-age-twitter.md)
+  - [Cramer, de Juan and Tetreault](docs/reference/cramer-sender-emoji-functions.md)
+  - [Miller and others](docs/reference/miller-emoji-misinterpretation.md)
+  - [Herring and Dainas](docs/reference/herring-dainas-emoji-age-gender.md)
+  - [Zhukova and Herring](docs/reference/zhukova-herring-emoji-generations.md)
+  - [Was and Hamrick](docs/reference/was-hamrick-emoji-interpretations.md)
+  - [Jaeger and others](docs/reference/jaeger-facial-emoji-meanings.md)
+  - [Chen and others](docs/reference/chen-emoji-comprehension-age.md)
+  - [Boutet and others](docs/reference/boutet-emoji-older-adults.md)
+  - [Adobe's emoji trend reports](docs/reference/adobe-emoji-trend-reports.md)
+  - [Minich, Kerr and Moreno](docs/reference/minich-adolescent-emoji-focus-groups.md)
+  - [Katherine Gallo](docs/reference/gallo-children-emoji-food.md)
+  - [Verheijen and Mauro](docs/reference/verheijen-mauro-children-emoji.md)
+  - [Sick and others](docs/reference/sick-preadolescent-emoji-meanings.md)
+  - [Bisagno and others](docs/reference/bisagno-adolescent-emoji-comprehension.md)
+  - [Wu, Zhang and Zhang](docs/reference/wu-wechat-emoji-generations.md)
+  - [Scheffler and Nenchev](docs/reference/scheffler-nenchev-face-emoji-norms.md)
+  - [Emoji-SP](docs/reference/ferre-emoji-sp.md)
+  - [Kutsuzawa and others](docs/reference/kutsuzawa-facial-emoji-age.md)
+  - [Jones and others](docs/reference/jones-emoji-sex-differences.md)
+  - [Brittany Ferdinands](docs/reference/ferdinands-emoji-confusion.md)
+  - [Thomson, Kluftinger and Wentland](docs/reference/thomson-sexual-emoji.md)
+  - [Franco and Fugate](docs/reference/franco-fugate-emoji-face-renderings.md)
+  - [Facebook Research](docs/reference/facebook-research-laughter.md)
 - **Research behind the body wheel** ([what the research found](#research-behind-the-body-wheel)):
   - [Nummenmaa and others](docs/reference/nummenmaa-bodily-maps.md)
   - [A. D. Craig](docs/reference/craig-interoception.md)

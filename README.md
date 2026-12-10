@@ -116,7 +116,7 @@ The emoji wheel puts your device's own emoji in place of the feelings wheel's wo
 ### How it's built
 
 - **Use decides,** not an emoji's name or what it was drawn to show. 😒's Unicode keywords include "jealous", but people read it as annoyed or "whatever", and almost nobody as jealous.
-- **A word gets an emoji only when people commonly pick one for it:** about 10% or more of people read the emoji as that word, or Emojipedia's or Dictionary.com's editors list the word among its uses. 95 of the feelings wheel's words have none, so they aren't on it.
+- **A word gets an emoji only when people commonly pick one for it:** about 10% or more of people read the emoji as that word, or Emojipedia's or Dictionary.com's editors list the word among its uses. 91 of the feelings wheel's words have none, so they aren't on it.
 - **Adults of all ages.** Where young and older people send an emoji differently, it's decided case by case. Kids read faces differently (🥵 is "too hot" to a kid), and a kids' version is an idea for later.
 - **It has to read at a glance,** on its own and beside the emoji around it.
 
@@ -141,7 +141,7 @@ What backs each emoji is in the emoji wheel's [changes](docs/superpowers/specs/2
 
 - **Claude did the research:** separate AI researchers, who never saw the wheel's emoji, wrote up the evidence for each word, and another checked their citations against the sources.
 - **Lucas made every call,** word by word against the research, and settled the rules.
-- **A cold check** had AI guess each emoji's word from the whole wheel's list, knowing only where it sits, and Lucas looked again at every one it got wrong.
+- **A cold check** had AI guess each emoji's word from the whole wheel's list, knowing only where it sits, and Lucas looked again at every one it got wrong. The few added after it, he weighed one at a time with the emoji around them.
 - **The rules** are in [src/data/README.md](src/data/README.md).
 
 **If an emoji seems wrong,** or you know research on how people use one, please [open a Wheel content issue](https://github.com/lpolito/feels-on-wheels/issues/new?template=wheel-content.yml).

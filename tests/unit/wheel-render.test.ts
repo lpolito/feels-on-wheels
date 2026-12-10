@@ -4,7 +4,7 @@ import { label, nodeLabel, setLocale, wheelCellLabel } from '../../src/i18n';
 import { buildLayout, homes, litMask } from '../../src/model/layout';
 import { overviewCamera, ringFocusCamera, sharedSizes } from '../../src/camera';
 import { buildFillTable, type Palette } from '../../src/render/colors';
-import { createWheelRenderer, EMOJI_DIM_ALPHA, EMOJI_GLOW, EMOJI_MAX_REM, LABEL_PAD, type Frame } from '../../src/render/wheel';
+import { createWheelRenderer, EMOJI_DIM_ALPHA, EMOJI_GLOW, EMOJI_MAX_REM, emojiRise, LABEL_PAD, labelFont, type Frame } from '../../src/render/wheel';
 import { drawWidthOf, type Camera, type Viewport } from '../../src/model/geometry';
 import { FLOAT_INSET_RADIAL_PX, LIFT_RADIAL_PX, OUTLINE_PX } from '../../src/render/selection';
 
@@ -777,11 +777,11 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
   };
 
   test("draws each cell's emoji and no words", () => {
-    // 65 cells, 62 different: 🤮 is Disgusted under Angry and under Bad, 😔 is Lonely under Sad and Guilty under Bad, and
-    // 🤨 is Confused under Bad and Suspicious under Scared.
-    expect(EMOJI.size).toBe(62);
+    // 69 cells, 65 different: 🤮 is Disgusted under Angry and under Bad, 😔 is Lonely under Sad and Guilty under Bad,
+    // 🤨 is Confused under Bad and Suspicious under Scared, and 😬 is Cringe under Bad and Uneasy under Scared.
+    expect(EMOJI.size).toBe(65);
     const rec = drawEmoji(desk);
-    expect(rec.texts.length).toBe(65);
+    expect(rec.texts.length).toBe(69);
     for (const t of rec.texts) expect(EMOJI.has(t), t).toBe(true);
   });
 
@@ -874,9 +874,51 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
   test('forced colors draws every emoji live, with no glow', () => {
     const forced: Palette = { ...palette, bg: 'Canvas', fg: 'CanvasText', gap: 'CanvasText', focus: 'Highlight', outline: 'Highlight', forced: true };
     const rec = drawEmoji(desk, {}, forced, buildFillTable(forced, 3, 'light'));
-    expect(rec.texts.length).toBe(65);
+    expect(rec.texts.length).toBe(69);
     for (const t of rec.texts) expect(EMOJI.has(t), t).toBe(true);
     for (const sh of rec.shadowAt) expect(sh.blur).toBe(0);
+  });
+
+  test("an emoji is centered on its picture, not its line: moved down by the emoji font's rise (emoji wheel changes)", () => {
+    const at = (w: typeof layout, rise: number): Rec => {
+      const { canvas, ctx, rec } = fakeCanvas();
+      const r = createWheelRenderer(canvas, w, ctx, undefined, rise);
+      r.setColors(table, palette);
+      r.resize(desk.width, desk.height, 1);
+      const all = litMask(w, null);
+      r.draw({ ...frame(desk), lit: all, prevLit: all });
+      return rec;
+    };
+    const plain = at(emoji, 0);
+    const risen = at(emoji, 0.06);
+    expect(risen.texts).toEqual(plain.texts);
+    for (const [k, p] of plain.textAt.entries()) {
+      const q = risen.textAt[k]!;
+      expect(Math.hypot(q.e - p.e, q.f - p.f), p.text).toBeCloseTo(0.06 * pxOf(risen.fonts[k]!), 6);
+    }
+    // Words stay on their line's middle.
+    expect(at(layout, 0.06).textAt).toEqual(at(layout, 0).textAt);
+  });
+
+  test("emojiRise reads the rise from the face's drawn pixels: half the gap between its top and bottom margins", () => {
+    /** A canvas that draws the face's pixels from `top` to `bottom` rows (of 200), the font's middle at row 100. */
+    const drawn = (top: number, bottom: number) => (w: number, h: number) => ({
+      width: w, height: h,
+      getContext: () => ({
+        font: '', textAlign: '', textBaseline: '', fillText: () => {},
+        getImageData: (_x: number, _y: number, iw: number, ih: number) => {
+          const data = new Uint8ClampedArray(iw * ih * 4);
+          for (let y = top; y < bottom; y++) data[(y * iw + 100) * 4 + 3] = 255;
+          return { data };
+        },
+      }),
+    }) as unknown as OffscreenCanvas;
+    // Rows 48 to 140 (92 tall, as Apple's face at 100 px): its middle is at 94, 6 above the line's, so 6% of the size.
+    expect(emojiRise(drawn(48, 140), labelFont)).toBeCloseTo(0.06, 9);
+    expect(emojiRise(drawn(50, 150), labelFont)).toBe(0);
+    // Nothing drawn, or no 2D context: no rise.
+    expect(emojiRise(drawn(0, 0), labelFont)).toBe(0);
+    expect(emojiRise((w, h) => ({ width: w, height: h, getContext: () => null }) as unknown as OffscreenCanvas, labelFont)).toBe(0);
   });
 });
 

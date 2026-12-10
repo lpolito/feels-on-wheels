@@ -25,6 +25,9 @@
           "feeling": "amazed",
           "children": [
             {
+              "feeling": "awe"
+            },
+            {
               "feeling": "impressed"
             }
           ]
@@ -39,6 +42,9 @@
         },
         {
           "feeling": "excited"
+        },
+        {
+          "feeling": "joy"
         },
         {
           "feeling": "cheerful",
@@ -172,6 +178,9 @@
           "feeling": "lonely"
         },
         {
+          "feeling": "hurt"
+        },
+        {
           "feeling": "disappointed"
         },
         {
@@ -255,7 +264,12 @@
           ]
         },
         {
-          "feeling": "nervous"
+          "feeling": "nervous",
+          "children": [
+            {
+              "feeling": "uneasy"
+            }
+          ]
         },
         {
           "feeling": "terrified"

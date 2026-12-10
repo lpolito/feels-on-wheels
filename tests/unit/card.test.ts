@@ -788,7 +788,7 @@ describe('the emoji wheel\'s card (emoji wheel spec §2)', () => {
       expect(m.sections).toEqual([
         { kind: 'text', text: locale.feelings['amazed']!.definition },
         { kind: 'list', heading: 'You might notice', items: (feelings['amazed']?.sensations ?? []).map((x) => locale.sensationPhrases[x]) },
-        { kind: 'links', heading: 'Narrow it down', inline: false, rows: [eRow('happy/amazed/impressed', 'Impressed', '🤩')] },
+        { kind: 'links', heading: 'Narrow it down', inline: false, rows: [eRow('happy/amazed/awe', 'Awe', '😮'), eRow('happy/amazed/impressed', 'Impressed', '🤩')] },
       ]);
     }
   });

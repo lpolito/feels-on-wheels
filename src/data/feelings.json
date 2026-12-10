@@ -20,7 +20,8 @@
       "heart-in-throat",
       "relaxed",
       "light-body"
-    ]
+    ],
+    "emoji": "😮"
   },
   "impressed": {
     "sensations": [
@@ -78,7 +79,8 @@
       "light-body",
       "warm-chest",
       "buzzing"
-    ]
+    ],
+    "emoji": "😁"
   },
   "elated": {
     "sensations": [
@@ -741,7 +743,8 @@
       "hollow-chest",
       "cry",
       "lash-out"
-    ]
+    ],
+    "emoji": "🤕"
   },
   "rejected": {
     "sensations": [
@@ -1105,7 +1108,8 @@
       "knot-in-stomach",
       "restless",
       "butterflies"
-    ]
+    ],
+    "emoji": "😬"
   },
   "on-edge": {
     "sensations": [

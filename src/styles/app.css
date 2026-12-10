@@ -121,21 +121,28 @@ fw-wheel-switch {
   border-radius: 999px;
   isolation: isolate;
 }
-fw-wheel-switch button {
+/* Spec 2026-12-10 §3: the options are links to each wheel, drawn as the buttons they were. */
+fw-wheel-switch a {
+  display: inline-grid;
+  align-content: center;
+  justify-items: center;
   min-height: 44px;
   padding: 0 1rem;
   font-size: 1rem;
-  border-color: transparent;
-  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  /* The buttons' 1px border, kept clear, so the switch is exactly the size it was. */
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
   transition: color 250ms ease-out;
 }
-fw-wheel-switch button[aria-pressed="true"] { color: var(--bg); font-weight: 600; }
+fw-wheel-switch a[aria-current="page"] { color: var(--bg); font-weight: 600; }
 /*
- * Each word button is as wide as its label in bold, pressed or not, so a press never resizes the switch: a hidden bold
+ * Each word link is as wide as its label in bold, current or not, so switching never resizes the switch: a hidden bold
  * copy of the label sits under it with no height, and nothing reads it out.
  */
-fw-wheel-switch button[data-label] { display: inline-grid; align-content: center; justify-items: center; }
-fw-wheel-switch button[data-label]::after {
+fw-wheel-switch a[data-label]::after {
   content: attr(data-label);
   content: attr(data-label) / "";
   height: 0;
@@ -148,8 +155,8 @@ fw-wheel-switch button[data-label]::after {
  * Emoji wheel changes: the emoji wheel's 😀 stands for the wheel by itself, so it's drawn larger than the words. It's
  * never bold: an emoji has no bold, and Firefox draws a bold one wider, which would resize the switch.
  */
-fw-wheel-switch button.fw-switch-symbol { font-size: 1.5rem; line-height: 1; font-weight: normal; }
-/* Spec v2.1 §4.1: the pressed fill is one highlight that slides to the pressed button (wheel-switch.ts measures it). */
+fw-wheel-switch a.fw-switch-symbol { font-size: 1.5rem; line-height: 1; font-weight: normal; }
+/* Spec v2.1 §4.1: the current wheel's fill is one highlight that slides to its link (wheel-switch.ts measures it). */
 .fw-switch-thumb {
   position: absolute;
   inset-block: 3px;
@@ -160,13 +167,13 @@ fw-wheel-switch button.fw-switch-symbol { font-size: 1.5rem; line-height: 1; fon
   pointer-events: none;
   transition: translate 250ms ease-out, width 250ms ease-out;
 }
-fw-wheel-switch[data-instant] :is(.fw-switch-thumb, button) { transition: none; }
+fw-wheel-switch[data-instant] :is(.fw-switch-thumb, a) { transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  fw-wheel-switch :is(.fw-switch-thumb, button) { transition: none; }
+  fw-wheel-switch :is(.fw-switch-thumb, a) { transition: none; }
 }
 @media (forced-colors: active) {
   .fw-switch-thumb { background: Highlight; forced-color-adjust: none; }
-  fw-wheel-switch button[aria-pressed="true"] { color: HighlightText; forced-color-adjust: none; }
+  fw-wheel-switch a[aria-current="page"] { color: HighlightText; forced-color-adjust: none; }
 }
 /*
  * Spec v2.1 §4.2: on the smallest phones, three options fit beside Start over's icon and the theme button. With the
@@ -176,12 +183,12 @@ fw-wheel-switch[data-instant] :is(.fw-switch-thumb, button) { transition: none; 
  */
 @media (max-width: 389.98px) {
   fw-wheel-switch { left: max(0.75rem, env(safe-area-inset-left)); top: max(0.75rem, env(safe-area-inset-top)); }
-  fw-wheel-switch button { padding: 0 0.6rem; }
+  fw-wheel-switch a { padding: 0 0.6rem; }
   fw-toolbar { right: max(0.75rem, env(safe-area-inset-right)); top: max(0.75rem, env(safe-area-inset-top)); gap: 0.35rem; }
 }
 @media (max-width: 299.98px) {
   fw-wheel-switch { left: max(0.5rem, env(safe-area-inset-left)); }
-  fw-wheel-switch button { padding: 0 0.3rem; font-size: 0.9375rem; }
+  fw-wheel-switch a { padding: 0 0.3rem; font-size: 0.9375rem; }
   fw-toolbar { right: max(0.5rem, env(safe-area-inset-right)); gap: 0.25rem; }
 }
 /* Spec v1.3 §6.2: the theme toggle and its short-lived label. */

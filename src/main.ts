@@ -77,7 +77,9 @@ const JUMP = { fwJump: true };
 /** The pill's Back is on its way (until popstate). */
 let backGoing = false;
 const wheelSwitch = $<FwWheelSwitch>('fw-wheel-switch');
-wheelSwitch.wheels = data.wheels.map((w) => ({ id: w.id, label: wheelText(w.id).switch, name: wheelText(w.id).switchName }));
+wheelSwitch.wheels = data.wheels.map((w) => ({
+  id: w.id, label: wheelText(w.id).switch, name: wheelText(w.id).switchName, href: formatRoute(table, { kind: 'wheel', wheel: w.id, path: null }),
+}));
 const themeMeta = $<HTMLMetaElement>('#theme-color');
 const announce = createAnnouncer($<HTMLElement>('#announcer'));
 const storage = safeStorage();

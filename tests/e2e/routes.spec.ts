@@ -27,7 +27,7 @@ test('the title follows the route: a word, another wheel, then Back', async ({ p
   await tapPath(page, 'angry');
   await tapPath(page, 'angry');
   await expect(page).toHaveTitle('Angry · Feels on Wheels');
-  await page.locator('fw-wheel-switch button', { hasText: 'Body' }).click();
+  await page.locator('fw-wheel-switch a', { hasText: 'Body' }).click();
   await idle(page);
   expect(new URL(page.url()).pathname).toBe('/body');
   await expect(page).toHaveTitle('Body sensations · Feels on Wheels');
@@ -151,7 +151,7 @@ test('no full reloads: wheel, word, body, About, Back, Back, Forward', async ({ 
   await tapPath(page, 'angry');
   await tapPath(page, 'angry');
   await step('/angry', 'wheel', 'Angry · Feels on Wheels', 'core');
-  await page.locator('fw-wheel-switch button', { hasText: 'Body' }).click();
+  await page.locator('fw-wheel-switch a', { hasText: 'Body' }).click();
   await step('/body', 'wheel', 'Body sensations · Feels on Wheels', 'body');
   await aboutLink(page).click();
   await step('/about', 'about', 'About Feels on Wheels');

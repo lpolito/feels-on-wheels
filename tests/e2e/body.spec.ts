@@ -3,16 +3,16 @@ import { axe, exploreLead, hint, idle, open, ring, selectedPath, settled, state,
 
 const AREAS = /^(head|throat|shoulders|hands|chest|stomach|whole-body|urges)$/;
 const wheelId = (page: Page) => page.evaluate(() => window.__fw.wheel());
-const switchButton = (page: Page, label: string) => page.locator('fw-wheel-switch button', { hasText: label });
+const switchLink = (page: Page, label: string) => page.locator('fw-wheel-switch a', { hasText: label });
 const hintLink = (page: Page) => page.locator('fw-hint .fw-hint-link');
 
 test.describe('switching wheels (desktop)', () => {
   test.beforeEach(({ isMobile }) => test.skip(Boolean(isMobile), 'desktop flows'));
 
-  test('switch to Body: nothing selected, body message, URL /body, focus stays on the Body button', async ({ page }) => {
+  test('switch to Body: nothing selected, body message, URL /body, focus stays on the Body link', async ({ page }) => {
     await open(page);
-    // From the keyboard: Safari doesn't focus a button on click, so focus is only there to keep when it was put there.
-    await switchButton(page, 'Body').focus();
+    // From the keyboard: Safari doesn't focus a link on click, so focus is only there to keep when it was put there.
+    await switchLink(page, 'Body').focus();
     await page.keyboard.press('Enter');
     await idle(page);
     expect(await wheelId(page)).toBe('body');
@@ -20,9 +20,15 @@ test.describe('switching wheels (desktop)', () => {
     expect(new URL(page.url()).pathname).toBe('/body');
     await expect(hint(page).locator('.fw-hint-title')).toHaveText('What do you notice in your body?');
     await expect(hint(page).locator('.fw-hint-text')).toHaveText(`${await exploreLead(page)}, or start from feelings instead.`);
-    await expect(switchButton(page, 'Body')).toBeFocused();
-    await expect(switchButton(page, 'Body')).toHaveAttribute('aria-pressed', 'true');
-    await expect(switchButton(page, 'Feelings')).toHaveAttribute('aria-pressed', 'false');
+    await expect(switchLink(page, 'Body')).toBeFocused();
+    await expect(switchLink(page, 'Body')).toHaveAttribute('aria-current', 'page');
+    await expect(switchLink(page, 'Feelings')).not.toHaveAttribute('aria-current');
+  });
+
+  test('the switch links point at each wheel at rest, wherever you are (spec 2026-12-10 §3)', async ({ page }) => {
+    await open(page, '/happy/satisfied/fulfilled');
+    const hrefs = await page.locator('fw-wheel-switch a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    expect(hrefs).toEqual(['/', '/body', '/emoji']);
   });
 
   test('after a click, the new message link has focus but no ring; by keyboard it shows one (keys and focus spec)', async ({ page }) => {
@@ -53,7 +59,7 @@ test.describe('switching wheels (desktop)', () => {
 
   test('Review Focus 1: Back and Forward across wheels', async ({ page }) => {
     await open(page, '/body/chest/racing-heart');
-    await switchButton(page, 'Feelings').click();
+    await switchLink(page, 'Feelings').click();
     await idle(page);
     expect(await wheelId(page)).toBe('core');
     await page.goBack();
@@ -76,7 +82,7 @@ test.describe('switching wheels (desktop)', () => {
     await page.mouse.down();
     await page.mouse.move(x, box.y + box.height * 0.8, { steps: 4 });
     await page.mouse.up();
-    await switchButton(page, 'Body').click();
+    await switchLink(page, 'Body').click();
     await page.waitForTimeout(1500);
     await idle(page);
     expect(await wheelId(page)).toBe('body');
@@ -86,7 +92,7 @@ test.describe('switching wheels (desktop)', () => {
 
   test('spin preview: Back across wheels mid-drag draws the new wheel\'s opened word lifted', async ({ page }) => {
     await open(page, '/body/chest/racing-heart');
-    await switchButton(page, 'Feelings').click();
+    await switchLink(page, 'Feelings').click();
     await idle(page);
     // In the app, not a reload, so Back below remounts the Body wheel.
     await tapPath(page, 'angry');
@@ -112,7 +118,7 @@ test.describe('switching wheels (desktop)', () => {
 
   test('final review #2: Back across wheels keeps keyboard focus in the tree', async ({ page }) => {
     await open(page, '/body/chest/racing-heart');
-    await switchButton(page, 'Feelings').click();
+    await switchLink(page, 'Feelings').click();
     await idle(page);
     await page.locator('#a11y-tree [role="treeitem"][tabindex="0"]').focus();
     await page.goBack();
@@ -130,7 +136,7 @@ test.describe('switching wheels (desktop)', () => {
     await page.keyboard.down('Control');
     for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 200);
     await page.keyboard.up('Control');
-    await switchButton(page, 'Feelings').click();
+    await switchLink(page, 'Feelings').click();
     // The old controller's ctrl-wheel timer ends its zoom 150 ms later.
     await page.waitForTimeout(400);
     await idle(page);
@@ -142,7 +148,7 @@ test.describe('switching wheels (desktop)', () => {
 
   test('Review Focus 3: Tab from the switch, past the toolbar, reaches the tree; arrows move through areas', async ({ page }) => {
     await open(page);
-    await switchButton(page, 'Body').click();
+    await switchLink(page, 'Body').click();
     await idle(page);
     // The switch's last option (Emoji), then the toolbar (Share, theme), sit between Body and the wheel; how many of
     // those are Tab stops depends on the browser (Safari skips buttons by default).
@@ -279,7 +285,7 @@ test.describe('v2.1: the wheel switch', () => {
   const thumb = (page: Page) => page.locator('fw-wheel-switch .fw-switch-thumb');
   async function expectUnder(page: Page, label: string): Promise<void> {
     const t = (await thumb(page).boundingBox())!;
-    const b = (await switchButton(page, label).boundingBox())!;
+    const b = (await switchLink(page, label).boundingBox())!;
     expect(Math.abs(t.x - b.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(t.width - b.width)).toBeLessThanOrEqual(1);
   }
@@ -287,7 +293,7 @@ test.describe('v2.1: the wheel switch', () => {
   test('the switch highlight slides under the pressed button', async ({ page }) => {
     await open(page);
     await expectUnder(page, 'Feelings');
-    await switchButton(page, 'Body').click();
+    await switchLink(page, 'Body').click();
     await idle(page);
     await settled(page);
     await expectUnder(page, 'Body');
@@ -311,8 +317,8 @@ test.describe('v2.1: the wheel switch', () => {
 
   test('quick presses end under the last pressed button', async ({ page }) => {
     await open(page);
-    await switchButton(page, 'Body').click();
-    await switchButton(page, 'Feelings').click();
+    await switchLink(page, 'Body').click();
+    await switchLink(page, 'Feelings').click();
     await idle(page);
     await settled(page);
     expect(await wheelId(page)).toBe('core');
@@ -322,7 +328,7 @@ test.describe('v2.1: the wheel switch', () => {
   test('no slide with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
-    await switchButton(page, 'Body').click();
+    await switchLink(page, 'Body').click();
     expect(await thumb(page).evaluate((el) => el.getAnimations().length)).toBe(0);
     await expectUnder(page, 'Body');
   });
@@ -332,7 +338,7 @@ test.describe('v2.1: the wheel switch', () => {
     await page.emulateMedia({ forcedColors: 'active' });
     await open(page);
     const bg = (sel: string) => page.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor);
-    const color = (label: string) => switchButton(page, label).evaluate((el) => getComputedStyle(el).color);
+    const color = (label: string) => switchLink(page, label).evaluate((el) => getComputedStyle(el).color);
     expect(await bg('fw-wheel-switch .fw-switch-thumb')).not.toBe(await bg('fw-wheel-switch'));
     expect(await color('Feelings')).not.toBe(await color('Body'));
   });
@@ -352,7 +358,7 @@ test.describe('v2.1: the wheel switch', () => {
     expect(sw.x).toBeGreaterThanOrEqual(0);
     expect(sw.x + sw.width).toBeLessThanOrEqual(tb.x);
     expect(tb.x + tb.width).toBeLessThanOrEqual(320);
-    for (const b of await page.locator('fw-wheel-switch button').all()) {
+    for (const b of await page.locator('fw-wheel-switch a').all()) {
       expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
   });
@@ -559,7 +565,7 @@ test.describe('Back to the body wheel', () => {
   test('switching to the emoji wheel drops Back to the body wheel, and the emoji wheel never shows it (emoji wheel spec §2)', async ({ page }) => {
     await jumpFromExcited(page);
     await expect(pill(page)).toBeVisible();
-    await page.locator('fw-wheel-switch button', { hasText: '😀' }).click();
+    await page.locator('fw-wheel-switch a', { hasText: '😀' }).click();
     await idle(page);
     await expect(page).toHaveURL(/\/emoji$/);
     await expect(pill(page)).toBeHidden();
@@ -616,7 +622,7 @@ test.describe('Back to the body wheel', () => {
     const moves: [string, (page: Page) => Promise<void>][] = [
       ['a breadcrumb', (pg) => pg.locator('fw-card nav.fw-crumbs a').first().click()],
       ['Escape', (pg) => pg.keyboard.press('Escape')],
-      ['the wheel switch', (pg) => switchButton(pg, 'Body').click()],
+      ['the wheel switch', (pg) => switchLink(pg, 'Body').click()],
       ['Start over', (pg) => pg.locator('fw-toolbar .fw-start-over').click()],
     ];
     for (const [name, move] of moves) {

@@ -140,4 +140,12 @@ describe('link previews (share and preview spec)', () => {
     expect(en.page.imageAlt).toContain('{wheel}');
     expect(en.page.imageAlt).toContain('{wedge}');
   });
+
+  test("the emoji wheel's alt text quotes the same tagline, and names the wheel and wedge", () => {
+    const tagline = en.titles.home.slice(en.titles.home.indexOf(': ') + 2);
+    const shown = tagline.charAt(0).toUpperCase() + tagline.slice(1);
+    expect(en.wheels.emoji.imageAlt).toContain(shown);
+    expect(en.wheels.emoji.imageAlt).toContain('{wheel}');
+    expect(en.wheels.emoji.imageAlt).toContain('{wedge}');
+  });
 });

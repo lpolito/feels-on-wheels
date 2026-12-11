@@ -38,6 +38,7 @@ Each change is used before the next one is designed. When Lucas picks an idea to
 | <a id="emoji-wheel"></a>Emoji wheel: a third wheel with the device's own emoji in place of words, for the words people commonly send an emoji for, each with a soft glow, and a card that stays on it | Shipped 2026-12-03 | [spec](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md), [plan](superpowers/plans/2026-12-03-feels-on-wheels-emoji-wheel.md), [third-ring plan](superpowers/plans/2026-12-03-feels-on-wheels-emoji-third-ring.md), [changes](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md), [research](https://github.com/lpolito/feels-on-wheels/blob/9f3d0e95dfb8050fb42334b8fd62c109ea41010b/docs/emoji-use-research.md) |
 | Emoji wheel link previews with the emoji on them: the wheel's own cells, each with its emoji in Noto's artwork, the core's emoji big | Shipped 2026-12-10 | [spec](superpowers/specs/2026-12-10-feels-on-wheels-emoji-previews-design.md), [plan](superpowers/plans/2026-12-10-feels-on-wheels-emoji-previews.md) |
 | <a id="the-wheel-switch-as-real-links"></a><a id="page-titles-without-wheel"></a><a id="the-start-message-beside-the-wheel-on-wide-screens"></a>A tagline with the emoji wheel, page titles without "wheel", the wheel switch as real links, and the start message beside the wheel with one even space around them | Shipped 2026-12-10 | [spec](superpowers/specs/2026-12-10-feels-on-wheels-tagline-switch-links-wide-layout-design.md), [plan](superpowers/plans/2026-12-10-feels-on-wheels-tagline-switch-links-wide-layout.md), [changes](superpowers/specs/2026-12-10-feels-on-wheels-tagline-switch-links-wide-layout-changes.md) |
+| <a id="start-over-on-not-found"></a>One-line card titles and links, ending in "…" when too long, one column of links on small cards, and Start over on not found | Shipped 2026-12-10 | [spec](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-design.md), [plan](superpowers/plans/2026-12-10-feels-on-wheels-card-one-line-start-over.md), [changes](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-changes.md) |
 
 ## Ideas
 
@@ -50,7 +51,6 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Narrower feelings on the body wheel's card](#narrower-feelings-on-the-body-wheels-card) | The wheels' content | Idea |
 | [An emoji wheel for kids](#an-emoji-wheel-for-kids) | The wheels' content | Idea |
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
-| [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Planned |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
 These are what Lucas asked for. Each idea's brainstorm starts here. The sources named below are described in [reference/](reference/README.md).
@@ -98,14 +98,7 @@ Left open when the [opinionated feelings wheel](superpowers/specs/2026-11-26-fee
 
 ### URLs, routing and hosting
 
-What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md), which settled the URL structure: [languages](#languages) fill the room it leaves for them, and [Start over](#start-over-on-not-found) builds on its not-found message.
-
-#### Start over on not found
-
-- Planned: the [one-line card and Start over spec](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-design.md), approved 2026-12-10.
-- Lucas, 2026-11-14: the not-found message shows the Start over button. Tapping it replaces the mistyped address (a history replace, not a new entry) with the nearest base wheel: `/body` for an address under the body wheel, `/` otherwise.
-- Today Start over shows only while a word is selected, and not found shows the whole wheel with nothing selected, so the button is hidden; the only way on is the message's link to the other wheel, or picking a word.
-- To decide when designing: what "nearest" means for an address that names no wheel, and where focus goes after it.
+What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md), which settled the URL structure: [languages](#languages) fill the room it leaves for them.
 
 #### Languages
 
@@ -128,8 +121,6 @@ Still open. None blocks the next change. The ones that get in someone's way are 
 
 ### Layout and labels
 
-- **The card's "Narrow it down" links wrap to two lines on landscape phones.** Found by Lucas 2026-11-18 in the [screenshots](superpowers/specs/2026-11-18-feels-on-wheels-screenshots-design.md) (iPhone 15 and iPhone 15 Pro Max, landscape, Chest opened): in the narrow side column, two links per row (`.fw-rows`, `grid-template-columns: 1fr 1fr` in `src/styles/app.css`) leave each too little room, so "Racing heart" and "Short breath" break onto two lines. Lucas: they shouldn't wrap; one link per line, scrolling to see more. Chromatic draws this text in a wider font than iPhones use, so a real phone may wrap fewer of them, but the column is the same width. Fix chosen 2026-12-10: two columns stay, and a link too long for its column ends in "…" with its "›" kept ([spec](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-design.md)).
-- **The card's title wraps to two lines on landscape phones.** Found by Lucas 2026-12-04 on an iPhone 15 held sideways (852 × 393), on the emoji wheel's Disconnected and Accomplished and the body wheel's Knot in stomach. The side column's card is 293 px wide, and the title (`.fw-card-title` in `src/styles/app.css`) gets 206 px of it after the 2.75rem kept clear for the share and fold buttons, at 21.6 px bold, so a long title breaks onto a second line. Lucas: titles shouldn't wrap. Fix chosen 2026-12-10: a title too long for its space ends in "…" ([spec](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-design.md)).
 - **The body wheel's place names are small at rest.** Found 2026-12-02 while sweeping label sizes for [one-line labels](superpowers/specs/2026-12-02-feels-on-wheels-one-line-labels-design.md). The inner ring's names share one size, set by the longest (Throat/mouth, then The urge to…), and since labels never wrap they're about 8 px on a 375 px wide phone and 6.5 to 7.5 px on tablets held sideways (1024 × 640 and 1133 × 744), down from 9 and 8 px when they wrapped. The names are as short as they get without dropping a place. Opening a place zooms in (13 px). No fix chosen yet.
 - **At rest, the outer cells are smaller than WCAG AA's 24 px tap target.** Found 2026-11-18 while sorting these known issues ([spec](superpowers/specs/2026-11-18-feels-on-wheels-known-issues-design.md)). At rest, tapping an outer cell selects that word, so each cell is a tap target, and at common sizes it's under WCAG 2.2 AA's 24 px (success criterion 2.5.8): on the half-wheel at 390 × 844 the outer cells are about 23 px tall on the feelings wheel and 15 px on the body wheel; on the whole wheel at 1440 × 900, about 27 px and 18 px. The cells touch, so the spacing exception doesn't apply. The "equivalent control" exception might: open a middle-ring word first (two taps), and every outer cell is then at least 24 px tall. Opening a core word isn't enough (its outer cells stay about 20 px). But reaching an outer word that way takes three taps instead of one. The cells are this small so the whole wheel fits, so a fix needs its own design. No fix chosen yet.
 

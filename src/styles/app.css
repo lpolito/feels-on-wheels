@@ -544,7 +544,10 @@ fw-card[data-open] :is(.fw-crumbs-wrap, .fw-card-body) { grid-template-rows: 1fr
 }
 /* Spec v1.2 §5.2: links take the feeling's ink (≥ 4.5:1 on the surface, from colors.ts inkFor). */
 .fw-link:is(:hover, :focus-visible) { color: var(--ink, var(--fg)); }
-.fw-rows { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; }
+/* One-line card spec (2026-12-10): the columns may shrink below their words, which then end in "…" before the arrow. */
+.fw-rows { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0.75rem; }
+.fw-rows .fw-link-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-rows :is(.fw-link-arrow, .fw-card-emoji) { flex: none; white-space: nowrap; }
 .fw-rows .fw-link {
   /* Flex centers the word in the 44px row, as the button did. */
   display: flex;

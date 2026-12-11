@@ -186,4 +186,30 @@ test.describe('one-line card: titles and links (spec 2026-12-10)', () => {
     });
     expect(fits, 'the emoji is drawn whole').toBe(true);
   });
+
+  /** Every Narrow it down link takes one 44 px row. */
+  const linkHeights = (page: Page) => page.locator('.fw-rows .fw-link').evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height));
+
+  test('long links stay on one line, ending in an ellipsis and their arrow', async ({ page }) => {
+    await page.setViewportSize({ width: 852, height: 393 });
+    await open(page, '/body/shoulders');
+    for (const h of await linkHeights(page)) expect(h).toBeLessThanOrEqual(45);
+    const link = page.locator('.fw-rows .fw-link', { hasText: 'Weight on shoulders' });
+    await expect(link).toHaveText('Weight on shoulders\u00A0›');
+    const m = await link.evaluate((a) => {
+      const label = a.querySelector('.fw-link-label')!;
+      const arrow = a.querySelector('.fw-link-arrow')!.getBoundingClientRect();
+      return { cut: label.scrollWidth > label.clientWidth, arrowIn: arrow.right <= a.getBoundingClientRect().right + 0.5, arrowW: arrow.width, overflow: getComputedStyle(a).overflow };
+    });
+    expect(m.cut, 'the word is cut').toBe(true);
+    expect(m.arrowIn, 'the arrow stays inside the link').toBe(true);
+    expect(m.arrowW).toBeGreaterThan(0);
+    expect(m.overflow, "the link itself doesn't clip its focus ring").toBe('visible');
+  });
+
+  test('on a narrow portrait phone the links stay on one line', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page, '/body/shoulders');
+    for (const h of await linkHeights(page)) expect(h).toBeLessThanOrEqual(45);
+  });
 });

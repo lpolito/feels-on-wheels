@@ -862,3 +862,42 @@ describe('the emoji wheel\'s card (emoji wheel spec §2)', () => {
   });
 });
 
+
+describe('one-line card links (spec 2026-12-10)', () => {
+  const mount = (): FwCard => {
+    document.body.innerHTML = '<fw-card></fw-card>';
+    return document.querySelector<FwCard>('fw-card')!;
+  };
+  const classes = (a: Element) => [...a.children].map((c) => c.className);
+
+  test('a Narrow it down link has its word and its arrow as separate pieces', () => {
+    const el = mount();
+    const m = cardModel(layout, feelings, opened('angry'));
+    if (m.kind !== 'opened') throw new Error('expected opened');
+    const first = m.sections.flatMap((x) => (x.kind === 'links' && !x.inline ? x.rows : []))[0]!.label;
+    el.model = m;
+    const a = el.querySelector('.fw-rows .fw-link')!;
+    expect(classes(a)).toEqual(['fw-link-label', 'fw-link-arrow']);
+    expect(a.querySelector('.fw-link-label')!.textContent).toBe(first);
+    expect(a.querySelector('.fw-link-arrow')!.textContent).toBe('\u00A0›');
+    expect(a.textContent).toBe(`${first}\u00A0›`);
+  });
+
+  test("on the emoji wheel the emoji comes first, then the word, then the arrow", () => {
+    const emoji = buildLayout(wheels.find((w) => w.id === 'emoji')!, home);
+    const i = emoji.byPath.get('love')!;
+    const el = mount();
+    el.model = cardModel(emoji, feelings, { selected: i, opened: true, view: { mode: 'ring', ring: emoji.segments[i]!.ring } });
+    const a = el.querySelector('.fw-rows .fw-link')!;
+    expect(classes(a)).toEqual(['fw-card-emoji', 'fw-link-label', 'fw-link-arrow']);
+    expect(a.querySelector('.fw-link-label')!.textContent).toBe('Attracted');
+  });
+
+  test('a crumb link is built as before, with no separate word', () => {
+    const el = mount();
+    el.model = cardModel(layout, feelings, opened('angry/annoyed'));
+    const crumb = el.querySelector('.fw-crumbs-row .fw-link')!;
+    expect(crumb.querySelector('.fw-link-label')).toBeNull();
+    expect(crumb.textContent).toBe('Angry');
+  });
+});

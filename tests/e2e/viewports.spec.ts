@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { hint, open, state } from './helpers';
+import { hint, open, state, title } from './helpers';
 
 /**
  * Spec v2.1 §6 and plan Task 7: existing views mustn't break and every odd viewport is accounted for. One sweep pins
@@ -75,7 +75,8 @@ test.describe('viewport sweep', () => {
         const card = await box(page.locator('fw-card'));
         expect(inside(card, w, h), 'card inside viewport').toBe(true);
         const title = page.locator('fw-card .fw-card-title');
-        expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), 'card title not truncated').toBe(true);
+        // One-line card spec (2026-12-10): a title too long for its space ends in "…" rather than wrapping.
+        expect(await title.evaluate((el) => el.getBoundingClientRect().height < 1.5 * parseFloat(getComputedStyle(el).lineHeight)), 'card title on one line').toBe(true);
         const p = await page.evaluate((x) => window.__fw.segmentScreenPoint(x), path);
         const aim = await page.evaluate(() => { const v = window.__fw.viewport(); return (v.left ?? 0) + v.width; });
         expect(p.x <= aim && p.y >= 0 && p.y <= h, 'opened word within the aim area').toBe(true);
@@ -157,4 +158,32 @@ test.describe('one even space beside the wheel (spec 2026-12-10)', () => {
       expect(s.scale, 'side view').toBeGreaterThan(1.5);
     });
   }
+});
+
+test.describe('one-line card: titles and links (spec 2026-12-10)', () => {
+  test.beforeEach(({ isMobile }) => test.skip(Boolean(isMobile), 'sets its own viewport'));
+
+  /** The element takes one line: shorter than one and a half of its own line heights. */
+  const oneLine = (l: Locator) => l.evaluate((e) => e.getBoundingClientRect().height < 1.5 * parseFloat(getComputedStyle(e).lineHeight));
+
+  test('a long title stays on one line and ends in an ellipsis', async ({ page }) => {
+    await page.setViewportSize({ width: 852, height: 393 });
+    await open(page, '/body/shoulders/weight-on-shoulders');
+    expect(await oneLine(title(page))).toBe(true);
+    const cut = await title(page).evaluate((e) => {
+      const cs = getComputedStyle(e);
+      return { over: e.scrollWidth > e.clientWidth, overflow: cs.textOverflow, wrap: cs.whiteSpace };
+    });
+    expect(cut).toEqual({ over: true, overflow: 'ellipsis', wrap: 'nowrap' });
+    await expect(title(page)).toHaveText('Weight on shoulders');
+
+    await open(page, '/emoji/bad/numb/disconnected');
+    expect(await oneLine(title(page))).toBe(true);
+    const fits = await title(page).evaluate((e) => {
+      const t = e.getBoundingClientRect();
+      const m = e.querySelector('.fw-card-emoji')!.getBoundingClientRect();
+      return m.top >= t.top - 1 && m.bottom <= t.bottom + 1;
+    });
+    expect(fits, 'the emoji is drawn whole').toBe(true);
+  });
 });

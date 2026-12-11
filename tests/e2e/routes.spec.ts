@@ -141,8 +141,22 @@ for (const [from, to, question] of [
     await expect(hintTitle(page)).toHaveText(question);
     await expect(startOver).toBeHidden();
     await expect(page.locator('[role="treeitem"][tabindex="0"]')).toBeFocused();
+    await expect(page).not.toHaveTitle('Not found · Feels on Wheels');
     await page.goBack();
     await expect(page).toHaveURL((u) => u.pathname === '/about');
+  });
+}
+
+for (const key of ['Enter', ' '] as const) {
+  test(`${key === ' ' ? 'Space' : key} on a focused Start over on not found starts over`, async ({ page }) => {
+    await open(page, '/happy/plaful');
+    await page.locator('fw-toolbar .fw-start-over').focus();
+    await page.keyboard.press(key);
+    await idle(page);
+    expect(new URL(page.url()).pathname).toBe('/');
+    await expect(notFound(page)).toHaveCount(0);
+    await expect(page).toHaveTitle('Feels on Wheels: find the word for what you feel');
+    await expect(page.locator('[role="treeitem"][tabindex="0"]')).toBeFocused();
   });
 }
 

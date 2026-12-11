@@ -495,10 +495,10 @@ describe('<fw-toolbar>', () => {
     const el = document.querySelector<FwToolbar>('fw-toolbar')!;
     const share = el.querySelector<HTMLButtonElement>('button.fw-share')!;
     const startOver = el.querySelector<HTMLButtonElement>('button.fw-start-over')!;
-    el.selected = false;
+    el.startOver = false;
     expect(share.hidden).toBe(false);
     expect(startOver.hidden).toBe(true);
-    el.selected = true;
+    el.startOver = true;
     expect(share.hidden).toBe(true);
     expect(startOver.hidden).toBe(false);
     expect(el.querySelector('.fw-about')).toBeNull();
@@ -552,7 +552,7 @@ describe('<fw-toolbar>', () => {
     let lost = 0;
     el.addEventListener('fw-focus-lost', () => lost++);
     el.querySelector<HTMLButtonElement>('button.fw-share')!.focus();
-    el.selected = true;
+    el.startOver = true;
     expect(lost).toBe(1);
   });
 
@@ -561,12 +561,12 @@ describe('<fw-toolbar>', () => {
     const el = document.querySelector<FwToolbar>('fw-toolbar')!;
     let lost = 0;
     el.addEventListener('fw-focus-lost', () => lost++);
-    el.selected = true;
-    el.selected = false;
+    el.startOver = true;
+    el.startOver = false;
     expect(lost).toBe(0);
-    el.selected = true;
+    el.startOver = true;
     el.querySelector<HTMLButtonElement>('button.fw-start-over')!.focus();
-    el.selected = false;
+    el.startOver = false;
     expect(lost).toBe(1);
   });
 
@@ -576,10 +576,10 @@ describe('<fw-toolbar>', () => {
     const actions: unknown[] = [];
     el.addEventListener('fw-action', (e) => actions.push((e as CustomEvent).detail));
     el.addEventListener('fw-focus-lost', () => actions.push('fw-focus-lost'));
-    el.selected = false;
+    el.startOver = false;
     const btn = el.querySelector<HTMLButtonElement>('button.fw-start-over')!;
     expect(btn.hidden).toBe(true);
-    el.selected = true;
+    el.startOver = true;
     expect(btn.hidden).toBe(false);
     expect(btn.textContent).toBe('Start over');
     expect(btn.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');

@@ -371,7 +371,7 @@ function renderUi(s: State): void {
   card.model = cardModel(layout, feelings, s, jump);
   hint.content = hintContent(s);
   // One-line card spec (2026-12-10) §3: Start over shows on not found too (dispatch ends not found on its clear).
-  toolbar.selected = s.selected !== null || notFound !== null;
+  toolbar.startOver = s.selected !== null || notFound !== null;
   app.dataset['mode'] = s.view.mode;
   renderBackTo(s);
 }

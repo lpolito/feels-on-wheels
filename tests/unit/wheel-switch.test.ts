@@ -7,7 +7,7 @@ import type { FwWheelSwitch } from '../../src/ui/wheel-switch';
 
 beforeAll(() => setLocale(loadData().locale));
 
-const WHEELS = [{ id: 'core', label: 'Feelings' }, { id: 'body', label: 'Body' }];
+const WHEELS = [{ id: 'core', label: 'Feelings', href: '/' }, { id: 'body', label: 'Body', href: '/body' }];
 const mount = (): { el: FwWheelSwitch; got: unknown[] } => {
   document.body.innerHTML = '<fw-wheel-switch></fw-wheel-switch>';
   const el = document.querySelector<FwWheelSwitch>('fw-wheel-switch')!;
@@ -17,25 +17,31 @@ const mount = (): { el: FwWheelSwitch; got: unknown[] } => {
   el.current = 'core';
   return { el, got };
 };
-const buttons = (el: HTMLElement) => [...el.querySelectorAll<HTMLButtonElement>('button')];
-const THREE = [...WHEELS, { id: 'emoji', label: '🙂', name: 'Emoji' }];
+const links = (el: HTMLElement) => [...el.querySelectorAll<HTMLAnchorElement>('a')];
+const THREE = [...WHEELS, { id: 'emoji', label: '🙂', name: 'Emoji', href: '/emoji' }];
+/** Dispatches a click on `a` and reports whether the app took it (prevented the browser's own navigation). */
+const click = (a: HTMLAnchorElement, init: MouseEventInit = {}): boolean => {
+  const e = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init });
+  a.dispatchEvent(e);
+  return e.defaultPrevented;
+};
 
 describe('<fw-wheel-switch> v2.1', () => {
   test('three wheels: text and accessible names', () => {
     const { el } = mount();
     el.wheels = THREE;
-    expect(buttons(el).map((b) => b.textContent)).toEqual(['Feelings', 'Body', '🙂']);
-    expect(buttons(el).map((b) => b.getAttribute('aria-label'))).toEqual([null, null, 'Emoji']);
-    expect(buttons(el).map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    expect(links(el).map((a) => a.textContent)).toEqual(['Feelings', 'Body', '🙂']);
+    expect(links(el).map((a) => a.getAttribute('aria-label'))).toEqual([null, null, 'Emoji']);
+    expect(links(el).map((a) => a.getAttribute('aria-current'))).toEqual(['page', null, null]);
   });
 
-  test('a button whose label is a symbol with a spoken name is marked, so it can be drawn larger (emoji wheel changes)', () => {
+  test('a link whose label is a symbol with a spoken name is marked, so it can be drawn larger (emoji wheel changes)', () => {
     const { el } = mount();
     el.wheels = THREE;
-    expect(buttons(el).map((b) => b.classList.contains('fw-switch-symbol'))).toEqual([false, false, true]);
+    expect(links(el).map((a) => a.classList.contains('fw-switch-symbol'))).toEqual([false, false, true]);
   });
 
-  test('the highlight is one aria-hidden span before the buttons', () => {
+  test('the highlight is one aria-hidden span before the links', () => {
     const { el } = mount();
     const thumb = el.firstElementChild!;
     expect(thumb.className).toBe('fw-switch-thumb');
@@ -48,33 +54,50 @@ describe('<fw-wheel-switch> v2.1', () => {
 });
 
 describe('<fw-wheel-switch>', () => {
-  test('one button per wheel, in order, with aria-pressed on the current one', () => {
+  test('one link per wheel, in order, to each wheel at rest, with aria-current on the current one', () => {
     const { el } = mount();
     expect(el.getAttribute('role')).toBe('group');
     expect(el.getAttribute('aria-label')).toBe('Wheel');
-    expect(buttons(el).map((b) => b.textContent)).toEqual(['Feelings', 'Body']);
-    expect(buttons(el).map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+    expect(links(el).map((a) => a.textContent)).toEqual(['Feelings', 'Body']);
+    expect(links(el).map((a) => a.getAttribute('href'))).toEqual(['/', '/body']);
+    expect(links(el).map((a) => a.getAttribute('aria-current'))).toEqual(['page', null]);
+    expect(el.querySelector('[aria-pressed]')).toBeNull();
   });
 
-  test('clicking another wheel dispatches fw-wheel', () => {
+  test('three wheels link to their own addresses', () => {
+    const { el } = mount();
+    el.wheels = THREE;
+    expect(links(el).map((a) => a.getAttribute('href'))).toEqual(['/', '/body', '/emoji']);
+  });
+
+  test('a plain click on another wheel dispatches fw-wheel and is prevented', () => {
     const { el, got } = mount();
-    buttons(el)[1]!.click();
+    expect(click(links(el)[1]!)).toBe(true);
     expect(got).toEqual([{ wheel: 'body' }]);
   });
 
-  test('clicking the current wheel dispatches nothing', () => {
+  test('a plain click on the current wheel is prevented and dispatches nothing', () => {
     const { el, got } = mount();
-    buttons(el)[0]!.click();
+    expect(click(links(el)[0]!)).toBe(true);
     expect(got).toEqual([]);
   });
 
-  test('setting current moves aria-pressed without rebuilding the buttons', () => {
+  test('a modified click is left to the browser, on the current wheel and on another', () => {
+    const { el, got } = mount();
+    const kinds: MouseEventInit[] = [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }];
+    for (const init of kinds) {
+      for (const a of links(el)) expect(click(a, init), JSON.stringify(init)).toBe(false);
+    }
+    expect(got).toEqual([]);
+  });
+
+  test('setting current moves aria-current without rebuilding the links', () => {
     const { el } = mount();
-    const before = buttons(el);
+    const before = links(el);
     before[1]!.focus();
     el.current = 'body';
-    expect(buttons(el)).toEqual(before);
-    expect(before.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    expect(links(el)).toEqual(before);
+    expect(before.map((a) => a.getAttribute('aria-current'))).toEqual([null, 'page']);
     expect(document.activeElement).toBe(before[1]);
   });
 });

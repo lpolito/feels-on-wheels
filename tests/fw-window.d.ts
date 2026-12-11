@@ -10,7 +10,7 @@ declare global {
       state(): FwState;
       camera(): { scale: number; rotation: number; cx: number; cy: number };
       /** `width` is the camera's aim width; `drawWidth` the canvas's (spec v2.2 §3.1). */
-      viewport(): { width: number; height: number; radius: number; drawWidth: number };
+      viewport(): { left?: number; width: number; height: number; radius: number; drawWidth: number };
       moving(): boolean;
       pathOf(i: number | null): string | null;
       offCenter(path: string): number;

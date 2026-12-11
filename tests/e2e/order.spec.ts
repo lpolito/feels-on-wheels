@@ -18,8 +18,10 @@ test('the message comes first, then the switch, the toolbar, the wheel', async (
     expect(stops.slice(0, 2), path).toEqual(['A.fw-hint-link', 'A.fw-hint-about-link']);
     const tree = stops.indexOf('LI');
     expect(tree, path).toBeGreaterThan(2);
-    expect(stops.slice(2, tree), path).toContain('BUTTON.fw-share');
-    expect(stops.slice(2, tree).every((s) => s.startsWith('BUTTON')), path).toBe(true);
+    // The switch's three links (spec 2026-12-10 §3), then the toolbar's buttons.
+    expect(stops.slice(2, 5), path).toEqual(['A', 'A', 'A.fw-switch-symbol']);
+    expect(stops.slice(5, tree), path).toContain('BUTTON.fw-share');
+    expect(stops.slice(5, tree).every((s) => s.startsWith('BUTTON')), path).toBe(true);
     expect(stops.slice(tree), path).toEqual(['LI']);
   }
 });

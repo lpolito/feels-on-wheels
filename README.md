@@ -1,6 +1,6 @@
 # Feels on Wheels
 
-A free feelings wheel and body sensations wheel, to help you find the word for what you feel. Start from a few core feelings and narrow down, or start from what you notice in your body. Open a word to read what it means.
+A free feelings wheel, to help you find the word for what you feel. Start from a few core feelings and narrow down, from what you notice in your body, or from an emoji. Open a word to read what it means.
 
 **Try it: <https://feelsonwheels.app/>**
 

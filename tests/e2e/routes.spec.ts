@@ -27,10 +27,10 @@ test('the title follows the route: a word, another wheel, then Back', async ({ p
   await tapPath(page, 'angry');
   await tapPath(page, 'angry');
   await expect(page).toHaveTitle('Angry · Feels on Wheels');
-  await page.locator('fw-wheel-switch button', { hasText: 'Body' }).click();
+  await page.locator('fw-wheel-switch a', { hasText: 'Body' }).click();
   await idle(page);
   expect(new URL(page.url()).pathname).toBe('/body');
-  await expect(page).toHaveTitle('Body sensations wheel · Feels on Wheels');
+  await expect(page).toHaveTitle('Body sensations · Feels on Wheels');
   await page.goBack();
   await idle(page);
   expect(new URL(page.url()).pathname).toBe('/angry');
@@ -151,17 +151,17 @@ test('no full reloads: wheel, word, body, About, Back, Back, Forward', async ({ 
   await tapPath(page, 'angry');
   await tapPath(page, 'angry');
   await step('/angry', 'wheel', 'Angry · Feels on Wheels', 'core');
-  await page.locator('fw-wheel-switch button', { hasText: 'Body' }).click();
-  await step('/body', 'wheel', 'Body sensations wheel · Feels on Wheels', 'body');
+  await page.locator('fw-wheel-switch a', { hasText: 'Body' }).click();
+  await step('/body', 'wheel', 'Body sensations · Feels on Wheels', 'body');
   await aboutLink(page).click();
   await step('/about', 'about', 'About Feels on Wheels');
   await page.goBack();
-  await step('/body', 'wheel', 'Body sensations wheel · Feels on Wheels', 'body');
+  await step('/body', 'wheel', 'Body sensations · Feels on Wheels', 'body');
   await page.goBack();
   await step('/angry', 'wheel', 'Angry · Feels on Wheels', 'core');
   expect(await selectedPath(page)).toBe('angry');
   await page.goForward();
-  await step('/body', 'wheel', 'Body sensations wheel · Feels on Wheels', 'body');
+  await step('/body', 'wheel', 'Body sensations · Feels on Wheels', 'body');
 });
 
 test('Review Focus 1: a first load at /about, then the wheel, draws it at its full size', async ({ page }) => {

@@ -11,7 +11,7 @@ test('Review Focus 6: 20 switches leave only the current wheel alive', async ({ 
   await idle(page);
   for (let i = 0; i < 20; i++) {
     const label = i % 2 === 0 ? 'Feelings' : 'Body';
-    await page.locator('fw-wheel-switch button', { hasText: label }).click();
+    await page.locator('fw-wheel-switch a', { hasText: label }).click();
     await idle(page);
   }
   expect(await page.evaluate(() => window.__fw.wheel())).toBe('body');

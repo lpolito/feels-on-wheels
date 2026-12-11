@@ -3,14 +3,14 @@ import { axe, exploreLead, hint, idle, open, selectedPath, settled, state, tapPa
 
 // Emoji wheel spec: a third wheel, the device's own emoji in place of words.
 const wheelId = (page: Page) => page.evaluate(() => window.__fw.wheel());
-const emojiButton = (page: Page) => page.locator('fw-wheel-switch button', { hasText: '😀' });
+const emojiLink = (page: Page) => page.locator('fw-wheel-switch a', { hasText: '😀' });
 const notFound = (page: Page) => page.locator('fw-hint[data-variant="not-found"]');
 
 test.describe('the emoji wheel', () => {
   test('the switch has a third option, 😀, named Emojis, that opens the emoji wheel at rest', async ({ page }) => {
     await open(page);
-    await expect(emojiButton(page)).toHaveAccessibleName('Emojis');
-    await emojiButton(page).click();
+    await expect(emojiLink(page)).toHaveAccessibleName('Emojis');
+    await emojiLink(page).click();
     await idle(page);
     expect(await wheelId(page)).toBe('emoji');
     expect((await state(page)).selected).toBeNull();
@@ -18,16 +18,16 @@ test.describe('the emoji wheel', () => {
     await expect(page).toHaveTitle('Emojis · Feels on Wheels');
   });
 
-  test("the switch keeps its size whichever wheel is pressed, so it never grows or shrinks", async ({ page }) => {
+  test("the switch keeps its size whichever wheel is current, so it never grows or shrinks", async ({ page }) => {
     await open(page);
     const sw = page.locator('fw-wheel-switch');
     const sizes = new Set<number>();
     const widths = new Map<string, Set<number>>();
     for (const name of ['Body', 'Emojis', 'Feelings']) {
-      await page.getByRole('button', { name, exact: true }).click();
+      await page.getByRole('link', { name, exact: true }).click();
       await idle(page);
       sizes.add(Math.round((await sw.boundingBox())!.width * 10));
-      for (const b of await sw.locator('button').all()) {
+      for (const b of await sw.locator('a').all()) {
         const label = (await b.textContent())!;
         if (!widths.has(label)) widths.set(label, new Set());
         widths.get(label)!.add(Math.round((await b.boundingBox())!.width * 10));
@@ -120,7 +120,7 @@ test.describe('the emoji wheel', () => {
   test('keyboard: the tree reads words; arrows move through cores and into their emoji; Enter opens', async ({ page, isMobile }) => {
     test.skip(Boolean(isMobile), 'keyboard');
     await open(page);
-    await emojiButton(page).focus();
+    await emojiLink(page).focus();
     await page.keyboard.press('Enter');
     await idle(page);
     // The toolbar (Share, theme) sits between the switch and the wheel; Safari skips buttons by default.
@@ -167,7 +167,7 @@ test.describe('the emoji wheel on a narrow phone', () => {
     const startOver = page.locator('fw-toolbar .fw-start-over');
     await expect(startOver).toBeVisible();
     expect(sw.x + sw.width).toBeLessThanOrEqual((await startOver.boundingBox())!.x);
-    for (const b of await page.locator('fw-wheel-switch button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    for (const b of await page.locator('fw-wheel-switch a').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 });
 

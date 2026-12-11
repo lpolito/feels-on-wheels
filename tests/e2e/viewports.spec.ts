@@ -59,7 +59,7 @@ test.describe('viewport sweep', () => {
         // Spec v2.2 §3.1: the canvas is the whole app in every layout; sideways, the camera aims left of the column.
         expect(Math.abs(stage.width - app.width), 'the stage is the whole app').toBeLessThanOrEqual(1);
         if (!portrait(w, h)) {
-          const aim = (await page.evaluate(() => window.__fw.viewport())).width;
+          const aim = await page.evaluate(() => { const v = window.__fw.viewport(); return (v.left ?? 0) + v.width; });
           expect((await box(hint(page))).x, 'sideways: message beside the wheel').toBeGreaterThanOrEqual(aim - 1);
           if (h < 480) expect(scale, 'short sideways: side view').toBeGreaterThan(1.5);
           else expect(scale, 'tall sideways: whole wheel').toBeLessThanOrEqual(1.5);
@@ -77,12 +77,84 @@ test.describe('viewport sweep', () => {
         const title = page.locator('fw-card .fw-card-title');
         expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), 'card title not truncated').toBe(true);
         const p = await page.evaluate((x) => window.__fw.segmentScreenPoint(x), path);
-        const aim = (await page.evaluate(() => window.__fw.viewport())).width;
+        const aim = await page.evaluate(() => { const v = window.__fw.viewport(); return (v.left ?? 0) + v.width; });
         expect(p.x <= aim && p.y >= 0 && p.y <= h, 'opened word within the aim area').toBe(true);
         expect(contains(card, p), 'opened word under the card').toBe(false);
         expect(contains(await box(page.locator('fw-wheel-switch')), p), 'opened word under the switch').toBe(false);
         expect(contains(await box(page.locator('fw-toolbar')), p), 'opened word under the toolbar').toBe(false);
       });
     }
+  }
+});
+
+/**
+ * Spec 2026-12-10 §4: one even 1.5rem space. Sideways, from 480 px tall, the wheel at rest, the gap, and the start
+ * message's box are centered together: the space from the window's left edge to the wheel equals the space from the box
+ * to the window's right edge, never under 1.5rem, and the gap from the wheel's drawn edge to the box is 1.5rem.
+ */
+test.describe('one even space beside the wheel (spec 2026-12-10)', () => {
+  test.beforeEach(({ browserName, isMobile }) => test.skip(browserName !== 'chromium' || Boolean(isMobile), 'one engine, own viewports'));
+
+  const spaces = async (page: Page, w: number) => {
+    const { cam, vp } = await page.evaluate(() => ({ cam: window.__fw.camera(), vp: window.__fw.viewport() }));
+    const R = vp.radius * cam.scale;
+    const msg = await box(hint(page));
+    return { left: cam.cx - R, gap: msg.x - (cam.cx + R), right: w - (msg.x + msg.width), msg, scale: cam.scale, vp };
+  };
+
+  for (const [w, h] of [[1024, 768], [1180, 820]] as const) {
+    test(`${w}×${h}: every space is 1.5rem`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, '/');
+      const s = await spaces(page, w);
+      expect(s.left, 'window to wheel').toBeCloseTo(24, 0);
+      expect(s.gap, 'wheel to box').toBeCloseTo(24, 0);
+      expect(s.right, 'box to window').toBeCloseTo(24, 0);
+    });
+  }
+
+  for (const [w, h] of [[1440, 900], [1920, 1080], [2560, 1440]] as const) {
+    test(`${w}×${h}: the wheel and the box are centered together, 1.5rem apart`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, '/');
+      const s = await spaces(page, w);
+      expect(Math.abs(s.gap - 24), 'wheel to box').toBeLessThanOrEqual(1);
+      expect(Math.abs(s.left - s.right), 'equal outer spaces').toBeLessThanOrEqual(1);
+      expect(s.left).toBeGreaterThanOrEqual(23);
+      // What's left after the resting wheel (the height less 16 px), the gap, and the box, split in two.
+      expect(Math.abs(s.left - (w - (h - 16) - 24 - s.msg.width) / 2), 'half the space left over').toBeLessThanOrEqual(1);
+      if (w === 1920) expect(Math.abs(s.left - 200), 'the approved 1920 × 1080 layout').toBeLessThanOrEqual(2);
+    });
+  }
+
+  test('widening the window across the 1.5rem point moves nothing by more than the resize: no jump', async ({ page }) => {
+    let last: { x: number; left: number } | null = null;
+    for (let w = 1200; w <= 1320; w += 4) {
+      await page.setViewportSize({ width: w, height: 800 });
+      if (w === 1200) await open(page, '/');
+      // The app has measured the new window, and the wheel has come to rest in it.
+      await page.waitForFunction((n) => window.__fw.viewport().drawWidth === n && !window.__fw.moving(), w, { timeout: 2000 });
+      const s = await spaces(page, w);
+      expect(Math.abs(s.gap - 24), `${w}: wheel to box`).toBeLessThanOrEqual(1);
+      if (last) {
+        // A 4 px wider window moves the box and the wheel's left space between 0 and 4 px, and never back.
+        expect(s.msg.x - last.x, `${w}: the box`).toBeGreaterThanOrEqual(-0.5);
+        expect(s.msg.x - last.x, `${w}: the box`).toBeLessThanOrEqual(4.5);
+        expect(s.left - last.left, `${w}: the left space`).toBeGreaterThanOrEqual(-0.5);
+        expect(s.left - last.left, `${w}: the left space`).toBeLessThanOrEqual(4.5);
+      }
+      last = { x: s.msg.x, left: s.left };
+    }
+  });
+
+  for (const [w, h] of [[844, 390], [932, 430]] as const) {
+    test(`${w}×${h} sideways phone: no centering, the side view, the box 1.5rem from the edge`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, '/');
+      const s = await spaces(page, w);
+      expect(s.vp.left ?? 0, 'the space starts at the 1.5rem margin less the 8 px inset').toBeCloseTo(16, 0);
+      expect(s.right, 'box to window').toBeCloseTo(24, 0);
+      expect(s.scale, 'side view').toBeGreaterThan(1.5);
+    });
   }
 });

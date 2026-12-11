@@ -1,18 +1,24 @@
 import type { Layout, Ring, Segment } from './layout';
 
 export interface Viewport {
+  /**
+   * Spec 2026-12-10: the canvas x (CSS px) where the wheel's own space starts, past a sideways phone's notch and the
+   * layout's side margin. Absent means 0. The cameras work inside the space and shift by it once.
+   */
+  left?: number;
+  /** The wheel's space's own width, from `left`. */
   width: number;
   height: number;
   /** Wheel radius R in CSS px at scale 1. */
   radius: number;
   /**
-   * Spec v2.2 §3.1: the canvas's CSS width, at least `width`. The cameras aim within `width`; drawing, culling and hit
-   * testing reach `drawWidth` (the wheel draws under the card's column). Absent means `width`.
+   * Spec v2.2 §3.1: the canvas's CSS width, at least `left + width`. The cameras aim within the space; drawing,
+   * culling and hit testing reach `drawWidth` (the wheel draws under the card's column). Absent means `left + width`.
    */
   drawWidth?: number;
 }
 
-export const drawWidthOf = (vp: Viewport): number => vp.drawWidth ?? vp.width;
+export const drawWidthOf = (vp: Viewport): number => vp.drawWidth ?? (vp.left ?? 0) + vp.width;
 
 export interface Camera {
   scale: number;

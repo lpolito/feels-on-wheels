@@ -21,19 +21,20 @@ function segHeight(l: Layout, ring: number, vp: Viewport, scale: number): number
 }
 
 describe('v2.2.1: the left safe-area inset', () => {
-  // An iPhone 15 sideways with its 59 px insets: the aim width ends 1.5rem before the card (spec v2.2 §3.2).
-  const notched: Viewport = { width: 476, height: 393, radius: 188.5 };
+  // An iPhone 15 sideways with its 59 px insets: the wheel's space starts after the notch and ends 1.5rem before the
+  // card (spec v2.2 §3.2), at x = 476 (spec 2026-12-10: `left` in place of `insetLeft`).
+  const notched: Viewport = { left: 59, width: 476 - 59, height: 393, radius: 188.5 };
   const wheels = loadData().wheels.map((w, i) => (i === 0 ? layout : buildLayout(w)));
 
   test('the opened cell starts 1rem after the inset and ends before the aim width, on every ring of every wheel', () => {
     for (const l of wheels) {
       for (const ring of l.rings.keys()) {
         const r = l.rings[ring]!;
-        const cam = ringFocusCamera(l, ring, notched, 0, { ...opts, insetLeft: 59 });
+        const cam = ringFocusCamera(l, ring, notched, 0, opts);
         const R = notched.radius * cam.scale;
         const name = `${l.wheelId} ring ${ring}`;
         expect(cam.cx + r.inner * R - 10, `${name} left`).toBeGreaterThanOrEqual(59 + 16 - 1e-9);
-        expect(cam.cx + r.outer * R + 12, `${name} right`).toBeLessThanOrEqual(notched.width + 1e-9);
+        expect(cam.cx + r.outer * R + 12, `${name} right`).toBeLessThanOrEqual(476 + 1e-9);
       }
     }
   });
@@ -66,9 +67,43 @@ describe('v2.2.1: the left safe-area inset', () => {
     }
   });
 
-  test('no inset leaves every camera as it was', () => {
+  test('the band cap counts the notch strip as screen, as before spec 2026-12-10 (it shows the wheel too)', () => {
+    // An iPhone 15 Pro Max sideways (852 × 393): the space runs from the notch (59) to 1.5rem before the card (x = 511).
+    const vp: Viewport = { left: 59, width: 511 - 59, height: 393, radius: 188.5 };
+    const side = { ...opts, rest: 'side' as const };
+    expect(ringFocusCamera(layout, 1, vp, 0, side).scale).toBeCloseTo(5.422, 3);
+  });
+
+  test('left: 0 is the same as no left', () => {
+    const { left: _, ...plain } = notched;
     for (const ring of [0, 1, 2]) {
-      expect(ringFocusCamera(layout, ring, notched, 0, { ...opts, insetLeft: 0 })).toEqual(ringFocusCamera(layout, ring, notched, 0, opts));
+      expect(ringFocusCamera(layout, ring, { ...plain, left: 0 }, 0, opts)).toEqual(ringFocusCamera(layout, ring, plain, 0, opts));
+    }
+  });
+
+  test('the resting cameras center in the space: they shift by vp.left and nothing else (spec 2026-12-10)', () => {
+    const plain: Viewport = { width: 1000, height: 800, radius: 392 };
+    const shifted: Viewport = { ...plain, left: 200 };
+    const plus = (c: { cx: number }) => ({ ...c, cx: c.cx + 200 });
+    expect(overviewCamera(shifted, 0.5)).toEqual(plus(overviewCamera(plain, 0.5)));
+    expect(wheelCamera(layout, shifted, 0.5, opts)).toEqual(plus(wheelCamera(layout, plain, 0.5, opts)));
+    const half = { ...opts, portrait: true, rest: 'half' as const };
+    expect(wheelCamera(layout, shifted, 0.5, half)).toEqual(plus(wheelCamera(layout, plain, 0.5, half)));
+  });
+
+  test('a ring view keeps the opened cell 1rem inside the space and meets its right edge, wherever the space starts', () => {
+    for (const left of [0, 200]) {
+      const vp: Viewport = { left, width: 1000, height: 800, radius: 392 };
+      for (const l of wheels) {
+        for (const ring of l.rings.keys()) {
+          const r = l.rings[ring]!;
+          const cam = ringFocusCamera(l, ring, vp, 0, opts);
+          const R = vp.radius * cam.scale;
+          const name = `${l.wheelId} ring ${ring} left ${left}`;
+          expect(cam.cx + r.inner * R - 10, name).toBeGreaterThanOrEqual(left + 16 - 1e-9);
+          expect(cam.cx + r.outer * R + 12, name).toBeLessThanOrEqual(left + 1000 + 1e-9);
+        }
+      }
     }
   });
 });
@@ -267,11 +302,12 @@ describe('sideways zoom spec: the core word stays in view', () => {
 
   test('a middle word keeps the whole core ring 1rem clear of the left, on both wheels', () => {
     for (const l of wheels) {
-      for (const insetLeft of [0, 59]) {
-        const cam = ringFocusCamera(l, 1, tablet, 0, { ...opts, insetLeft });
+      for (const left of [0, 59]) {
+        const vp: Viewport = { ...tablet, left, width: tablet.width - left };
+        const cam = ringFocusCamera(l, 1, vp, 0, opts);
         const R = tablet.radius * cam.scale;
-        const name = `${l.wheelId} inset ${insetLeft}`;
-        expect(cam.cx + l.rings[0]!.inner * R, name).toBeGreaterThanOrEqual(insetLeft + 16 - 1e-9);
+        const name = `${l.wheelId} left ${left}`;
+        expect(cam.cx + l.rings[0]!.inner * R, name).toBeGreaterThanOrEqual(left + 16 - 1e-9);
         expect(cam.cx + R + 12, name).toBeCloseTo(tablet.width, 6);
       }
     }

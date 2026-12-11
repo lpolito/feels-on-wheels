@@ -455,7 +455,7 @@ test.describe('desktop', () => {
       await open(page, `/${path}`);
       const { cam, vp } = await page.evaluate(() => ({ cam: window.__fw.camera(), vp: window.__fw.viewport() }));
       // The opened cell's 10px lift and 2px of outline end exactly at the column.
-      expect(Math.abs(cam.cx + vp.radius * cam.scale + 12 - vp.width), path).toBeLessThanOrEqual(1);
+      expect(Math.abs(cam.cx + vp.radius * cam.scale + 12 - ((vp.left ?? 0) + vp.width)), path).toBeLessThanOrEqual(1);
     }
   });
 
@@ -930,7 +930,7 @@ test.describe('v2.1: phones turned sideways', () => {
         expect((await page.evaluate(() => window.__fw.camera())).scale).toBeGreaterThan(1.5);
         for (const n of await page.evaluate(() => window.__fw.labelsByRing())) expect(n).toBeGreaterThan(0);
         // v2.2 §3.2: the wheel aims left of the column (the canvas itself now spans the app).
-        const aim = (await page.evaluate(() => window.__fw.viewport())).width;
+        const aim = await page.evaluate(() => { const v = window.__fw.viewport(); return (v.left ?? 0) + v.width; });
         const msg = (await hint(page).boundingBox())!;
         expect(msg.x).toBeGreaterThanOrEqual(aim - 1);
       });
@@ -951,7 +951,7 @@ test.describe('v2.1: phones turned sideways', () => {
   test('iPhone SE sideways, word opened: the card is in the column and the word is clear of the switch', async ({ page }) => {
     await page.setViewportSize({ width: 667, height: 375 });
     await open(page, '/happy/satisfied/fulfilled');
-    const aim = (await page.evaluate(() => window.__fw.viewport())).width;
+    const aim = await page.evaluate(() => { const v = window.__fw.viewport(); return (v.left ?? 0) + v.width; });
     const card = (await page.locator('fw-card').boundingBox())!;
     expect(card.x).toBeGreaterThanOrEqual(aim - 1);
     const p = await page.evaluate(() => window.__fw.segmentScreenPoint('happy/satisfied/fulfilled'));
@@ -1006,11 +1006,15 @@ test.describe('v2.2: the wheel under the column', () => {
   async function expectClearOfCard(page: Page, label: string): Promise<void> {
     const { cam, vp, ring } = await opened(page);
     const edge = cam.cx + RING_OUTER[ring]! * vp.radius * cam.scale + 12;
+    // Spec 2026-12-10: the wheel's space runs from vp.left for vp.width; its right edge is the aim.
+    const aim = (vp.left ?? 0) + vp.width;
     const card = await box(page, 'fw-card');
     const app = await box(page, '#app');
     const rem = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).fontSize));
-    expect(edge, `${label}: the opened word ends at the aim width`).toBeLessThanOrEqual(vp.width + 0.5);
-    expect(vp.width + 1.5 * rem, `${label}: 1.5rem before the card`).toBeLessThanOrEqual(card.x + 1);
+    expect(edge, `${label}: the opened word ends at the aim width`).toBeLessThanOrEqual(aim + 0.5);
+    // Spec 2026-12-10 §4: the space ends 1.5rem before the card, measured to the resting wheel's drawn edge, which is
+    // 8 px inside it.
+    expect(aim + 1.5 * rem - 8, `${label}: 1.5rem before the card`).toBeLessThanOrEqual(card.x + 1);
     expect(Math.abs((await box(page, '#stage')).width - app.width), `${label}: the stage is the whole app`).toBeLessThanOrEqual(1);
     expect(Math.abs(vp.drawWidth - app.width), `${label}: the canvas is the whole app`).toBeLessThanOrEqual(1);
   }
@@ -1027,15 +1031,29 @@ test.describe('v2.2: the wheel under the column', () => {
     });
   }
 
-  test('852×393 left inset: the aim width is unchanged', async ({ page, context }) => {
+  test('852×393 left inset: the aim\'s right edge is unchanged, and the space starts after the notch', async ({ page, context }) => {
+    const right = ({ vp }: { vp: { left?: number; width: number } }) => (vp.left ?? 0) + vp.width;
     await page.setViewportSize({ width: 852, height: 393 });
     await open(page, '/happy/satisfied/fulfilled');
-    const plain = (await opened(page)).vp.width;
+    const plain = right(await opened(page));
     const other = await context.newPage();
     await withInset(other, 'left');
     await other.setViewportSize({ width: 852, height: 393 });
     await open(other, '/happy/satisfied/fulfilled');
-    expect((await opened(other)).vp.width).toBeCloseTo(plain, 3);
+    const notched = await opened(other);
+    expect(right(notched)).toBeCloseTo(plain, 3);
+    expect(notched.vp.left).toBe(59);
+  });
+
+  // Final review (spec 2026-12-10): an Android phone may report its cutout on the right only. The box keeps clear of it,
+  // but the left side has nothing to clear, so the wheel's space starts at the one space (1.5rem less the 8 px inset).
+  test('852×393, a right inset only: the wheel\'s space still starts 16 px in on the left', async ({ page }) => {
+    await withInset(page, 'right');
+    await page.setViewportSize({ width: 852, height: 393 });
+    await open(page, '/happy/satisfied');
+    await settled(page);
+    expect((await opened(page)).vp.left).toBeCloseTo(16, 0);
+    await expectClearOfCard(page, 'right inset only');
   });
 
   // v2.2.1: an iPhone sideways reports 59 px on both sides; the opened word clears the notch and the card.
@@ -1100,7 +1118,7 @@ test.describe('v2.2: the wheel under the column', () => {
     const toolbar = await box(page, 'fw-toolbar');
     const R = vp.radius * cam.scale;
     for (let y = toolbar.y + toolbar.height + 6; y < card.y - 6; y += 2) {
-      for (let x = vp.width + 24; x < card.x + card.width; x += 2) {
+      for (let x = (vp.left ?? 0) + vp.width + 24; x < card.x + card.width; x += 2) {
         const r = Math.hypot(x - cam.cx, y - cam.cy) / R;
         if (r > 0.66 && r < 0.96) return { x, y };
       }

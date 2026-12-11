@@ -264,7 +264,14 @@ app.addEventListener('fw-theme', (e) => {
 });
 
 // ── Accessible tree, card, hint, toolbar ─────────────────────────────────
-const dispatch = (a: Action): void => store.dispatch(a);
+/**
+ * One-line card spec (2026-12-10) §3: on not found the wheel is already at rest, so Start over's clear changes no state
+ * and onState never ends not found. It goes to the wheel's base address instead, replacing the mistyped one.
+ */
+const dispatch = (a: Action): void => {
+  if (a.type === 'clear' && notFound !== null) applyRoute({ kind: 'wheel', wheel: layout.wheelId, path: null }, 'replace');
+  else store.dispatch(a);
+};
 app.addEventListener('fw-action', (e) => dispatch((e as CustomEvent<Action>).detail));
 app.addEventListener('fw-focus-lost', () => tree.focusSelected());
 
@@ -363,7 +370,8 @@ function renderUi(s: State): void {
   setOpenedHalf(s);
   card.model = cardModel(layout, feelings, s, jump);
   hint.content = hintContent(s);
-  toolbar.selected = s.selected !== null;
+  // One-line card spec (2026-12-10) §3: Start over shows on not found too (dispatch ends not found on its clear).
+  toolbar.selected = s.selected !== null || notFound !== null;
   app.dataset['mode'] = s.view.mode;
   renderBackTo(s);
 }

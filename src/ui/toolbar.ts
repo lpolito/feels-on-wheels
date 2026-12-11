@@ -42,7 +42,7 @@ function restartIcon(): SVGSVGElement {
 }
 
 /**
- * "Start over" (while a word is selected), "Share" (while nothing is) and the theme control, last, in the corner. "Start over" emits
+ * "Start over" (while a word is selected, or the page is not found), "Share" (otherwise) and the theme control, last, in the corner. "Start over" emits
  * 'fw-action' ({type:'clear'}) then 'fw-focus-lost' (spec v1.3 §3.2); Share emits 'fw-share' ({what:'site'}); the theme control emits
  * 'fw-theme' (ThemePref).
  */
@@ -58,7 +58,7 @@ export class FwToolbar extends HTMLElement {
   #selected = false;
   #theme: ThemePref = 'system';
 
-  /** A word is selected (or opened): "Start over" shows. */
+  /** A word is selected (or opened), or the page is not found: "Start over" shows. */
   set selected(v: boolean) {
     this.#selected = v;
     this.#sync();

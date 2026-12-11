@@ -20,7 +20,8 @@ test('the message comes first, then the switch, the toolbar, the wheel', async (
     expect(tree, path).toBeGreaterThan(2);
     // The switch's three links (spec 2026-12-10 §3), then the toolbar's buttons.
     expect(stops.slice(2, 5), path).toEqual(['A', 'A', 'A.fw-switch-symbol']);
-    expect(stops.slice(5, tree), path).toContain('BUTTON.fw-share');
+    // One-line card spec (2026-12-10) §3: not found has Start over in Share's place.
+    expect(stops.slice(5, tree), path).toContain(path === '/plaful' ? 'BUTTON.fw-start-over' : 'BUTTON.fw-share');
     expect(stops.slice(5, tree).every((s) => s.startsWith('BUTTON')), path).toBe(true);
     expect(stops.slice(tree), path).toEqual(['LI']);
   }

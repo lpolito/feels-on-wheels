@@ -207,6 +207,23 @@ test.describe('one-line card: titles and links (spec 2026-12-10)', () => {
     expect(m.overflow, "the link itself doesn't clip its focus ring").toBe('visible');
   });
 
+  /** How many columns the Narrow it down list has. */
+  const columns = (page: Page) => page.locator('.fw-rows').evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
+
+  test('small sideways phones list the links in one column, every word whole', async ({ page }) => {
+    for (const [w, h] of [[740, 360], [667, 375]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, '/body/shoulders');
+      expect(await columns(page), `${w}×${h}`).toBe(1);
+      for (const h2 of await linkHeights(page)) expect(h2).toBeLessThanOrEqual(45);
+      const cut = await page.locator('.fw-rows .fw-link-label').evaluateAll((ls) => ls.filter((l) => l.scrollWidth > l.clientWidth).length);
+      expect(cut, `${w}×${h}: no word cut`).toBe(0);
+    }
+    await page.setViewportSize({ width: 852, height: 393 });
+    await open(page, '/body/shoulders');
+    expect(await columns(page), '852×393 keeps two').toBe(2);
+  });
+
   test('on a narrow portrait phone the links stay on one line', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await open(page, '/body/shoulders');

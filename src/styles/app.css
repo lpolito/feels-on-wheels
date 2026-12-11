@@ -548,6 +548,10 @@ fw-card[data-open] :is(.fw-crumbs-wrap, .fw-card-body) { grid-template-rows: 1fr
 .fw-rows { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0.75rem; }
 .fw-rows .fw-link-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fw-rows :is(.fw-link-arrow, .fw-card-emoji) { flex: none; white-space: nowrap; }
+/* Lucas, 2026-12-10 (the changes file): on a card under 16rem (small phones held sideways), one column of links, so
+   their words show whole. Titles keep their ellipsis there. */
+fw-card { container: card / inline-size; }
+@container card (width < 16rem) { .fw-rows { grid-template-columns: minmax(0, 1fr); } }
 .fw-rows .fw-link {
   /* Flex centers the word in the 44px row, as the button did. */
   display: flex;

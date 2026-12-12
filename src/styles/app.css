@@ -268,7 +268,9 @@ fw-toolbar .fw-start-over[hidden] { display: none; }
 #app {
   --column: min(30rem, 40vw);
   --space: 1.5rem;
-  --card: min(27rem, calc(var(--column) - 3rem));
+  /* At least 17rem, so a small sideways phone's card isn't cramped, but never over 45% of the screen, so on the smallest
+     ones it stays clear of the opened cell (Lucas, 2026-12-11; the one-line card spec's changes file). */
+  --card: max(min(17rem, 45vw), min(27rem, calc(var(--column) - 3rem)));
 }
 /* Spec v2.2 §3.1: the wheel draws under the column too; main.ts aims the camera left of the card (§3.2). */
 
@@ -420,7 +422,19 @@ fw-card {
   font-weight: 700;
   text-align: start;
 }
-.fw-card-title { flex: 1; padding-inline-end: 2.75rem; }
+/* One-line card spec (2026-12-10): never wraps; a title too long for its space ends in "…", and the opened cell on the
+   wheel shows it whole. The padding keeps it clear of Share and the fold arrow. */
+.fw-card-title {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: 2.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Room inside the clip for fonts whose descenders and emoji run past the 1.2 line (Segoe UI), without moving it. */
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
 /* The toggle fills the card's bar, so the card's own scroll box clips the toggle's ring (hidden while folded, cut off
    while open). Ring the whole card instead, outside its box, and not after a tap (data-quiet-focus). */
 .fw-card-toggle:focus-visible { outline: none; }
@@ -516,7 +530,7 @@ fw-card[data-open] :is(.fw-crumbs-wrap, .fw-card-body) { grid-template-rows: 1fr
   color: var(--muted);
 }
 .fw-definition { font-size: 1.05rem; }
-.fw-sensations { padding-left: 1.1rem; }
+.fw-sensations { padding-left: 1.1rem; text-wrap: pretty; }
 
 .fw-link {
   /* Keys and focus spec: these are links now; inline-block keeps the size and padding they had as buttons. */
@@ -535,7 +549,14 @@ fw-card[data-open] :is(.fw-crumbs-wrap, .fw-card-body) { grid-template-rows: 1fr
 }
 /* Spec v1.2 §5.2: links take the feeling's ink (≥ 4.5:1 on the surface, from colors.ts inkFor). */
 .fw-link:is(:hover, :focus-visible) { color: var(--ink, var(--fg)); }
-.fw-rows { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; }
+/* One-line card spec (2026-12-10): the columns may shrink below their words, which then end in "…" before the arrow. */
+.fw-rows { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0.75rem; }
+.fw-rows .fw-link-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-rows :is(.fw-link-arrow, .fw-card-emoji) { flex: none; white-space: nowrap; }
+/* Lucas, 2026-12-10 (the changes file): on a card at its minimum width or under (--card: small phones held sideways),
+   one column of links, so their words show whole. Long titles keep their ellipsis there. */
+fw-card { container: card / inline-size; }
+@container card (width <= 17rem) { .fw-rows { grid-template-columns: minmax(0, 1fr); } }
 .fw-rows .fw-link {
   /* Flex centers the word in the 44px row, as the button did. */
   display: flex;

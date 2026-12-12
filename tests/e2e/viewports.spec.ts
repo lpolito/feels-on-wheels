@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { hint, open, state } from './helpers';
+import { hint, open, state, title } from './helpers';
 
 /**
  * Spec v2.1 §6 and plan Task 7: existing views mustn't break and every odd viewport is accounted for. One sweep pins
@@ -75,7 +75,8 @@ test.describe('viewport sweep', () => {
         const card = await box(page.locator('fw-card'));
         expect(inside(card, w, h), 'card inside viewport').toBe(true);
         const title = page.locator('fw-card .fw-card-title');
-        expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), 'card title not truncated').toBe(true);
+        // One-line card spec (2026-12-10): a title too long for its space ends in "…" rather than wrapping.
+        expect(await title.evaluate((el) => el.getBoundingClientRect().height < 1.5 * parseFloat(getComputedStyle(el).lineHeight)), 'card title on one line').toBe(true);
         const p = await page.evaluate((x) => window.__fw.segmentScreenPoint(x), path);
         const aim = await page.evaluate(() => { const v = window.__fw.viewport(); return (v.left ?? 0) + v.width; });
         expect(p.x <= aim && p.y >= 0 && p.y <= h, 'opened word within the aim area').toBe(true);
@@ -157,4 +158,128 @@ test.describe('one even space beside the wheel (spec 2026-12-10)', () => {
       expect(s.scale, 'side view').toBeGreaterThan(1.5);
     });
   }
+});
+
+test.describe('one-line card: titles and links (spec 2026-12-10)', () => {
+  test.beforeEach(({ isMobile }) => test.skip(Boolean(isMobile), 'sets its own viewport'));
+
+  /** The element takes one line: shorter than one and a half of its own line heights. */
+  const oneLine = (l: Locator) => l.evaluate((e) => e.getBoundingClientRect().height < 1.5 * parseFloat(getComputedStyle(e).lineHeight));
+
+  test('a long title stays on one line and ends in an ellipsis', async ({ page }) => {
+    await page.setViewportSize({ width: 852, height: 393 });
+    await open(page, '/body/shoulders/weight-on-shoulders');
+    expect(await oneLine(title(page))).toBe(true);
+    const cut = await title(page).evaluate((e) => {
+      const cs = getComputedStyle(e);
+      return { over: e.scrollWidth > e.clientWidth, overflow: cs.textOverflow, wrap: cs.whiteSpace };
+    });
+    expect(cut).toEqual({ over: true, overflow: 'ellipsis', wrap: 'nowrap' });
+    await expect(title(page)).toHaveText('Weight on shoulders');
+
+    await open(page, '/emoji/bad/numb/disconnected');
+    expect(await oneLine(title(page))).toBe(true);
+    const fits = await title(page).evaluate((e) => {
+      const t = e.getBoundingClientRect();
+      const m = e.querySelector('.fw-card-emoji')!.getBoundingClientRect();
+      return m.top >= t.top - 1 && m.bottom <= t.bottom + 1;
+    });
+    expect(fits, 'the emoji is drawn whole').toBe(true);
+  });
+
+  /** Every Narrow it down link takes one 44 px row. */
+  const linkHeights = (page: Page) => page.locator('.fw-rows .fw-link').evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height));
+
+  test('long links stay on one line, ending in an ellipsis and their arrow', async ({ page }) => {
+    await page.setViewportSize({ width: 852, height: 393 });
+    await open(page, '/body/shoulders');
+    for (const h of await linkHeights(page)) expect(h).toBeLessThanOrEqual(45);
+    const link = page.locator('.fw-rows .fw-link', { hasText: 'Weight on shoulders' });
+    await expect(link).toHaveText('Weight on shoulders\u00A0›');
+    const m = await link.evaluate((a) => {
+      const label = a.querySelector('.fw-link-label')!;
+      const arrow = a.querySelector('.fw-link-arrow')!.getBoundingClientRect();
+      return { cut: label.scrollWidth > label.clientWidth, arrowIn: arrow.right <= a.getBoundingClientRect().right + 0.5, arrowW: arrow.width, overflow: getComputedStyle(a).overflow };
+    });
+    expect(m.cut, 'the word is cut').toBe(true);
+    expect(m.arrowIn, 'the arrow stays inside the link').toBe(true);
+    expect(m.arrowW).toBeGreaterThan(0);
+    expect(m.overflow, "the link itself doesn't clip its focus ring").toBe('visible');
+  });
+
+  /** How many columns the Narrow it down list has. */
+  const columns = (page: Page) => page.locator('.fw-rows').evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
+
+  test('small sideways phones list the links in one column, every word whole', async ({ page }) => {
+    for (const [w, h] of [[740, 360], [667, 375], [568, 320]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, '/body/shoulders');
+      expect(await columns(page), `${w}×${h}`).toBe(1);
+      for (const h2 of await linkHeights(page)) expect(h2).toBeLessThanOrEqual(45);
+      const cut = await page.locator('.fw-rows .fw-link-label').evaluateAll((ls) => ls.filter((l) => l.scrollWidth > l.clientWidth).length);
+      expect(cut, `${w}×${h}: no word cut`).toBe(0);
+    }
+    await page.setViewportSize({ width: 852, height: 393 });
+    await open(page, '/body/shoulders');
+    expect(await columns(page), '852×393 keeps two').toBe(2);
+  });
+
+  test('on a narrow portrait phone the links stay on one line', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page, '/body/shoulders');
+    for (const h of await linkHeights(page)) expect(h).toBeLessThanOrEqual(45);
+  });
+});
+
+/** One-line card spec's changes file (Lucas, 2026-12-11): sideways, the card is at least 17rem, but never over 45% of the screen. */
+test.describe('the card keeps a minimum width on small sideways screens', () => {
+  test.beforeEach(({ isMobile }) => test.skip(Boolean(isMobile), 'sets its own viewport'));
+
+  for (const [w, h, width, why] of [
+    [667, 375, 272, '17rem'],
+    [568, 320, 0.45 * 568, '45% of the screen'],
+    [852, 393, 0.4 * 852 - 48, 'its usual share of the screen, which is wider'],
+  ] as const) {
+    test(`${w}×${h}: ${why}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, '/happy/satisfied');
+      expect((await box(page.locator('fw-card'))).width).toBeCloseTo(width, 0);
+    });
+  }
+
+  test('568×320: the card stays clear of the opened cell, and cells in its ring are at least 24 px tall', async ({ page }) => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    // The body wheel's outer cells are the thinnest, so its outer ring zooms in the furthest past what fits.
+    await open(page, '/body/shoulders/weight-on-shoulders/pressured');
+    const { edge, cell } = await page.evaluate(() => {
+      const fw = window.__fw;
+      const c = fw.camera();
+      const [a, b] = ['helpless', 'pressured'].map((x) => fw.segmentScreenPoint(`shoulders/weight-on-shoulders/${x}`));
+      // The opened cell reaches 10 px past the wheel's edge, and its outline 2 px more (src/render/selection.ts).
+      return { edge: c.cx + fw.viewport().radius * c.scale + 12, cell: Math.hypot(a!.x - b!.x, a!.y - b!.y) };
+    });
+    expect(edge, 'the opened cell ends before the card').toBeLessThanOrEqual((await box(page.locator('fw-card'))).x);
+    // Measured straight across, a hair under the 24 px along the ring.
+    expect(cell).toBeGreaterThanOrEqual(23.9);
+  });
+});
+
+test("a sensation that wraps doesn't leave one word on its last line", async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), 'sets its own viewport');
+  await page.setViewportSize({ width: 667, height: 375 });
+  await open(page, '/happy');
+  test.skip(!(await page.evaluate(() => CSS.supports('text-wrap', 'pretty'))), 'no text-wrap: pretty in this browser');
+  const last = await page.locator('.fw-sensations li', { hasText: 'Warmth or fullness in your chest' }).evaluate((li) => {
+    const text = li.firstChild as Text;
+    const words = [...text.data.matchAll(/\S+/g)].map((m) => {
+      const r = document.createRange();
+      r.setStart(text, m.index);
+      r.setEnd(text, m.index + m[0].length);
+      return { word: m[0], top: Math.round(r.getBoundingClientRect().top) };
+    });
+    const lines = new Set(words.map((x) => x.top)).size;
+    return { lines, words: words.filter((x) => x.top === words.at(-1)!.top).map((x) => x.word) };
+  });
+  expect(last.lines, 'it wraps').toBe(2);
+  expect(last.words.length, `last line: ${last.words.join(' ')}`).toBeGreaterThan(1);
 });

@@ -38,6 +38,7 @@ Each change is used before the next one is designed. When Lucas picks an idea to
 | <a id="emoji-wheel"></a>Emoji wheel: a third wheel with the device's own emoji in place of words, for the words people commonly send an emoji for, each with a soft glow, and a card that stays on it | Shipped 2026-12-03 | [spec](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md), [plan](superpowers/plans/2026-12-03-feels-on-wheels-emoji-wheel.md), [third-ring plan](superpowers/plans/2026-12-03-feels-on-wheels-emoji-third-ring.md), [changes](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-changes.md), [research](https://github.com/lpolito/feels-on-wheels/blob/9f3d0e95dfb8050fb42334b8fd62c109ea41010b/docs/emoji-use-research.md) |
 | Emoji wheel link previews with the emoji on them: the wheel's own cells, each with its emoji in Noto's artwork, the core's emoji big | Shipped 2026-12-10 | [spec](superpowers/specs/2026-12-10-feels-on-wheels-emoji-previews-design.md), [plan](superpowers/plans/2026-12-10-feels-on-wheels-emoji-previews.md) |
 | <a id="the-wheel-switch-as-real-links"></a><a id="page-titles-without-wheel"></a><a id="the-start-message-beside-the-wheel-on-wide-screens"></a>A tagline with the emoji wheel, page titles without "wheel", the wheel switch as real links, and the start message beside the wheel with one even space around them | Shipped 2026-12-10 | [spec](superpowers/specs/2026-12-10-feels-on-wheels-tagline-switch-links-wide-layout-design.md), [plan](superpowers/plans/2026-12-10-feels-on-wheels-tagline-switch-links-wide-layout.md), [changes](superpowers/specs/2026-12-10-feels-on-wheels-tagline-switch-links-wide-layout-changes.md) |
+| <a id="start-over-on-not-found"></a>One-line card titles and links, ending in "…" when too long, one column of links on small cards, a minimum width for the card on small sideways screens, and Start over on not found | Shipped 2026-12-10 | [spec](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-design.md), [plan](superpowers/plans/2026-12-10-feels-on-wheels-card-one-line-start-over.md), [changes](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-changes.md) |
 
 ## Ideas
 
@@ -50,10 +51,6 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Narrower feelings on the body wheel's card](#narrower-feelings-on-the-body-wheels-card) | The wheels' content | Idea |
 | [An emoji wheel for kids](#an-emoji-wheel-for-kids) | The wheels' content | Idea |
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
-| ["Did you mean" on not found](#did-you-mean-on-not-found) | URLs, routing and hosting | Idea |
-| [Start over on not found](#start-over-on-not-found) | URLs, routing and hosting | Idea |
-| [Emoji in the emoji wheel's addresses](#emoji-in-the-emoji-wheels-addresses) | URLs, routing and hosting | Idea |
-| [Spin by grabbing the wheel](#spin-by-grabbing-the-wheel) | [Layout and touch](#layout-and-touch) | Idea |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
 These are what Lucas asked for. Each idea's brainstorm starts here. The sources named below are described in [reference/](reference/README.md).
@@ -65,7 +62,6 @@ Each of these is a big change of its own, not polish to what's there.
 #### Search for a word
 
 - Lucas, 2026-11-23: "I often want to find a word quickly and cannot." Type a word and jump to it on the wheel, with fuzzy matching so a typo or a partial word still finds it.
-- Meets ["Did you mean" on not found](#did-you-mean-on-not-found), which needs the same matching of a mistyped word to a real one.
 - To decide when designing: where the search box lives on phones and computers, whether it searches both wheels (feelings and body sensations), whether it matches definitions or only labels, what it shows for a word that's on the wheel twice, and how it works with the keyboard and screen readers.
 
 <a id="the-body-wheels-content"></a>
@@ -102,19 +98,7 @@ Left open when the [opinionated feelings wheel](superpowers/specs/2026-11-26-fee
 
 ### URLs, routing and hosting
 
-What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md), which settled the URL structure: [languages](#languages) fill the room it leaves for them, and ["Did you mean"](#did-you-mean-on-not-found) and [Start over](#start-over-on-not-found) build on its not-found message.
-
-#### "Did you mean" on not found
-
-- On the not-found message, a "Did you mean Playful?" link when the address's last part is a real word in the wrong place (`/playful`, `/sad/playful`) or one letter off from one (`plaful`). Lucas, 2026-11-13, left out of the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md) to keep it small.
-- Without it, not found names the word ("There's no "plaful" on the wheel.") and points to the other wheel.
-- To decide when designing: how close counts as a typo, and which place to suggest when the word sits in more than one.
-
-#### Start over on not found
-
-- Lucas, 2026-11-14: the not-found message shows the Start over button. Tapping it replaces the mistyped address (a history replace, not a new entry) with the nearest base wheel: `/body` for an address under the body wheel, `/` otherwise.
-- Today Start over shows only while a word is selected, and not found shows the whole wheel with nothing selected, so the button is hidden; the only way on is the message's link to the other wheel, or picking a word.
-- To decide when designing: what "nearest" means for an address that names no wheel, where focus goes after it, and whether it meets ["Did you mean"](#did-you-mean-on-not-found) on the same message.
+What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md), which settled the URL structure: [languages](#languages) fill the room it leaves for them.
 
 #### Languages
 
@@ -122,26 +106,6 @@ What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheel
 - Adding a language means adding one locale file; no text is hard-coded.
 - To decide when designing: stable English slugs in every language (`/es/happy/…`) or translated ones (`/es/feliz/…`). The URL shape (a `/es/` prefix, English unprefixed) is set by the [URL redesign spec](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md) §9.
 - The link preview's alt text lowercases the wheel's name in code (`src/og.ts`: "the feelings wheel"), which is wrong for languages that capitalize nouns, such as German. To decide when designing: a separate lowercase name per wheel in the locale, or alt text written whole per wheel. A wheel can already have its own alt text (`imageAlt` in its locale text, which the emoji wheel uses), but it still fills in the lowercased name.
-
-#### Emoji in the emoji wheel's addresses
-
-- Lucas, 2026-12-08: explore using the emoji themselves in the emoji wheel's addresses, such as `/emoji/😃/🤯/🤩` in place of `/emoji/happy/amazed/impressed`.
-- Each emoji is used once per core, so a path of emoji is as unique as a path of words, even where cores share one (😔 is Lonely under Sad and Guilty under Bad).
-- To decide when designing:
-  - how they look where people see them: browsers show emoji in the address bar, but a copied link is often percent-encoded (`%F0%9F%98%83`), and chat apps and link previews differ;
-  - the hard ones to spell in a path: pairs (😡🖕), joined emoji (❤️‍🩹, 😮‍💨), and the invisible character that makes ❤️ a color emoji, so an address without it still finds its cell;
-  - whether word addresses keep working, and which is the canonical one for search engines and the sitemap;
-  - what happens to shared links when an emoji pick changes, since picks have changed more often than words;
-  - what the Worker (`src/worker/`) and the router need to match them.
-
-### Layout and touch
-
-#### Spin by grabbing the wheel
-
-- Lucas, 2026-12-03: only a drag that starts on the wheel should spin it. A drag on the background around it (white or black, by theme) should do what it does on any page, such as swiping back. He'd gone the other way before, and now thinks taking swipes only on the wheel would make getting around easier.
-- Today a drag spins the wheel from anywhere on the stage (v1.3 [§3.5](superpowers/specs/2026-11-07-feelings-wheel-v1.3-design.md)), and since v2.2 from the column beside the card too ([§3.1](superpowers/specs/2026-11-08-feelings-wheel-v2.2-design.md)). The grab cursor already shows only over the wheel's disc.
-- Meets the known issue [Going back on phones](#navigation): swiping back doesn't work anywhere on the page.
-- To decide when designing: what a pinch or scroll off the wheel does, whether a tap off the wheel still closes or clears, and how much is left to swipe on a phone, where the zoomed wheel fills most of the screen.
 
 ### Tests
 
@@ -157,8 +121,6 @@ Still open. None blocks the next change. The ones that get in someone's way are 
 
 ### Layout and labels
 
-- **The card's "Narrow it down" links wrap to two lines on landscape phones.** Found by Lucas 2026-11-18 in the [screenshots](superpowers/specs/2026-11-18-feels-on-wheels-screenshots-design.md) (iPhone 15 and iPhone 15 Pro Max, landscape, Chest opened): in the narrow side column, two links per row (`.fw-rows`, `grid-template-columns: 1fr 1fr` in `src/styles/app.css`) leave each too little room, so "Racing heart" and "Short breath" break onto two lines. Lucas: they shouldn't wrap; one link per line, scrolling to see more. Chromatic draws this text in a wider font than iPhones use, so a real phone may wrap fewer of them, but the column is the same width. To decide when designing: when the card switches to one column (always, or only when two would wrap), and how scrolling the list fits with the card's height cap. No fix chosen yet.
-- **The card's title wraps to two lines on landscape phones.** Found by Lucas 2026-12-04 on an iPhone 15 held sideways (852 × 393), on the emoji wheel's Disconnected and Accomplished and the body wheel's Knot in stomach. The side column's card is 293 px wide, and the title (`.fw-card-title` in `src/styles/app.css`) gets 206 px of it after the 2.75rem kept clear for the share and fold buttons, at 21.6 px bold, so a long title breaks onto a second line. Lucas: titles shouldn't wrap. No fix chosen yet.
 - **The body wheel's place names are small at rest.** Found 2026-12-02 while sweeping label sizes for [one-line labels](superpowers/specs/2026-12-02-feels-on-wheels-one-line-labels-design.md). The inner ring's names share one size, set by the longest (Throat/mouth, then The urge to…), and since labels never wrap they're about 8 px on a 375 px wide phone and 6.5 to 7.5 px on tablets held sideways (1024 × 640 and 1133 × 744), down from 9 and 8 px when they wrapped. The names are as short as they get without dropping a place. Opening a place zooms in (13 px). No fix chosen yet.
 - **At rest, the outer cells are smaller than WCAG AA's 24 px tap target.** Found 2026-11-18 while sorting these known issues ([spec](superpowers/specs/2026-11-18-feels-on-wheels-known-issues-design.md)). At rest, tapping an outer cell selects that word, so each cell is a tap target, and at common sizes it's under WCAG 2.2 AA's 24 px (success criterion 2.5.8): on the half-wheel at 390 × 844 the outer cells are about 23 px tall on the feelings wheel and 15 px on the body wheel; on the whole wheel at 1440 × 900, about 27 px and 18 px. The cells touch, so the spacing exception doesn't apply. The "equivalent control" exception might: open a middle-ring word first (two taps), and every outer cell is then at least 24 px tall. Opening a core word isn't enough (its outer cells stay about 20 px). But reaching an outer word that way takes three taps instead of one. The cells are this small so the whole wheel fits, so a fix needs its own design. No fix chosen yet.
 
@@ -170,9 +132,12 @@ Still open. None blocks the next change. The ones that get in someone's way are 
 
 - **Older devices show empty boxes on the emoji wheel.** Known since the [emoji wheel](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md) (Lucas, 2026-12-03, chose the newer emoji over every device showing every one). It uses emoji up to Emoji 14.0 (2021). Windows 10 stopped at 12.0, so Chrome and Edge there show boxes for 😮‍💨, 😵‍💫, ❤️‍🩹, 🫂, 🥹, 🫥, 🫶, 🫤, and 🪫; so do iPhones before iOS 15.4 and Android phones without a system update since about 2022. Each card still names its feeling in words. The fix if it comes up: an older stand-in for each newer emoji, used when the device can't draw it.
 
+- **Doubled text size breaks small sideways screens.** Found 2026-12-11 while checking the [card's minimum width](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-changes.md#a-minimum-width-for-the-card-on-small-sideways-screens). With the browser's text size at 200% (32 px), at 667 × 375 and 568 × 320, Start over covers part of the wheel switch, and the card has room for only the first letters of a title. At 568 × 320, Share also sits over the title, and the card covers the edge of an opened outer cell. The minimum width made the card more usable there (its title and fold arrow used to run off its edge), but it made the wheel's words smaller: Satisfied goes from 26 to 20 px at 667 × 375, and to 15 px at 568 × 320. WCAG 2.2 AA asks for text to work at 200% (success criterion 1.4.4). No fix chosen yet.
+- **On small sideways screens, the card covers the next ring's words.** Found 2026-12-11, at 667 × 375 and smaller. With a middle word open, the outer words it leads to sit mostly or wholly under the card, so they're only readable in the card's list, which can take scrolling. It was so before the card's minimum width, which covers more of them, and cuts the outer words beside the card with a core word open. The likely fix is in the camera: zoom or shift the wheel so the next ring clears the card. No fix chosen yet.
+
 ### Navigation
 
-- **Going back on phones.** Swiping back doesn't work at all on the wheel: it takes every touch, so the browser's Back button is the only way back. An app installed to the iPhone home screen has no Back at all. Lucas (2026-11-14): better history rules for phones wait on an in-app back button. History follows the [history rule](superpowers/specs/2026-11-14-feels-on-wheels-history-rule-design.md): picking a word or a place adds an entry, moving by direction replaces it. Related: the [Back to pill](superpowers/specs/2026-11-15-feels-on-wheels-wheel-and-card-design.md#2-back-to-the-word-you-jumped-from) is a way back without the browser's Back, for the jump between wheels only. [Spin by grabbing the wheel](#spin-by-grabbing-the-wheel) would let a swipe off the wheel reach the browser.
+- **Swiping back from the wheel.** The wheel takes every swipe that starts on it, so a swipe meant to go back spins it instead. Lucas (2026-12-10): on phones this matters less than it seemed, since a swipe from the screen's edge still goes back in the browser; only a swipe that starts on the wheel, away from the edge, doesn't. On a computer, a trackpad's swipe back works only with the pointer over something other than the wheel. An app installed to the iPhone home screen has no Back at all. Lucas (2026-11-14): better history rules for phones wait on an in-app back button. History follows the [history rule](superpowers/specs/2026-11-14-feels-on-wheels-history-rule-design.md): picking a word or a place adds an entry, moving by direction replaces it. Related: the [Back to pill](superpowers/specs/2026-11-15-feels-on-wheels-wheel-and-card-design.md#2-back-to-the-word-you-jumped-from) is a way back without the browser's Back, for the jump between wheels only. Lucas (2026-12-10) dropped the idea of spinning only by grabbing the wheel, which would have let a swipe beside it reach the browser; this stays a known issue for now.
 - **With VoiceOver on iPhone, the wheel's words can't be reached.** Lucas tried it on 2026-11-15, after the [question-first change](superpowers/specs/2026-11-15-feels-on-wheels-question-first-design.md): swiping through the page kept repeating the headings or whatever had focus, and never got to a word on the wheel, so he couldn't select one. He's new to VoiceOver, so it isn't yet known how much is the app and how much is how it was used; it needs someone who uses VoiceOver daily, or a careful walk-through. Likely causes, worth checking together:
   - the tree is visually hidden (`.visually-hidden`: 1 px, clipped), and VoiceOver on iPhone moves by what it finds on screen, so it may skip a 1 px element or struggle to land in it;
   - VoiceOver on iPhone and TalkBack barely support `role="tree"`;

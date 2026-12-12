@@ -42,7 +42,7 @@ function restartIcon(): SVGSVGElement {
 }
 
 /**
- * "Start over" (while a word is selected), "Share" (while nothing is) and the theme control, last, in the corner. "Start over" emits
+ * "Start over" (while a word is selected, or the page is not found), "Share" (otherwise) and the theme control, last, in the corner. "Start over" emits
  * 'fw-action' ({type:'clear'}) then 'fw-focus-lost' (spec v1.3 §3.2); Share emits 'fw-share' ({what:'site'}); the theme control emits
  * 'fw-theme' (ThemePref).
  */
@@ -55,12 +55,12 @@ export class FwToolbar extends HTMLElement {
   #shareWrap: HTMLSpanElement | null = null;
   #shareLabel: HTMLSpanElement | null = null;
   #shareTimer: ReturnType<typeof setTimeout> | null = null;
-  #selected = false;
+  #startOverShown = false;
   #theme: ThemePref = 'system';
 
-  /** A word is selected (or opened): "Start over" shows. */
-  set selected(v: boolean) {
-    this.#selected = v;
+  /** A word is selected (or opened), or the page is not found: "Start over" shows. */
+  set startOver(v: boolean) {
+    this.#startOverShown = v;
     this.#sync();
   }
 
@@ -147,10 +147,10 @@ export class FwToolbar extends HTMLElement {
     if (!this.#startOver || !this.#themeButton || !this.#label || !this.#share || !this.#shareWrap) return;
     // Hiding the focused button (Escape, Back, a tap on a word) would drop focus to <body>: hand it to the wheel instead.
     const active = document.activeElement;
-    const hadFocus = (!this.#selected && !this.#startOver.hidden && active === this.#startOver) || (this.#selected && !this.#share.hidden && active === this.#share);
-    this.#startOver.hidden = !this.#selected;
-    this.#share.hidden = this.#selected;
-    this.#shareWrap.hidden = this.#selected;
+    const hadFocus = (!this.#startOverShown && !this.#startOver.hidden && active === this.#startOver) || (this.#startOverShown && !this.#share.hidden && active === this.#share);
+    this.#startOver.hidden = !this.#startOverShown;
+    this.#share.hidden = this.#startOverShown;
+    this.#shareWrap.hidden = this.#startOverShown;
     this.#share.setAttribute('aria-label', t('shareSite'));
     this.#share.title = t('shareSite');
     if (hadFocus) this.dispatchEvent(new CustomEvent('fw-focus-lost', { bubbles: true }));

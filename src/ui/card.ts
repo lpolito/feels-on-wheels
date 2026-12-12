@@ -212,7 +212,10 @@ export class FwCard extends HTMLElement {
 
   #link(r: Row, trailing = ''): HTMLAnchorElement {
     const wheel = this.#model.kind === 'none' ? '' : this.#model.wheel;
-    const a = this.#anchor('fw-link', this.hrefFor(wheel, r.path), r.label + trailing, () => this.#emit({ type: 'open', segment: r.index }));
+    const a = this.#anchor('fw-link', this.hrefFor(wheel, r.path), trailing === '' ? r.label : '', () => this.#emit({ type: 'open', segment: r.index }));
+    // One-line card spec (2026-12-10): with an arrow, the word and the arrow are separate pieces, so only the word is
+    // cut with "…" when the link is too narrow (app.css).
+    if (trailing !== '') a.append(h('span', { className: 'fw-link-label' }, r.label), h('span', { className: 'fw-link-arrow' }, trailing));
     // Emoji wheel changes: an emoji link reads as the card's title does, the emoji then the word; screen readers hear
     // only the word. A margin, not a space, sets them apart, so the underline starts at the word (app.css).
     if (r.emoji) a.prepend(emojiSpan(r.emoji));

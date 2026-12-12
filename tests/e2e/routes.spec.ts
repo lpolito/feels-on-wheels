@@ -119,6 +119,60 @@ test('on not found, tapping a word opens it at its own path, and the message nev
   await expect(page).toHaveTitle('Feels on Wheels: find the word for what you feel');
 });
 
+
+// One-line card spec (2026-12-10) §3: Start over on not found goes to the base of the wheel showing.
+for (const [from, to, question] of [
+  ['/happy/plaful', '/', 'How are you feeling?'],
+  ['/body/chest/tight-chst', '/body', 'What do you notice in your body?'],
+  ['/emoji/nope', '/emoji', "What's your emoji right now?"],
+] as const) {
+  test(`Start over on not found at ${from} goes to ${to}`, async ({ page }) => {
+    await open(page, '/about');
+    await open(page, from);
+    const startOver = page.locator('fw-toolbar .fw-start-over');
+    await expect(startOver).toBeVisible();
+    await expect(page.locator('fw-toolbar .fw-share')).toBeHidden();
+    const before = await page.evaluate(() => history.length);
+    await startOver.click();
+    await idle(page);
+    expect(new URL(page.url()).pathname).toBe(to);
+    expect(await page.evaluate(() => history.length), 'the mistyped address is replaced, not added to').toBe(before);
+    await expect(notFound(page)).toHaveCount(0);
+    await expect(hintTitle(page)).toHaveText(question);
+    await expect(startOver).toBeHidden();
+    await expect(page.locator('[role="treeitem"][tabindex="0"]')).toBeFocused();
+    await expect(page).not.toHaveTitle('Not found · Feels on Wheels');
+    await page.goBack();
+    await expect(page).toHaveURL((u) => u.pathname === '/about');
+  });
+}
+
+for (const key of ['Enter', ' '] as const) {
+  test(`${key === ' ' ? 'Space' : key} on a focused Start over on not found starts over`, async ({ page }) => {
+    await open(page, '/happy/plaful');
+    await page.locator('fw-toolbar .fw-start-over').focus();
+    await page.keyboard.press(key);
+    await idle(page);
+    expect(new URL(page.url()).pathname).toBe('/');
+    await expect(notFound(page)).toHaveCount(0);
+    await expect(page).toHaveTitle('Feels on Wheels: find the word for what you feel');
+    await expect(page.locator('[role="treeitem"][tabindex="0"]')).toBeFocused();
+  });
+}
+
+test('Escape on a focused Start over on not found leaves the page as it is', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page, '/happy/plaful');
+  await page.locator('fw-toolbar .fw-start-over').focus();
+  await page.keyboard.press('Escape');
+  await idle(page);
+  expect(errors).toEqual([]);
+  // Nothing is selected, so Escape has nothing to close or clear: not found stays, at the address as typed.
+  expect(new URL(page.url()).pathname).toBe('/happy/plaful');
+  await expect(notFound(page)).toBeVisible();
+  await expect(page.locator('fw-toolbar .fw-start-over')).toBeFocused();
+});
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`axe: not found (${colorScheme})`, async ({ page }) => {
     test.setTimeout(60_000);

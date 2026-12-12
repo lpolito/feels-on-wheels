@@ -211,7 +211,7 @@ test.describe('one-line card: titles and links (spec 2026-12-10)', () => {
   const columns = (page: Page) => page.locator('.fw-rows').evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
 
   test('small sideways phones list the links in one column, every word whole', async ({ page }) => {
-    for (const [w, h] of [[740, 360], [667, 375]] as const) {
+    for (const [w, h] of [[740, 360], [667, 375], [568, 320]] as const) {
       await page.setViewportSize({ width: w, height: h });
       await open(page, '/body/shoulders');
       expect(await columns(page), `${w}×${h}`).toBe(1);
@@ -229,4 +229,57 @@ test.describe('one-line card: titles and links (spec 2026-12-10)', () => {
     await open(page, '/body/shoulders');
     for (const h of await linkHeights(page)) expect(h).toBeLessThanOrEqual(45);
   });
+});
+
+/** One-line card spec's changes file (Lucas, 2026-12-11): sideways, the card is at least 17rem, but never over 45% of the screen. */
+test.describe('the card keeps a minimum width on small sideways screens', () => {
+  test.beforeEach(({ isMobile }) => test.skip(Boolean(isMobile), 'sets its own viewport'));
+
+  for (const [w, h, width, why] of [
+    [667, 375, 272, '17rem'],
+    [568, 320, 0.45 * 568, '45% of the screen'],
+    [852, 393, 0.4 * 852 - 48, 'its usual share of the screen, which is wider'],
+  ] as const) {
+    test(`${w}×${h}: ${why}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, '/happy/satisfied');
+      expect((await box(page.locator('fw-card'))).width).toBeCloseTo(width, 0);
+    });
+  }
+
+  test('568×320: the card stays clear of the opened cell, and cells in its ring are at least 24 px tall', async ({ page }) => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    // The body wheel's outer cells are the thinnest, so its outer ring zooms in the furthest past what fits.
+    await open(page, '/body/shoulders/weight-on-shoulders/pressured');
+    const { edge, cell } = await page.evaluate(() => {
+      const fw = window.__fw;
+      const c = fw.camera();
+      const [a, b] = ['helpless', 'pressured'].map((x) => fw.segmentScreenPoint(`shoulders/weight-on-shoulders/${x}`));
+      // The opened cell reaches 10 px past the wheel's edge, and its outline 2 px more (src/render/selection.ts).
+      return { edge: c.cx + fw.viewport().radius * c.scale + 12, cell: Math.hypot(a!.x - b!.x, a!.y - b!.y) };
+    });
+    expect(edge, 'the opened cell ends before the card').toBeLessThanOrEqual((await box(page.locator('fw-card'))).x);
+    // Measured straight across, a hair under the 24 px along the ring.
+    expect(cell).toBeGreaterThanOrEqual(23.9);
+  });
+});
+
+test("a sensation that wraps doesn't leave one word on its last line", async ({ page, isMobile }) => {
+  test.skip(Boolean(isMobile), 'sets its own viewport');
+  await page.setViewportSize({ width: 667, height: 375 });
+  await open(page, '/happy');
+  test.skip(!(await page.evaluate(() => CSS.supports('text-wrap', 'pretty'))), 'no text-wrap: pretty in this browser');
+  const last = await page.locator('.fw-sensations li', { hasText: 'Warmth or fullness in your chest' }).evaluate((li) => {
+    const text = li.firstChild as Text;
+    const words = [...text.data.matchAll(/\S+/g)].map((m) => {
+      const r = document.createRange();
+      r.setStart(text, m.index);
+      r.setEnd(text, m.index + m[0].length);
+      return { word: m[0], top: Math.round(r.getBoundingClientRect().top) };
+    });
+    const lines = new Set(words.map((x) => x.top)).size;
+    return { lines, words: words.filter((x) => x.top === words.at(-1)!.top).map((x) => x.word) };
+  });
+  expect(last.lines, 'it wraps').toBe(2);
+  expect(last.words.length, `last line: ${last.words.join(' ')}`).toBeGreaterThan(1);
 });

@@ -537,7 +537,8 @@ function showAbout(how: 'push' | 'replace' | 'none', from?: Element): void {
   if (entering && !firstLoad) {
     // From Back or Forward the address is already About's, so the landing must not write over its entry.
     if (how === 'none') onAbout = true;
-    controller.setViewport(vp, opts);
+    controller.shift(unfold.finish(controller.held()));
+    controller.land();
     camera.stop();
     // A spin stopped here never settles: the word at 3 o'clock becomes tabbable now, for the return.
     tree.rest();

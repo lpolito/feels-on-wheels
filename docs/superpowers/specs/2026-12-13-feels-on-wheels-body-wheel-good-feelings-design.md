@@ -177,7 +177,7 @@ Sensations keep their places. In the Chest, the new ones sit where they keep one
 - **The urges to aim higher, savor it, give back, look closer, and play.** One theory pairs each with a good feeling, but nobody comes to the wheel with them. Lucas: "no one's going to come here and be like, I have the urge to aim higher."
 - **Feeling tall.** Pride does show in posture, but people say "proud" first. It stays on cards.
 - **Going quiet, keeping on checking, putting it off, no appetite, and laughing.** The cold checks suggested the first four and passed the last, but nobody used any of them in the walks. They're the first to reconsider if people ask.
-- **Big sigh.** It did well with the cold checks, and research backs it, but a sigh is something you do, and others can hear it (Lucas). Relieved has three other paths.
+- **Big sigh.** It did well with the cold checks, and research backs it, but it isn't a sensation by the rules we already have: it's something you do, and others can hear it (Lucas). Relieved has three other paths.
 - **Love under Chills.** Moved is the closer word, and the two can't share a sensation, since Moved sits under Love.
 - **Smiling, wide eyes, and raised eyebrows:** others see them more than you feel them, so they still fail the eyes-closed test.
 - **Merging sensations.** The judge would fold Heart in throat into Racing heart, Tight throat into Lump in throat, Cold hands into Sweaty palms, Weak knees into Shaky hands, and a few more. Nothing is merged here; Lucas chose several of them himself. With the thinner ring there's no need to merge for room.
@@ -189,14 +189,13 @@ Sensations keep their places. In the Chest, the new ones sit where they keep one
 In `src/data/README.md`:
 
 - **What earns a sensation its place,** first and for every kind of feeling: someone would notice it and wonder what they're feeling. If they'd already know, it doesn't come in, however well backed.
-- **What counts as a sensation** gains a line: something you do (sighing, pacing) isn't a sensation.
 - **Good feelings.** "Pleasant feelings come in only as the other reading of a sensation" goes. They follow the same rule as the rest, and a sensation may lead only to good feelings. The data test that forbids it goes.
 - **Feelings per sensation:** 2 to 4.
 - **"When room is short"** stays: hard-to-tell feelings come first.
 - **Checking a large change** gains this method: cold agents for the moments, the judging, and the research, and a walk of fresh moments through the old and new wheels.
 - **Backed by:** this spec's §2 is the record for what it adds.
 
-The rule on urges doesn't change.
+The rules on urges and on what counts as a sensation don't change.
 
 The README's "Research behind the body wheel" changes to match: it no longer says good feelings appear only as the other reading, it says which new words are reasoned, and it says plainly that [measured body signals barely differ between good feelings][body], so the wheel rests on what people say they feel.
 

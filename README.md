@@ -89,10 +89,10 @@ The body sensations wheel starts from what you notice in your body and leads to 
   - insecurity can pull you toward closeness ([Mikulincer and Shaver](docs/reference/mikulincer-shaver-attachment.md));
   - anger often covers hurt ([Greenberg](docs/reference/greenberg-emotion-focused-therapy.md)).
 - **Good feelings show up in the body too:**
-  - being moved comes with warmth in the chest, tears, and feeling choked up, and less often with chills, in descriptions from 19 countries ([Zickfeld and others](docs/reference/zickfeld-kama-muta.md));
+  - being moved goes with warmth in the chest and tears, and less closely with feeling choked up and chills, in what people from 19 countries described ([Zickfeld and others](docs/reference/zickfeld-kama-muta.md));
   - happiness, love, and pride feel light, and sadness feels heavy ([Hartmann and others](docs/reference/hartmann-lightness.md));
   - attraction feels much like nerves, with a faster heart ([Hughes and others](docs/reference/hughes-attraction.md)).
-- **Instruments don't tell good feelings apart.** Heart rate, sweating, and similar signals barely differ from one good feeling to the next. So the wheel rests on what people say they feel, which is also what you have to go on, and no sensation proves a feeling. ([Behnke and others](docs/reference/behnke-positive-emotions-body.md))
+- **Instruments barely tell good feelings apart.** Heart rate, sweating, and similar signals differ little from one good feeling to the next. So the wheel rests on what people say they feel, which is also what you have to go on, and no sensation proves a feeling. ([Behnke and others](docs/reference/behnke-positive-emotions-body.md))
 - **Calm and numb can feel alike.** Low-energy feelings can be pleasant or unpleasant ([Russell](docs/reference/russell-circumplex.md)), and calm acceptance is easily confused with numbness; whether you still care is the difference ([Desbordes and others](docs/reference/desbordes-equanimity.md)).
 - **Body idioms** like butterflies or a lump in your throat often grow out of what the body really does, which is why idioms that name a real sensation are allowed. ([Kövecses](docs/reference/kovecses-emotion-metaphors.md))
 

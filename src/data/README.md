@@ -185,7 +185,7 @@ Don't reuse one string where the grammar differs; give each context its own.
 
 ### Every word says what backs it
 
-Each sensation and urge rests on a source with a note in [docs/reference/](../../docs/reference/README.md), on physiology (what the body measurably does), on an idiom that names something people actually feel, or on someone's own experience. Experience and common speech are fine, but say so. The current record of what backs each word is the rework spec's §3 **Backed by** column, with the changes file for words added or changed since.
+Each sensation and urge rests on a source with a note in [docs/reference/](../../docs/reference/README.md), on physiology (what the body measurably does), on an idiom that names something people actually feel, or on someone's own experience. Experience and common speech are fine, but say so. The current record of what backs each word is the rework spec's §3 **Backed by** column, with its changes file, and §2 of the [good feelings spec](../../docs/superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md#2-whats-added) for what was added or changed in December 2026.
 
 ### Ids
 
@@ -219,7 +219,7 @@ Lucas, 2026-12-03: "Because it's fun." The device's own emoji in place of words,
 ## How to check a change
 
 - Every feeling on the body wheel is a word on the feelings wheel, and each sensation has 2 to 4 feelings. The data tests check both.
-- Each core feeling stays reachable from at least 2 areas, and the hard-to-tell ones from several. The pleasant ones, Happy and Love, have the fewest on purpose.
+- Each core feeling stays reachable from at least 2 areas, and the hard-to-tell ones from several.
 - Every new or changed word says what backs it.
 - `docs/content-review.md` is rebuilt to match, with `node scripts/make-content-review.mjs`: each feeling's card and the Body wheel section.
 - The data tests pass (`npx vitest run tests/unit/data.test.ts`), and when feelings wheel words are added, moved, or renamed, so does `check.py` in the [feels-on-wheels-data](https://github.com/lpolito/feels-on-wheels-data) repo, with every flag answered.

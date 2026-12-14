@@ -65,6 +65,14 @@ export function validateWheel(
       }
     }
   }
+  // Good feelings spec §1: the sizes a wheel that opens is worked out from.
+  if (w.opens !== undefined) {
+    const o = w.opens;
+    const count = (n: unknown): boolean => Number.isInteger(n) && (n as number) > 0;
+    if (!isObj(o) || !count(o.cells) || !count(o.coreCells) || !Array.isArray(o.rings) || o.rings.length !== rings.length) {
+      fail(`wheel ${w.id}: opens needs cells, coreCells, and one ring for each of the wheel's`);
+    }
+  }
   // Wheel and card spec §1: the wheel rests on one of its center nodes.
   if (typeof w.start !== 'string' || !(w.children as WheelNode[]).some((n) => nodeRef(n).id === w.start)) {
     fail(`wheel ${w.id}: start must name one of its center nodes`);

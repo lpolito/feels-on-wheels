@@ -177,7 +177,7 @@ describe('outward while another sensation closes (review, 2026-12-13)', () => {
         }
       }
     }
-  });
+  }, 20_000);
 });
 
 describe('activate', () => {

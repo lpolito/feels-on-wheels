@@ -1271,6 +1271,26 @@ describe('the body wheel opens (good feelings spec §1)', () => {
     expect(off(store.get().selected!)).toBeLessThan(1e-4);
   });
 
+  test('dragging while a sensation is still opening, and landing on the same word, leaves it centered (review)', () => {
+    // The store changes nothing then, so it can't be what re-centers the word.
+    const bad: string[] = [];
+    for (const [from, to] of [['whole-body/chills', 'whole-body/drained'], ['urges/cry', 'head/headache'], ['chest/racing-heart', 'stomach/queasy'], ['whole-body/drained', 'whole-body/heaviness']] as const) {
+      for (const n of [1, 3, 5]) {
+        for (let dy = -300; dy <= 300; dy += 20) {
+          setupBody(openedAt(from));
+          store.dispatch({ type: 'open', segment: at(to) });
+          frames(n);
+          const p = pointOf(at(to));
+          ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y + dy, dx: 0, dy }, { type: 'dragEnd', vx: 0, vy: 0 }]);
+          frames(120);
+          const i = store.get().selected!;
+          if (off(i) > 1e-4) bad.push(`${from} > ${to}, ${n} frames, ${dy} px, on ${body.segments[i]!.path}: ${off(i).toFixed(3)}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  }, 20_000);
+
   test('land ends a move at once where it was headed (leaving for About mid-zoom)', () => {
     setupBody();
     const i = at('whole-body/frozen');

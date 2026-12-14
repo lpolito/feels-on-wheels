@@ -194,17 +194,23 @@ export function createController(
       }
       return;
     }
-    if (dragAxis !== null || s.selected === null) return;
-    if (a.type === 'settled') {
-      // The spin chose where to stop before the last of an opening moved its cells: turn the rest of the way.
-      if (held() === null) camera.animateTo({ rotation: rotationToCenter(seg(s.selected), camera.target.rotation) });
-      return;
-    }
+    if (dragAxis !== null || s.selected === null || a.type === 'settled') return;
     if (s.selected !== prev.selected || camera.moving) {
       if (s.selected !== prev.selected) turning = true;
       camera.animateTo({ rotation: rotationToCenter(seg(s.selected), cam.rotation) });
     }
   });
+
+  /** A spin has stopped, or all but: opens the word at 3 o'clock. */
+  function settleOn(ring: number): void {
+    userSpin = false;
+    previewing = false;
+    store.dispatch({ type: 'settled', segment: centered(ring) });
+    // The spin chose where to stop before the last of an opening moved its cells, so turn the rest of the way. Even on
+    // the word that was already open, for which the store changes nothing.
+    const { selected } = store.get();
+    if (selected !== null && held() === null) camera.animateTo({ rotation: rotationToCenter(seg(selected), camera.target.rotation) });
+  }
 
   // A spin opens its word once the wheel looks stopped, rather than at the spring's exact rest, whose last pixel
   // crawls for about a third of the wait (Lucas, 2026-12-02). The spring is critically damped, so it never passes the
@@ -214,9 +220,7 @@ export function createController(
     if (!userSpin || !camera.moving || ring === null) return;
     const outerPx = layout.rings[ring]!.outer * vp.radius * cam.scale;
     if (Math.abs(cam.rotation - camera.target.rotation) * outerPx > OPEN_WITHIN_PX) return;
-    userSpin = false;
-    previewing = false;
-    store.dispatch({ type: 'settled', segment: centered(ring) });
+    settleOn(ring);
   });
 
   camera.onSettle(() => {
@@ -228,8 +232,7 @@ export function createController(
     }
     const ring = ringOf(store.get());
     if (ring === null || !userSpin) return;
-    userSpin = false;
-    store.dispatch({ type: 'settled', segment: centered(ring) });
+    settleOn(ring);
   });
 
   function handleOne(i: Intent): void {

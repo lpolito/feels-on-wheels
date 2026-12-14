@@ -782,6 +782,8 @@ if (TEST) {
       wheel: () => layout.wheelId,
       liveWheels: () => live.filter((r) => r.deref() !== undefined).length,
       labelsByRing: () => renderer.stats.labelsByRing.slice(),
+      lines: () => renderer.stats.lines,
+      labelSizes: () => renderer.stats.sizes.slice(),
       focusRing: () => renderer.stats.focusRing,
       focusOutline: () => renderer.stats.focusOutline,
       /** Spin preview: whether the floating outline was drawn in the last frame. */

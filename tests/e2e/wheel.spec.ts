@@ -928,7 +928,10 @@ test.describe('v2.1: phones turned sideways', () => {
         await open(page, url);
         expect((await state(page)).view.mode).toBe('wheel');
         expect((await page.evaluate(() => window.__fw.camera())).scale).toBeGreaterThan(1.5);
-        for (const n of await page.evaluate(() => window.__fw.labelsByRing())) expect(n).toBeGreaterThan(0);
+        // The body wheel's outer ring rests as lines in place of words (good feelings spec §1).
+        const labels = await page.evaluate(() => window.__fw.labelsByRing());
+        if (url === '/body') labels[2] = await page.evaluate(() => window.__fw.lines());
+        for (const n of labels) expect(n).toBeGreaterThan(0);
         // v2.2 §3.2: the wheel aims left of the column (the canvas itself now spans the app).
         const aim = await page.evaluate(() => { const v = window.__fw.viewport(); return (v.left ?? 0) + v.width; });
         const msg = (await hint(page).boundingBox())!;

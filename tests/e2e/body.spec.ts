@@ -407,9 +407,11 @@ test.describe('v2.1: context rings', () => {
   test.beforeEach(({ isMobile }) => test.skip(Boolean(isMobile), 'sets its own viewport'));
   test.use({ viewport: { width: 393, height: 851 } });
 
-  test('portrait phone, Head and eyes opened: the outer ring has labels', async ({ page }) => {
+  test('portrait phone: with a place opened the outer ring shows lines, and with a sensation opened, its words', async ({ page }) => {
     await open(page, '/body/head');
-    expect((await page.evaluate(() => window.__fw.labelsByRing()))[2]).toBeGreaterThan(0);
+    expect(await page.evaluate(() => [window.__fw.labelsByRing()[2], window.__fw.lines() > 0])).toEqual([0, true]);
+    await open(page, '/body/head/headache');
+    expect(await page.evaluate(() => window.__fw.labelsByRing()[2])).toBe(2);
   });
 });
 

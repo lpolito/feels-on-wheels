@@ -6,11 +6,11 @@ One entry per word. A word in two places on the wheel is listed once, where it f
 ## Happy
 
 - **Happy**: Light and good, with a sense of pleasure or well-being.  
-  _Warmth or fullness in your chest · Feeling light · Feeling relaxed_
+  _Warmth or fullness in your chest · A feeling of lightness · Feeling relaxed_
   - **Amazed**: Surprised in a good way by something you didn't expect or think possible.  
     _Your heart in your throat · Chills_
     - **Awe**: Wonder at something vast, beautiful, or powerful, sometimes with a touch of fear.  
-      _Chills · Your heart in your throat · Feeling relaxed · Feeling light_
+      _Chills · Your heart in your throat · Feeling relaxed · A feeling of lightness_
     - **Impressed**: Full of admiration for how good or skilled someone or something is.  
       _Chills · Warmth or fullness in your chest_
   - **Interested**: Drawn in by something, and wanting to keep paying attention to it.  
@@ -24,53 +24,53 @@ One entry per word. A word in two places on the wheel is listed once, where it f
     - **Thrilled**: Very excited and pleased, often about news or something ahead.  
       _A buzzing feeling · A racing heart · Butterflies in your stomach_
     - **Exhilarated**: Feeling a rush of excitement in the moment, often from something fast or daring.  
-      _A racing heart · A buzzing feeling · Shaky hands · Feeling light_
+      _A racing heart · A buzzing feeling · Shaky hands · A feeling of lightness_
   - **Joy**: Great happiness that fills you, bright and strong.  
-    _Feeling light · Warmth or fullness in your chest · A buzzing feeling_
+    _A feeling of lightness · Warmth or fullness in your chest · A buzzing feeling_
     - **Elated**: So happy you feel lifted off the ground.  
-      _Feeling light · A buzzing feeling · A racing heart_
+      _A feeling of lightness · A buzzing feeling · A racing heart_
     - **Delighted**: Very happy about something good that just happened, like news or a nice surprise.  
-      _Warmth or fullness in your chest · Feeling light_
+      _Warmth or fullness in your chest · A feeling of lightness_
   - **Cheerful**: In a light, upbeat mood.  
-    _Feeling light · Warmth or fullness in your chest_
+    _A feeling of lightness · Warmth or fullness in your chest_
     - **Amused**: Finding something funny, maybe enough to laugh.  
-      _Feeling light · Feeling relaxed_
+      _A feeling of lightness · Feeling relaxed_
     - **Playful**: In the mood to joke around and have fun.  
-      _Feeling light · A buzzing feeling_
+      _A feeling of lightness · A buzzing feeling_
   - **Satisfied**: Pleased that you got what you wanted or needed.  
     _Feeling relaxed · Warmth or fullness in your chest_
     - **Fulfilled**: Deeply satisfied that your life or work feels meaningful.  
-      _Warmth or fullness in your chest · Feeling relaxed · Feeling light_
+      _Warmth or fullness in your chest · Feeling relaxed · A feeling of lightness_
     - **Content**: Satisfied with how things are right now.  
-      _Not feeling much · Feeling relaxed · Feeling light_
+      _Not feeling much · Feeling relaxed · Warmth or fullness in your chest · A feeling of lightness_
   - **Calm**: Settled and steady inside, with nothing bothering you.  
     _Feeling relaxed · Not feeling much_
     - **Relaxed**: Loose and unhurried, with no stress or tension.  
-      _Feeling light · Not feeling much_
+      _A feeling of lightness · Not feeling much_
     - **At peace**: Calm and settled, without inner conflict.  
-      _Not feeling much · Feeling relaxed · Feeling light_
+      _Not feeling much · Feeling relaxed · A feeling of lightness_
     - **Safe**: Calm and sure that nothing here can harm you.  
       _Feeling relaxed · Warmth or fullness in your chest_
   - **Relieved**: Lighter because a worry or danger has passed.  
-    _Feeling light · Feeling relaxed_
+    _A feeling of lightness · Feeling relaxed · Weak knees_
     - **Reassured**: Less worried because someone or something eased your doubts.  
       _Feeling relaxed · Warmth or fullness in your chest_
     - **Vindicated**: Relieved to be proven right after others doubted you.  
-      _Feeling tall · Feeling light_
+      _Feeling tall · A feeling of lightness_
     - **Forgiven**: Lighter because someone has let go of a wrong you did.  
-      _Feeling light · Warmth or fullness in your chest · Feeling relaxed_
+      _A feeling of lightness · Warmth or fullness in your chest · Feeling relaxed_
   - **Grateful**: Glad and thankful for something good you received or have.  
-    _Warmth or fullness in your chest · Wanting to cry · Feeling relaxed_
+    _Warmth or fullness in your chest · Feeling relaxed_
     - **Blessed**: Thankful for the good in your life, and lucky to have it.  
-      _Warmth or fullness in your chest · Feeling relaxed · Feeling light_
+      _Warmth or fullness in your chest · Feeling relaxed · A feeling of lightness_
     - **Honored**: Proud and grateful that someone chose or recognized you.  
       _Warmth or fullness in your chest · Feeling tall_
   - **Hopeful**: Believing that something good can happen.  
-    _Feeling light · Warmth or fullness in your chest · Feeling relaxed_
+    _A feeling of lightness · Warmth or fullness in your chest · Feeling relaxed_
     - **Encouraged**: Ready to keep going, because a good sign or someone's support gave you hope.  
-      _Feeling tall · Feeling light · Warmth or fullness in your chest_
+      _Feeling tall · A feeling of lightness · Warmth or fullness in your chest_
     - **Optimistic**: Expecting that things will turn out well.  
-      _Feeling tall · Feeling light · Feeling relaxed_
+      _Feeling tall · A feeling of lightness · Feeling relaxed_
   - **Motivated**: Driven to act or to work toward something.  
     _A buzzing feeling · Feeling restless · Feeling tall_
     - **Inspired**: Eager to create or do something, because someone or something showed you what's possible.  
@@ -82,7 +82,7 @@ One entry per word. A word in two places on the wheel is listed once, where it f
     - **Accomplished**: Proud that you finished something that took real effort.  
       _Feeling tall · Warmth or fullness in your chest · Feeling relaxed_
     - **Flattered**: Pleased and a little proud that someone praised you or showed interest in you.  
-      _Warmth or fullness in your chest · A hot face · Feeling light_
+      _Warmth or fullness in your chest · A hot face · A feeling of lightness_
     - **Triumphant**: Proud and victorious after beating a rival or a hard challenge.  
       _Feeling tall · A buzzing feeling · A racing heart_
   - **Confident**: Sure of yourself and your abilities.  
@@ -90,7 +90,7 @@ One entry per word. A word in two places on the wheel is listed once, where it f
     - **Brave**: Ready to face fear or difficulty and act anyway.  
       _Feeling tall · A racing heart · Shaky hands_
     - **Empowered**: Able to act for yourself and make a difference.  
-      _Feeling tall · A buzzing feeling · Feeling light_
+      _Feeling tall · A buzzing feeling · A feeling of lightness_
     - **Powerful**: Feeling strong and in charge of what happens.  
       _Feeling tall · Feeling relaxed · A buzzing feeling_
 
@@ -174,10 +174,10 @@ One entry per word. A word in two places on the wheel is listed once, where it f
     - **Accepted**: Feeling welcomed and included as you are.  
       _Feeling relaxed · Warmth or fullness in your chest_
     - **Understood**: Close to someone who knows what you mean, or who you really are.  
-      _Warmth or fullness in your chest · Feeling relaxed · Feeling light_
+      _Warmth or fullness in your chest · Feeling relaxed · A feeling of lightness_
   - **Compassion**: Feeling for someone who's suffering, with a wish to help.  
     _Wanting to fix things · Warmth or fullness in your chest · Wanting to be close_
-    - **Moved**: Deeply affected, maybe to tears, by someone's suffering or their courage through it.  
+    - **Moved**: Deeply touched, maybe to tears, by someone's kindness or courage, or by suddenly feeling close.  
       _Wanting to cry · A lump in your throat · Chills · Warmth or fullness in your chest_
     - **Sympathy**: Concern for someone who's having a hard time, and a wish to comfort them.  
       _Wanting to be close · A heavy heart · Wanting to fix things_
@@ -193,9 +193,9 @@ One entry per word. A word in two places on the wheel is listed once, where it f
     - **Homesick**: Missing home and the people there.  
       _A hollow feeling in your chest · A lump in your throat · Wanting to cry_
     - **Nostalgic**: Longing for the past, with warmth mixed into the sadness.  
-      _Warmth or fullness in your chest · A lump in your throat_
+      _An ache in your chest · Warmth or fullness in your chest · A lump in your throat_
   - **Grief**: Deep sorrow after losing someone or something you love.  
-    _A lump in your throat · Wanting to cry · A hollow feeling in your chest · Feeling drained_
+    _A lump in your throat · An ache in your chest · Heaviness · A tight throat_
     - **Heartbroken**: Deep pain over losing a love or close bond, or something you had high hopes for.  
       _A hollow feeling in your chest · A lump in your throat · Wanting to cry · A heavy heart_
     - **Devastated**: Overcome with pain, as if everything has fallen apart.  
@@ -203,15 +203,15 @@ One entry per word. A word in two places on the wheel is listed once, where it f
     - **Empty**: Hollow inside, as if something that should be there is missing.  
       _A hollow feeling in your chest · Feeling numb or empty · Feeling drained_
   - **Lonely**: Wanting closeness with others, and not having it.  
-    _A hollow feeling in your chest · Wanting to be close · Wanting to numb out · Heaviness_
+    _An ache in your chest · A hollow feeling in your chest · Wanting to be close · Wanting to numb out_
     - **Abandoned**: On your own, after someone you counted on left you.  
       _A hollow feeling in your chest · A lump in your throat · Wanting to cry_
     - **Misunderstood**: Lonely because others get the wrong idea about you, or about what you mean.  
       _A hollow feeling in your chest · A lump in your throat · Wanting to be alone_
     - **Left out**: Lonely because others are included and you aren't.  
-      _A hollow feeling in your chest · A lump in your throat · Wanting to be close_
+      _A sinking feeling · A hollow feeling in your chest · A lump in your throat · Wanting to be close_
   - **Hurt**: Pained by something someone said or did.  
-    _A lump in your throat · A hollow feeling in your chest · Wanting to cry · Wanting to lash out_
+    _A lump in your throat · An ache in your chest · Wanting to cry · Wanting to lash out_
     - **Rejected**: Hurt at being pushed away or not wanted by someone.  
       _A hollow feeling in your chest · A lump in your throat · A sinking feeling · Wanting to hide_
     - **Unappreciated**: Hurt that others don't notice what you do for them, or how much you matter.  
@@ -265,7 +265,7 @@ One entry per word. A word in two places on the wheel is listed once, where it f
     - **Cringe**: Wincing at an embarrassing moment, whether you're watching it or remembering it.  
       _A hot face · Tense shoulders · Wanting to hide_
   - **Uncomfortable**: Tense and unable to relax where you are, or around the people you're with.  
-    _Tense shoulders · Feeling restless · A knot in your stomach_
+    _Tense shoulders · Feeling restless · A knot in your stomach · Wanting to back away_
     - **Awkward**: Unsure how to act or what to say around others.  
       _A hot face · Tense shoulders_
     - **Out of place**: Feeling that you don't fit in where you are.  
@@ -307,7 +307,7 @@ One entry per word. A word in two places on the wheel is listed once, where it f
   - **Anxious**: Tense and troubled about what might happen, often without knowing exactly what.  
     _A knot in your stomach · A tight chest · Feeling restless · Wanting to control things_
     - **Worried**: Afraid that something might go wrong, and thinking about it a lot.  
-      _A sinking feeling · Wanting to fix things · A knot in your stomach · Tense shoulders_
+      _Wanting to fix things · A knot in your stomach · Tense shoulders_
     - **Dread**: A heavy fear of something that's coming.  
       _A sinking feeling · A knot in your stomach · A tight chest_
     - **Suspicious**: Distrustful, sensing that someone or something isn't what it seems.  
@@ -315,7 +315,7 @@ One entry per word. A word in two places on the wheel is listed once, where it f
   - **Nervous**: Jittery and unsure how things will go, or how you'll do.  
     _Butterflies in your stomach · Sweaty palms · A dry mouth · Your heart in your throat_
     - **Uneasy**: Slightly unsettled, with a sense that something isn't right.  
-      _A knot in your stomach · Feeling restless · Butterflies in your stomach_
+      _A knot in your stomach · Feeling restless · Butterflies in your stomach · Your skin crawling_
     - **On edge**: Tense and jumpy, always on alert.  
       _Tense shoulders · Feeling restless · A racing heart_
     - **Insecure**: Unsure whether you're good enough, or whether people like you.  
@@ -325,7 +325,7 @@ One entry per word. A word in two places on the wheel is listed once, where it f
     - **Exposed**: Feeling seen in a way you didn't choose, with nowhere to hide.  
       _Wanting to hide · A hot face_
     - **Helpless**: Unable to stop something bad from happening, no matter what you do.  
-      _Heaviness · Feeling frozen · Wanting to give up · A weight on your shoulders_
+      _Heaviness · Feeling frozen · Wanting to give up · Wanting to cry_
     - **Threatened**: Feeling at risk from someone or something that could harm you or what you care about.  
       _Wanting to run · A racing heart · Tense shoulders · Your heart in your throat_
   - **Terrified**: Extremely afraid, as though something terrible could happen any second.  
@@ -350,21 +350,21 @@ The body sensations wheel after the [body wheel rework](superpowers/specs/2026-1
 ### Head/face
 
 - **Headache**: Frustrated, Overwhelmed
-- **Foggy head**: Confused, Down, Burned out
+- **Foggy head**: Confused, Down, Numb, Burned out
 - **Lightheaded**: Shocked, Overwhelmed, Nervous
-- **Hot face**: Embarrassed, Ashamed
+- **Hot face**: Embarrassed, Angry, Flattered, Ashamed
 
 ### Throat/mouth
 
 - **Heart in throat**: Terrified, Nervous, Startled
-- **Lump in throat**: Hurt, Guilty, Grief
-- **Tight throat**: Anxious, Panicked, Disgusted
+- **Lump in throat**: Hurt, Moved, Guilty, Grief
+- **Tight throat**: Anxious, Grief, Panicked, Disgusted
 - **Dry mouth**: Nervous, Terrified
-- **Clenched teeth**: Frustrated, Overwhelmed, Resentful
+- **Clenched teeth**: Frustrated, Anxious, Resentful, Overwhelmed
 
 ### Shoulders
 
-- **Tense shoulders**: Anxious, Frustrated, Overwhelmed
+- **Tense shoulders**: Anxious, Frustrated, Overwhelmed, Resentful
 - **Weight on shoulders**: Helpless, Pressured
 
 ### Hands
@@ -376,45 +376,49 @@ The body sensations wheel after the [body wheel rework](superpowers/specs/2026-1
 
 ### Chest
 
-- **Racing heart**: Angry, Scared, Excited
-- **Tight chest**: Anxious, Resentful
-- **Short breath**: Overwhelmed, Anxious
+- **Racing heart**: Angry, Attracted, Scared, Excited
+- **Tight chest**: Anxious, Trapped, Overwhelmed, Resentful
+- **Aching chest**: Lonely, Nostalgic, Grief, Hurt
+- **Short breath**: Overwhelmed, Anxious, Panicked
 - **Hollow chest**: Lonely, Rejected, Empty
+- **Warm / full chest**: Love, Content, Grateful, Proud
 - **Heavy heart**: Guilty, Disappointed, Down
 
 ### Stomach
 
 - **Knot in stomach**: Anxious, Guilty, Betrayed
-- **Sinking feeling**: Shocked, Disappointed, Worried
-- **Butterflies**: Nervous, Excited
-- **Queasy**: Anxious, Disgusted
+- **Sinking feeling**: Disappointed, Dread, Left out, Shocked
+- **Butterflies**: Nervous, Attracted, Excited
+- **Queasy**: Anxious, Guilty, Disgusted
 
 ### Whole body
 
 - **Restless**: Anxious, Excited, Bored
 - **Buzzing**: Anxious, Inspired, Excited
-- **Chills**: Scared, Awe, Inspired
+- **Chills**: Scared, Awe, Moved, Inspired
 - **Frozen**: Petrified, Shocked, Helpless
-- **Skin crawling**: Disgusted, Violated
-- **Heaviness**: Down, Helpless
+- **Skin crawling**: Disgusted, Uneasy, Violated
+- **Heaviness**: Down, Helpless, Grief
+- **Lightness**: Joy, Relieved
 - **Drained**: Burned out, Down, Unmotivated
 - **Numb / empty**: Shocked, Numb, Down
 - **Nothing much**: Content, Unmotivated, At peace
-- **Weak knees**: Scared, Squeamish, Aroused
+- **Relaxed**: Calm, Relieved, Content
+- **Weak knees**: Scared, Relieved, Squeamish, Aroused
 
 ### Urges (on the wheel: "The urge to…")
 
 - **Run**: Terrified, Overwhelmed, Threatened
 - **Hide**: Ashamed, Exposed, Mortified
-- **Lash out**: Furious, Hurt, Provoked
-- **Back away**: Repulsed, Contempt
+- **Lash out**: Furious, Overwhelmed, Hurt, Provoked
+- **Back away**: Repulsed, Contempt, Uncomfortable
 - **Fix things**: Guilty, Worried, Compassion
 - **Be close**: Insecure, Lonely, Love
 - **Be alone**: Down, Vulnerable, Overwhelmed
 - **Give up**: Hopeless, Inadequate, Helpless
 - **Numb out**: Ashamed, Overwhelmed, Lonely
 - **Sleep**: Burned out, Bored, Down
-- **Cry**: Overwhelmed, Frustrated, Grateful
+- **Cry**: Overwhelmed, Moved, Frustrated, Helpless
 - **Control things**: Overwhelmed, Jealous, Anxious
 
-On cards only, not on the wheel: Warmth or fullness in your chest, Feeling light, Feeling relaxed, Feeling tall.
+On cards only, not on the wheel: Feeling tall.

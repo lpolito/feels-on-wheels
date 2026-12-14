@@ -12,7 +12,7 @@ It's meant to have everything you'd want from a modern web app, with accessibili
 
 - **Accessible.** The wheel is drawn on a canvas, but every word is also in a real tree, built for a keyboard and screen readers (with some [known limitations](ACCESSIBILITY.md#known-limitations)). It follows your light or dark mode, and respects reduced motion and forced colors (high contrast). Automated accessibility checks (axe) run in the tests.
 - **Fast.** Spinning stays smooth: in performance tests, 95% of frames come 20 ms apart or less, in Chromium and Firefox.
-- **Small.** No frameworks and no runtime dependencies. The page itself, its HTML, CSS and scripts with every word and definition, is about 41 KB gzipped, against a 60 KB budget that every pull request checks.
+- **Small.** No frameworks and no runtime dependencies. The page itself, its HTML, CSS and scripts with every word and definition, is about 46 KB gzipped, against a 60 KB budget that every pull request checks.
 - **Offline and installable.** After one visit it works with no connection. To keep it handy, install it from your browser's menu, or use Add to Home Screen on an iPhone or iPad.
 - **Any screen.** Layouts are tested from 280 px phones to 2560 px monitors, in Chromium, Firefox and WebKit, and at the sizes of a Pixel 7 and an iPhone 15.
 - **Private.** No accounts, no tracking, no analytics. Nothing you choose leaves your device.
@@ -71,7 +71,7 @@ The body sensations wheel starts from what you notice in your body and leads to 
 
 - **Places you could point to, plus Urges.** The areas run head to toe in a body scan's order (Head/face, Throat/mouth, Shoulders, Hands, Chest, Stomach), then Whole body for what you feel all over. The last area, Urges, holds what you feel pulled to do: run, hide, lash out, numb out. Many people notice the pull before they can name the feeling.
 - **A sensation is something you'd notice with your eyes closed and nobody watching.** What others see, like a smile or raised eyebrows, isn't on the wheel.
-- **One sensation, several feelings.** The same body signal can mean different things: a racing heart can be scared or excited, and not feeling much can be content or unmotivated. The wheel offers both readings where they're real, and offers good feelings only as the other reading of a sensation, since few people need help knowing they feel good.
+- **One sensation, several feelings.** The same body signal can mean different things: a racing heart can be scared or excited, and not feeling much can be content or unmotivated. The wheel offers both readings where they're real. Good feelings are there on the same terms as hard ones: a warm chest or a feeling of lightness can need a word too.
 
 ### What the research found
 
@@ -88,15 +88,21 @@ The body sensations wheel starts from what you notice in your body and leads to 
   - the urge to help comes with caring ([Goetz and others](docs/reference/goetz-compassion.md));
   - insecurity can pull you toward closeness ([Mikulincer and Shaver](docs/reference/mikulincer-shaver-attachment.md));
   - anger often covers hurt ([Greenberg](docs/reference/greenberg-emotion-focused-therapy.md)).
+- **Good feelings show up in the body too:**
+  - being moved comes with warmth in the chest, tears, and feeling choked up, and less often with chills, in descriptions from 19 countries ([Zickfeld and others](docs/reference/zickfeld-kama-muta.md));
+  - happiness, love, and pride feel light, and sadness feels heavy ([Hartmann and others](docs/reference/hartmann-lightness.md));
+  - attraction feels much like nerves, with a faster heart ([Hughes and others](docs/reference/hughes-attraction.md)).
+- **Instruments don't tell good feelings apart.** Heart rate, sweating, and similar signals barely differ from one good feeling to the next. So the wheel rests on what people say they feel, which is also what you have to go on, and no sensation proves a feeling. ([Behnke and others](docs/reference/behnke-positive-emotions-body.md))
 - **Calm and numb can feel alike.** Low-energy feelings can be pleasant or unpleasant ([Russell](docs/reference/russell-circumplex.md)), and calm acceptance is easily confused with numbness; whether you still care is the difference ([Desbordes and others](docs/reference/desbordes-equanimity.md)).
 - **Body idioms** like butterflies or a lump in your throat often grow out of what the body really does, which is why idioms that name a real sensation are allowed. ([Kövecses](docs/reference/kovecses-emotion-metaphors.md))
 
 ### What isn't research
 
-- **Common speech:** some words rest mainly on common speech for something people feel, such as Butterflies, Buzzing, Sinking feeling, Heavy heart, and Skin crawling.
+- **Common speech:** some words rest mainly on common speech for something people feel, such as Butterflies, Buzzing, Sinking feeling, Heavy heart, Aching chest, and Skin crawling. So do some of the feelings under them: Content, Grateful, and Proud under Warm / full chest ("a full heart"), Dread under Sinking feeling, Uneasy under Skin crawling, and Relieved under Weak knees.
+- **Our own reasoning:** some feelings have no source and are there because they make sense to us, or because agents trying out the wheel couldn't find them: Flattered under Hot face, Numb under Foggy head, Grief under Tight throat, Anxious under Clenched teeth, Resentful under Tense shoulders, Trapped and Overwhelmed under Tight chest, Guilty under Queasy, Relieved under Lightness, Overwhelmed under Lash out, and Uncomfortable under Back away.
 - **Lucas's own experience:** a few also rest on Lucas's experience: Heart in throat, Weight on shoulders, Numb / empty, and Nothing much.
 
-What backs each sensation is in the [design spec](docs/superpowers/specs/2026-11-15-feels-on-wheels-body-wheel-rework-design.md#3-the-wheel) and its [changes](docs/superpowers/specs/2026-11-15-feels-on-wheels-body-wheel-rework-changes.md). The feelings under each sensation have changed since; the current ones are in [docs/content-review.md](docs/content-review.md).
+What backs each sensation is in the [design spec](docs/superpowers/specs/2026-11-15-feels-on-wheels-body-wheel-rework-design.md#3-the-wheel) and its [changes](docs/superpowers/specs/2026-11-15-feels-on-wheels-body-wheel-rework-changes.md). What was added in December 2026 is in the [good feelings spec](docs/superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md#2-whats-added). The current feelings under each sensation are in [docs/content-review.md](docs/content-review.md).
 
 ### How it was decided
 

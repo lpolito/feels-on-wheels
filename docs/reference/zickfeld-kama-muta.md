@@ -17,5 +17,5 @@ Published research. We use its findings, not its text.
 
 ## Takeaways for this project
 
-1. **Moved is a real feeling,** under Love → Compassion, narrowed to being moved by someone's suffering or courage.
+1. **Moved is a real feeling,** under Love → Compassion. It was first narrowed to being moved by someone's suffering or courage, and widened on 2026-12-13.
 2. **Its sensations are on the body wheel** in the [good feelings](../superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) design: Moved is under Lump in throat, Cry, and, with the weakest support, Chills, and its warmth backs Warm / full chest. The paper is clear that being moved isn't mostly about suffering, so the design widens Moved's definition.

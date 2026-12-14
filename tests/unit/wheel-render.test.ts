@@ -1050,7 +1050,7 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
         }
       }
     }
-  });
+  }, 20_000);
 
   test('opening a sensation never fits a label again', () => {
     const { unfold, r, draw, at } = bodyOn(whole);

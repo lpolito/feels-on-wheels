@@ -16,4 +16,4 @@ Published research. We use the ideas, not their text.
 ## Takeaways for this project
 
 1. **A sigh honestly splits,** which is what the body wheel looks for: Relieved, Frustrated, and Down.
-2. **Relief comes with muscles letting go,** which backs Relieved under Loose muscles.
+2. **Relief comes with muscles letting go,** which backs Relieved under Loose all over.

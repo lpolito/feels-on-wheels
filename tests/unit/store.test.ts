@@ -159,6 +159,27 @@ describe('a wheel that opens (good feelings spec §1)', () => {
   });
 });
 
+describe('outward while another sensation closes (review, 2026-12-13)', () => {
+  test('from any sensation with two feelings, on every frame after any other one was open, it is the second', () => {
+    const bodyWheel = loadData().wheels.find((w) => w.id === 'body')!;
+    const resting = buildLayout(bodyWheel);
+    const sensations = resting.segments.filter((s) => s.ring === 1);
+    for (const a of sensations) {
+      for (const b of sensations.filter((s) => s !== a && s.children.length === 2)) {
+        const body = buildLayout(bodyWheel);
+        const unfold = createUnfold(body);
+        unfold.open(a.index);
+        unfold.finish(null);
+        unfold.open(b.index);
+        for (let k = 0; k < 12; k++) {
+          if (centerChild(body, b.index) !== b.children[1]) throw new Error(`${a.path}, then ${b.path}, frame ${k}`);
+          unfold.step(32, b.index);
+        }
+      }
+    }
+  });
+});
+
 describe('activate', () => {
   test('activate with nothing selected selects the start word', () => {
     expect(run(initialState, { type: 'activate' }).selected).toBe(layout.start);

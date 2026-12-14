@@ -749,6 +749,21 @@ test.describe('the outer ring opens', () => {
     await idle(page);
     expect(await selectedPath(page)).toBe('whole-body/chills');
     expect(await words(page)).toBe(3);
+    // Mid-zoom, it lands where it was headed rather than stopping part-way.
+    const open2 = await point(page, 'whole-body/chills');
+    await page.waitForTimeout(320);
+    await page.mouse.click(open2.x, open2.y);
+    expect(await page.evaluate(() => window.__fw.moving())).toBe(true);
+    await page.evaluate(() => { history.pushState(null, '', '/about'); dispatchEvent(new PopStateEvent('popstate')); });
+    await expect(page.locator('#about')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#about')).toBeHidden();
+    await idle(page);
+    expect(await off(page, 'whole-body/chills')).toBeLessThan(1e-3);
+    const { scale } = await page.evaluate(() => window.__fw.camera());
+    await open(page, '/body/whole-body/chills');
+    expect(scale).toBeCloseTo((await page.evaluate(() => window.__fw.camera())).scale, 3);
+    await open(page, '/body');
     const q = await point(page, 'whole-body/frozen');
     await page.waitForTimeout(320);
     await page.mouse.click(q.x, q.y);

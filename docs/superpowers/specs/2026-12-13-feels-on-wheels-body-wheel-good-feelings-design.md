@@ -158,8 +158,8 @@ So the list was rebuilt from today's wheel, using agents that knew nothing of th
 
 ### Two feelings that give up their place
 
-- **Grateful, under Cry,** for Moved. The first spec chose it as "the wheel's closest word for being moved", and the wheel now has that word. Grateful is under Warm / full chest.
-- **Worried, under Sinking feeling,** for Dread, the closer word for a drop in the stomach. Two of the cold checks missed Dread there. Worried stays under Fix things.
+- **Grateful, under Cry,** for Moved. The first spec chose it as "the wheel's closest word for being moved", and the feelings wheel now has that word.
+- **Worried, under Sinking feeling,** for Dread, the closer word for a drop in the stomach. Two of the cold checks missed Dread there.
 
 ### Order
 
@@ -188,14 +188,12 @@ Sensations keep their places. In the Chest, the new ones sit where they keep one
 
 In `src/data/README.md`:
 
-- **What earns a sensation its place,** first and for every kind of feeling: someone would notice it and wonder what they're feeling. If they'd already know, it doesn't come in, however well backed.
-- **Good feelings.** "Pleasant feelings come in only as the other reading of a sensation" goes. They follow the same rule as the rest, and a sensation may lead only to good feelings. The data test that forbids it goes.
-- **Feelings per sensation:** 2 to 4.
-- **"When room is short"** stays: hard-to-tell feelings come first.
-- **Checking a large change** gains this method: cold agents for the moments, the judging, and the research, and a walk of fresh moments through the old and new wheels.
-- **Backed by:** this spec's §2 is the record for what it adds.
+Only the rules this change breaks on purpose:
 
-The rules on urges and on what counts as a sensation don't change.
+- **Good feelings.** "Pleasant feelings come in only as the other reading of a sensation" goes, with its data test. Good feelings follow the same rules as the rest, and a sensation may lead only to good ones.
+- **Feelings per sensation:** 2 to 4, up from 2 or 3, with its data test.
+
+Every other rule stays as written.
 
 The README's "Research behind the body wheel" changes to match: it no longer says good feelings appear only as the other reading, it says which new words are reasoned, and it says plainly that [measured body signals barely differ between good feelings][body], so the wheel rests on what people say they feel.
 

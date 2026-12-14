@@ -21,13 +21,13 @@ Lucas, 2026-12-13: "I realized last night that missing good feelings on the body
 
 | Topic | Decision | Whose |
 |---|---|---|
-| What gets in | Anything research backs, or that we can give a clear reason for, marked as which | Lucas |
+| What gets in | Only what someone would come here with: they notice it, and wonder what it is. Then research, or a clear reason, decides the feelings under it | Lucas |
+| Who checks it | Agents that know nothing of this work, since the first list leaned heavily toward good feelings (§2) | Lucas |
 | The outer ring at rest | Every feeling is an even sliver with a faint line, no word | Lucas, after trying several versions |
 | What opens it | Picking or opening a sensation, or one of its feelings. Picking a place opens nothing | Lucas |
 | The ring's depth | Thinner than the feelings wheel's; the wheel's outer size stays | Lucas |
 | Feelings per sensation | 2 to 4 (was 2 or 3) | Claude: 4 is the most any sensation needs |
-| Urges | May pull toward something, not only away | Lucas agreed to the good urges; the rule's new wording is Claude's |
-| Cuts | None | Claude: nothing has to go to make room |
+| Cuts | No sensation goes. Two feelings give up their place to better ones (§2) | Claude's proposal |
 
 ## Approaches
 
@@ -66,16 +66,16 @@ Measured on the trial with everything in §2 on the wheel:
 
 | | iPhone 13, today | With this | 1440 × 900, today | With this |
 |---|---|---|---|---|
-| Place names | 8.5 px | 9.5 px | 11 px | 11.5 px |
-| Sensation names | 9.5 px | 9 px | 11.5 px | 10.5 px |
-| An open feeling's cell | 15 px | 24 px | 18 px | 29 px |
-| A sliver | none | 12 px | none | 15 px |
+| Place names | 8.5 px | 10.5 px | 11 px | 12.5 px |
+| Sensation names | 9.5 px | 9.5 px | 11.5 px | 11.5 px |
+| An open feeling's cell | 15 px | 25 px | 18 px | 30 px |
+| A sliver | none | 13 px | none | 15 px |
 
 - **Words keep today's sizes, or close.** Lucas, 2026-12-13: "I kind of want the label sizes to be what they were before." A feeling's word is the size it is today, and never bigger than its sensation's.
 - **An opened word** is as big as it is today, and opening a feeling zooms in as far as it does today, though its cell is now taller.
 - **The resting view doesn't change:** which screens show the whole wheel, the half-wheel, or the side view stays as it is for all three wheels, though the app works that out from the narrowest outer cell and slivers are narrower.
 - **No label changes size when something opens or closes.** Each ring keeps one size, worked out from the resting wheel.
-- On a 375 × 667 phone an open feeling is 23 px and on a sideways iPad 21 px, just under the 24 px minimum, but up from 14 and 13.
+- On a 375 × 667 phone an open feeling is 24 px, the minimum for tapping, and on a sideways iPad 22 px, just under it. They're 14 and 13 today.
 
 ### On a phone, an opened sensation shows its feelings
 
@@ -89,80 +89,113 @@ Today, opening a sensation on an upright phone centers its ring, and its feeling
 
 ## 2. What's added
 
-From 46 sensations and 124 feelings to **57 and 166**. Good feelings go from 15 cells to 52, and from 9 different words to 23.
+From 46 sensations and 124 feelings to **51 and 161**.
 
-**Backed by:** *Research* has a source with a note. *Reasoned* is our own reason, given. *Speech* is how people commonly put it. A row's feelings are backed alike unless it says so.
+| Family | Today | With this |
+|---|---|---|
+| Scared | 40 (32%) | 44 (27%) |
+| Bad | 31 (25%) | 36 (22%) |
+| Sad | 22 (18%) | 30 (19%) |
+| Happy | 12 (10%) | 22 (14%) |
+| Angry | 16 (13%) | 20 (12%) |
+| Love | 3 (2%) | 9 (6%) |
+
+### How the list was made
+
+The first version had 57 sensations, and 37 of its 42 new feelings were good ones. Lucas: "you added mostly happy feelings. Like by a huge margin." Claude had looked only for good ones. He asked for the list to be made the way the wheel was, from research and from how people use it, and for a cold check, "because obviously I put bias into you."
+
+So the list was rebuilt from today's wheel, using agents that knew nothing of this work and weren't told good feelings were the question:
+
+1. **One wrote 60 everyday moments** when someone notices something in their body, without seeing any wheel, and said which ones people would stop and wonder about.
+2. **One judged every candidate** for whether anyone would come looking with it. The list was shuffled, nothing was marked as new, and it had 12 decoys.
+3. **One researched** which sensations go with which feelings, giving each family equal effort.
+4. **Two walked 50 fresh moments,** by labels alone, through today's wheel and the rebuilt one. Neither knew there were two.
+
+| Of 50 fresh moments | Today's wheel | Rebuilt |
+|---|---|---|
+| Found something on the first try | 34 | 43 |
+| Dead ends | 3 | 0 |
+| Reached a word the moment's author had in mind | 31 | 38 |
+
+**What this does and doesn't show.** The moments, walks, and ratings are all agents' judgment, not people's, and one walk each is a small test. The rebuilt list was then changed using what the walks turned up: five entries nobody used came out, and five misses were fixed. The final list hasn't been walked again, since those moments can no longer test it.
+
+**When people wonder,** by the first agent's account: the cause is missing, late, or too small for the reaction, or it pulls two ways. Good feelings seldom send people looking for a word. The ones that do are quiet (content, grateful, relieved), mixed (warmth with an ache), or arrive for no reason.
+
+**Backed by,** below: *Research* has a source with a note. *Reasoned* is our own reason, or a gap the cold checks found. *Speech* is how people commonly put it.
 
 ### New sensations
 
 | Place | Sensation | Feelings | Backed by |
 |---|---|---|---|
-| Chest | Warm / full chest | Love, Grateful, Proud | Research: warmth in the chest is the sensation that goes most with [being moved by closeness][moved]. Grateful and Proud are speech ("a full heart", "swell with pride"). |
+| Chest | Warm / full chest | Love, Content, Grateful, Proud | Research: warmth in the chest goes with [being moved and with closeness][moved]. The others are speech ("a full heart"). The most used new sensation in the walks. |
+| Chest | Aching chest | Lonely, Nostalgic, Grief, Hurt | Research, weaker: loneliness and being left out are [felt in the chest][maps]. The ache is speech ("heartache"), and all three cold checks asked for it or mapped to it. |
 | Chest | Big sigh | Frustrated, Relieved, Down | Research: people sigh with [relief, and with frustration and giving up][sighs] |
-| Whole body | Light body | Joy, Relieved, Hopeful | Research for Joy: [happiness feels light][light]. Relieved is reasoned (a weight gone); Hopeful is speech. |
-| Whole body | Loose muscles | Content, Relieved, Safe | Research for Relieved: [muscles let go after a sigh][sighs]. Content: [lower arousal][body]. Safe is reasoned: you stop bracing. |
-| Whole body | Feeling tall | Confident, Proud, Determined | Research, weaker: [sitting upright and pride][posture], [power and felt height][tall]. Determined is reasoned. |
-
-### New urges
-
-Each pairs a good feeling with the pull [Fredrickson][urges] gives it. Her pairings are theory, not a count of what people said.
-
-| Urge | Feelings | Backed by |
-|---|---|---|
-| Laugh | Amused, Nervous, Relieved | Research for Amused. Nervous laughter is well known, with little direct study; Relieved is reasoned. |
-| Play | Joy, Safe, Excited | Research for Joy, which she describes as coming when things feel safe. Excited is reasoned. |
-| Savor it | Content, Connected, Grateful | Research for Content. The others are reasoned: moments you don't want to end. |
-| Look closer | Curious, Suspicious, Awe | Research for Curious and Awe. Suspicious is reasoned: the same pull when something seems off. |
-| Give back | Grateful, Moved | Research: gratitude's pull to be kind, and [being moved][moved] makes people want to do something nice |
-| Aim higher | Inspired, Proud, Hopeful | Research for all three |
+| Whole body | Feeling light | Joy, Relieved | Research for Joy: [happiness feels light][light]. Relieved is reasoned: a weight put down. |
+| Whole body | Loose all over | Calm, Relieved, Content | Research: relaxation is [felt through the whole body][maps], and [muscles let go after a sigh][sighs] |
 
 ### Added to sensations already there
 
 | Sensation | Now | Backed by |
 |---|---|---|
+| Hot face | Embarrassed, **Angry**, **Flattered**, Ashamed | Angry: research on [anger as heat][idioms], and it was on the first body wheel. Flattered is reasoned: praise makes people blush. |
+| Foggy head | Confused, Down, **Numb**, Burned out | Reasoned: people describe feeling cut off as fog, or being behind glass |
 | Lump in throat | Hurt, **Moved**, Guilty, Grief | Research: [being moved][moved] |
-| Cry | Overwhelmed, **Moved**, Frustrated, Grateful | Research: [being moved][moved] |
-| Chills | Scared, Awe, **Love**, Inspired | Research, weaker: chills go with [being moved by love][moved], but less than warmth or tears do, and it varies by country. Also Lucas's own experience. |
+| Tight throat | Anxious, **Grief**, Panicked, Disgusted | Reasoned: in the walks, "my throat closed up" led here before Lump in throat |
+| Clenched teeth | Frustrated, **Anxious**, Resentful, Overwhelmed | Reasoned |
+| Tense shoulders | Anxious, Frustrated, Overwhelmed, **Resentful** | Reasoned |
 | Racing heart | Angry, **Attracted**, Scared, Excited | Research: [attraction][attraction] |
+| Tight chest | Anxious, **Trapped**, **Overwhelmed**, Resentful | Reasoned |
+| Short breath | Overwhelmed, Anxious, **Panicked** | Research: a [panic symptom][dsm] |
+| Sinking feeling | Disappointed, **Dread**, **Left out**, Shocked | Dread: speech. Left out: research, weaker, [felt in the chest and belly][maps]. |
 | Butterflies | Nervous, **Attracted**, Excited | Research: [attraction][attraction] |
-| Buzzing | Inspired, Anxious, Excited, **Joy** | Research: [being moved][moved] goes with feeling energized. Joy is our nearest word. |
-| Hot face | Embarrassed, **Flattered**, **Angry**, Ashamed | Angry: research on [anger as heat][idioms], and it was on the first body wheel. Flattered is reasoned: praise makes people blush. |
-| Heart in throat | Terrified, **Amazed**, Nervous, Startled | Reasoned: a good surprise jolts you like a bad one |
-| Clenched teeth | Frustrated, **Determined**, Overwhelmed, Resentful | Speech: "gritting your teeth" |
+| Queasy | Anxious, **Guilty**, Disgusted | Reasoned: "sick about it" |
+| Chills | Scared, Awe, **Moved**, Inspired | Research, weaker: chills go with [being moved][moved], but less than warmth or tears do, and it varies by country |
+| Skin crawling | Disgusted, **Uneasy**, Violated | Speech: "it gives me the creeps" |
+| Heaviness | Down, Helpless, **Grief** | Research, weaker: [sadness feels heavy][light]; grief itself wasn't tested |
+| Weak knees | Scared, **Relieved**, Squeamish, Aroused | Speech: legs like jelly after good news |
+| Lash out | Furious, **Overwhelmed**, Hurt, Provoked | Reasoned: snapping over something small |
+| Back away | Repulsed, Contempt, **Uncomfortable** | Reasoned; Uncomfortable had no path |
+| Cry | Overwhelmed, **Moved**, Frustrated, **Helpless** | Research: [being moved][moved], and [helplessness, at the core of crying][crying] |
+
+### Two feelings that give up their place
+
+- **Grateful, under Cry,** for Moved. The first spec chose it as "the wheel's closest word for being moved", and the wheel now has that word. Grateful is under Warm / full chest.
+- **Worried, under Sinking feeling,** for Dread, the closer word for a drop in the stomach. Two of the cold checks missed Dread there. Worried stays under Fix things.
 
 ### Order
 
-Sensations keep their head-to-toe places. Within Whole body and Urges, each new one sits beside its opposite where it has one, which also keeps one color from running long:
-
-- **Chest:** Racing heart, Tight chest, Short breath, Big sigh, Hollow chest, Heavy heart, Warm / full chest.
-- **Whole body:** Restless, Buzzing, Chills, Frozen, Skin crawling, Heaviness, Light body, Drained, Numb / empty, Nothing much, Loose muscles, Weak knees, Feeling tall.
-- **Urges:** Run, Hide, Lash out, Back away, Look closer, Fix things, Give back, Be close, Be alone, Give up, Aim higher, Numb out, Savor it, Sleep, Play, Cry, Laugh, Control things.
+Sensations keep their places. In the Chest, the new ones sit where they keep one color from running long: Racing heart, Tight chest, Aching chest, Short breath, Hollow chest, Warm / full chest, Heavy heart, Big sigh. In Whole body, Feeling light follows Heaviness, its opposite, and Loose all over follows Nothing much.
 
 ### Cards
 
 - **"You might notice"** on each feeling's card is updated to agree with the new paths, still 2 to 4 per feeling. Where a feeling has more than 4, keep the ones best backed here.
-- **Card phrases:** "A big sigh", "Loose, relaxed muscles", "Wanting to laugh", "Wanting to play", "Wanting to savor it", "Wanting to look closer", "Wanting to give back", "Wanting to aim higher". The rest have theirs.
-- **Loose muscles replaces Relaxed** as a sensation (id `loose-muscles`), since Relaxed is also a feeling.
+- **Card phrases:** "A big sigh", "An ache in your chest", "Feeling loose all over". The rest have theirs.
+- **Loose all over replaces Relaxed** as a sensation (id `loose-all-over`), since Relaxed is also a feeling. Light body is now labeled Feeling light and keeps its id, `light-body`.
 - **Moved's definition widens.** Today: "Deeply affected, maybe to tears, by someone's suffering or their courage through it." The research is clear that being moved is mostly not about suffering. Proposed: "Deeply touched, maybe to tears, by someone's kindness or courage, or by suddenly feeling close." It stays under Love → Compassion, which fits the wider meaning a little less well; moving it is a question for the feelings wheel, not this change.
 
 ## 3. What was considered and left out
 
+- **The urges to aim higher, savor it, give back, look closer, and play.** One theory pairs each with a good feeling, but nobody comes to the wheel with them. Lucas: "no one's going to come here and be like, I have the urge to aim higher."
+- **Feeling tall.** Pride does show in posture, but people say "proud" first. It stays on cards.
+- **Going quiet, keeping on checking, putting it off, no appetite, and laughing.** The cold checks suggested the first four and passed the last, but nobody used any of them in the walks. They're the first to reconsider if people ask.
+- **Love under Chills.** Moved is the closer word, and the two can't share a sensation, since Moved sits under Love.
 - **Smiling, wide eyes, and raised eyebrows:** others see them more than you feel them, so they still fail the eyes-closed test.
-- **Deep breathing:** Loose muscles and Big sigh cover it.
-- **Curious under Restless and Buzzing:** suggested during the brainstorm, then dropped. Nothing backs them, and Look closer is a better way to Curious.
-- **Accepted under Loose muscles:** gave its place to Relieved, which has research.
-- **Gagging and Want to get even:** their reasons for going haven't changed.
+- **Merging sensations.** The judge would fold Heart in throat into Racing heart, Tight throat into Lump in throat, Cold hands into Sweaty palms, Weak knees into Shaky hands, and a few more. Nothing is merged here; Lucas chose several of them himself. With the thinner ring there's no need to merge for room.
+- **Offended** still has no path. It can't join Angry under Hot face, where it fits best, since Offended sits under Angry.
 - **Dry mouth stays,** but its backing was overstated. [The studies disagree][saliva] about whether stress dries the mouth.
 
 ## 4. Rules that change
 
 In `src/data/README.md`:
 
-- **Good feelings.** "Pleasant feelings come in only as the other reading of a sensation" becomes: a good feeling comes in when research backs it or there's a clear reason for it, the same as any other. A sensation may lead only to good feelings. The data test that forbids it goes.
-- **Urges.** "Every urge is a pull to get away from something" becomes: many urges pull away from something, often the feeling itself, and catching those is still what the area is most useful for. Others pull toward something. The two left out on purpose, laughing and looking closer, are in.
+- **What earns a sensation its place,** first and for every kind of feeling: someone would notice it and wonder what they're feeling. If they'd already know, it doesn't come in, however well backed.
+- **Good feelings.** "Pleasant feelings come in only as the other reading of a sensation" goes. They follow the same rule as the rest, and a sensation may lead only to good feelings. The data test that forbids it goes.
 - **Feelings per sensation:** 2 to 4.
 - **"When room is short"** stays: hard-to-tell feelings come first.
+- **Checking a large change** gains this method: cold agents for the moments, the judging, and the research, and a walk of fresh moments through the old and new wheels.
 - **Backed by:** this spec's §2 is the record for what it adds.
+
+The rule on urges doesn't change.
 
 The README's "Research behind the body wheel" changes to match: it no longer says good feelings appear only as the other reading, it says which new words are reasoned, and it says plainly that [measured body signals barely differ between good feelings][body], so the wheel rests on what people say they feel.
 
@@ -183,17 +216,17 @@ The README's "Research behind the body wheel" changes to match: it no longer say
 
 ## For Lucas to check
 
-1. **Moved's new definition** (§2, Cards).
-2. **The weakest additions:** Feeling tall, Chills → Love, and Heart in throat → Amazed.
-3. **The names Savor it, Aim higher, and Give back.** They're Claude's, for the research's "savor", "dream big" and "strive", and "be kind".
+1. **Chills → Moved instead of Love.** It was Lucas's own chills that started this.
+2. **Moved's new definition** (§2, Cards).
+3. **Cry without Grateful, and Sinking feeling without Worried.**
 
 [moved]: ../../reference/zickfeld-kama-muta.md
 [sighs]: ../../reference/teigen-vlemincx-sighs.md
 [light]: ../../reference/hartmann-lightness.md
 [body]: ../../reference/behnke-positive-emotions-body.md
-[posture]: ../../reference/wainio-theberge-posture-pride.md
-[tall]: ../../reference/duguid-goncalo-power-height.md
-[urges]: ../../reference/fredrickson-broaden-and-build.md
 [attraction]: ../../reference/hughes-attraction.md
 [idioms]: ../../reference/kovecses-emotion-metaphors.md
 [saliva]: ../../reference/stress-dry-mouth.md
+[maps]: ../../reference/nummenmaa-bodily-maps.md
+[dsm]: ../../reference/dsm-5-symptoms.md
+[crying]: ../../reference/vingerhoets-crying.md

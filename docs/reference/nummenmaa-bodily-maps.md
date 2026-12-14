@@ -22,7 +22,8 @@ Research behind the [body wheel rework](../superpowers/specs/2026-11-15-feels-on
 - **Method:** 1,026 participants rated 100 feeling states (emotions, thinking, bodily and illness states), judged how alike pairs of them were, and mapped where each was felt.
 - **Findings:** the feelings fell into five clusters (positive emotions, negative emotions, cognitive processes, somatic states and illnesses, homeostatic states). How pleasant a feeling is, how much it involves the mind, and how much it's felt in the body best explained how people told feelings apart.
 - **Good feelings are felt strongly in the body:** sensations were most intense for positive emotions and for illnesses.
-- Taken from the abstract and about the first half of the text (read 2026-12-13); where each feeling was felt is in figures that weren't read. Worth reading before leaning on it for anything specific.
+- Taken from the abstract and about the first half of the text (read 2026-12-13); where each feeling was felt is in its figures.
+- **From the figures,** read by eye by an agent for the [good feelings](../superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) design on 2026-12-13, so approximate: loneliness and being shut out center on the chest, with ostracism in the belly too; relaxation covers the whole body. Worth reading before leaning on it for anything specific.
 
 ## Usage terms
 

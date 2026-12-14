@@ -40,8 +40,8 @@ describe('v1 content', () => {
 });
 
 describe('body wheel content', () => {
-  test('racing heart leads to scared, angry and excited', () => {
-    expect(feelingsUnder('racing-heart')).toEqual(['angry', 'excited', 'scared']);
+  test('racing heart leads to scared, angry, attracted, and excited', () => {
+    expect(feelingsUnder('racing-heart')).toEqual(['angry', 'attracted', 'excited', 'scared']);
   });
 
   test('urges are bare verbs on the wheel and read as wanting on cards', () => {
@@ -52,11 +52,11 @@ describe('body wheel content', () => {
   });
 
   test('want to lash out offers hurt, which anger often covers', () => {
-    expect(feelingsUnder('lash-out')).toEqual(['furious', 'hurt', 'provoked']);
+    expect(feelingsUnder('lash-out')).toEqual(['furious', 'hurt', 'overwhelmed', 'provoked']);
   });
 
   test('want to cry leaves out sad', () => {
-    expect(feelingsUnder('cry')).toEqual(['frustrated', 'grateful', 'overwhelmed']);
+    expect(feelingsUnder('cry')).toEqual(['frustrated', 'helpless', 'moved', 'overwhelmed']);
   });
 
   test('nothing much could be content, at peace, or unmotivated', () => {
@@ -65,25 +65,43 @@ describe('body wheel content', () => {
     expect(locale.sensationPhrases['nothing-much']).toBe('Not feeling much');
   });
 
-  test('the happy-only sensations stay for You might notice, off the body wheel', () => {
+  test('feeling tall is only for You might notice, off the body wheel', () => {
     const onWheel = new Set(wheels.find((w) => w.id === 'body')!.children.flatMap((a) => a.children ?? []).map((s) => s.sensation));
-    for (const s of ['warm-chest', 'light-body', 'relaxed', 'feeling-tall']) {
+    for (const s of ['feeling-tall']) {
       expect(locale.sensations[s], s).toBeTruthy();
       expect(onWheel.has(s), s).toBe(false);
     }
-    expect(feelings['joy']!.sensations).toContain('light-body');
+    expect(feelings['proud']!.sensations).toContain('feeling-tall');
   });
 
-  test('no sensation is pleasant (Happy or Love) and nothing else', () => {
-    const happy = new Set<string>();
-    const walk = (n: { feeling?: string; children?: { feeling?: string; children?: unknown[] }[] }, inHappy: boolean) => {
-      for (const c of n.children ?? []) { const h = inHappy || c.feeling === 'happy' || c.feeling === 'love'; if (h) happy.add(c.feeling!); walk(c as never, h); }
+  /** Every outer cell in order, with its area and the core it belongs to on the feelings wheel (its color). */
+  const cells = (() => {
+    const core = new Map<string, string>();
+    const walk = (n: { feeling?: string; children?: unknown[] }, c: string): void => {
+      if (!core.has(n.feeling!)) core.set(n.feeling!, c);
+      for (const k of (n.children ?? []) as (typeof n)[]) walk(k, c);
     };
-    walk(wheels.find((w) => w.id === 'core')! as never, false);
-    for (const s of wheels.find((w) => w.id === 'body')!.children.flatMap((a) => a.children ?? [])) {
-      const fs = (s.children ?? []).map((f) => f.feeling!);
-      expect(fs.every((f) => happy.has(f)), `${s.sensation}: ${fs.join(', ')}`).toBe(false);
+    for (const c of wheels.find((w) => w.id === 'core')!.children) walk(c as never, c.feeling!);
+    return wheels.find((w) => w.id === 'body')!.children.flatMap((a) =>
+      (a.children ?? []).flatMap((s) => (s.children ?? []).map((f) => ({ area: a.area!, feeling: f.feeling!, core: core.get(f.feeling!)! }))));
+  })();
+
+  test('each core is reachable from at least 2 areas', () => {
+    for (const c of ['happy', 'angry', 'love', 'sad', 'bad', 'scared']) {
+      expect(new Set(cells.filter((x) => x.core === c).map((x) => x.area)).size, c).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  test('no feeling sits beside itself in the outer ring', () => {
+    cells.forEach((x, i) => expect(cells[(i + 1) % cells.length]!.feeling, `after cell ${i}`).not.toBe(x.feeling));
+  });
+
+  test('no more than 4 outer cells in a row share a color', () => {
+    cells.forEach((x, i) => {
+      const run = [0, 1, 2, 3, 4].map((k) => cells[(i + k) % cells.length]!);
+      expect(new Set(run.map((r) => r.core)).size, run.map((r) => r.feeling).join(', ')).toBeGreaterThan(1);
+      expect(x.core).toBeTruthy();
+    });
   });
 });
 

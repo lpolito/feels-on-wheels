@@ -770,7 +770,7 @@ if (TEST) {
       state: () => store.get(),
       camera: () => ({ ...camera.current }),
       viewport: () => ({ ...vp, drawWidth: drawWidthOf(vp) }),
-      moving: () => camera.moving,
+      moving: () => camera.moving || unfold.moving,
       drawTimes: () => drawTimes.slice(),
       pathOf: (i: number | null) => (i === null ? null : layout.segments[i]!.path),
       /** Question-first spec §3: the path of the core word at 3 o'clock where the wheel is headed. */

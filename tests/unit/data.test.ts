@@ -158,23 +158,23 @@ const AREAS: [string, string[]][] = [
   ['throat', ['heart-in-throat', 'lump-in-throat', 'tight-throat', 'dry-mouth', 'clenched-teeth']],
   ['shoulders', ['tense-shoulders', 'weight-on-shoulders']],
   ['hands', ['tight-fists', 'shaky-hands', 'sweaty-palms', 'cold-hands']],
-  ['chest', ['racing-heart', 'tight-chest', 'short-breath', 'hollow-chest', 'heavy-heart']],
+  ['chest', ['racing-heart', 'tight-chest', 'aching-chest', 'short-breath', 'hollow-chest', 'warm-chest', 'heavy-heart']],
   ['stomach', ['knot-in-stomach', 'sinking-feeling', 'butterflies', 'queasy']],
-  ['whole-body', ['restless', 'buzzing', 'chills', 'frozen', 'skin-crawling', 'heaviness', 'drained', 'numb-empty', 'nothing-much', 'weak-knees']],
+  ['whole-body', ['restless', 'buzzing', 'chills', 'frozen', 'skin-crawling', 'heaviness', 'light-body', 'drained', 'numb-empty', 'nothing-much', 'relaxed', 'weak-knees']],
   ['urges', ['run', 'hide', 'lash-out', 'back-away', 'fix-things', 'be-close', 'be-alone', 'give-up', 'numb-out', 'sleep', 'cry', 'control-things']],
 ];
 
 describe('body wheel data', () => {
-  test("body wheel has 8 areas and 46 sensations, in spec §3 order (less the changes file, and Heart in throat before Lump in throat so Scared's color doesn't run on)", () => {
+  test("body wheel has 8 areas and 50 sensations, in the good feelings spec's order", () => {
     expect(body.children.map((n) => nodeRef(n))).toEqual(AREAS.map(([id]) => ({ kind: 'area', id })));
     body.children.forEach((a, i) => {
       expect((a.children ?? []).map((n) => nodeRef(n)), AREAS[i]![0]).toEqual(AREAS[i]![1].map((id) => ({ kind: 'sensation', id })));
     });
-    expect(body.children.flatMap((a) => a.children ?? []).length).toBe(46);
+    expect(body.children.flatMap((a) => a.children ?? []).length).toBe(50);
   });
 
-  test('body wheel has 124 feeling cells', () => {
-    expect(body.children.flatMap((a) => a.children ?? []).reduce((n, s) => n + (s.children ?? []).length, 0)).toBe(124);
+  test('body wheel has 158 feeling cells', () => {
+    expect(body.children.flatMap((a) => a.children ?? []).reduce((n, s) => n + (s.children ?? []).length, 0)).toBe(158);
   });
 
   test('area labels', () => {
@@ -206,11 +206,11 @@ describe('body wheel data', () => {
     }
   });
 
-  test('body wheel: every sensation has 2 or 3 feeling children, each a known feeling', () => {
+  test('body wheel: every sensation has 2 to 4 feeling children, each a known feeling', () => {
     for (const s of body.children.flatMap((a) => a.children ?? [])) {
       const kids = s.children ?? [];
       expect(kids.length, nodeRef(s).id).toBeGreaterThanOrEqual(2);
-      expect(kids.length, nodeRef(s).id).toBeLessThanOrEqual(3);
+      expect(kids.length, nodeRef(s).id).toBeLessThanOrEqual(4);
       for (const k of kids) {
         expect(nodeRef(k).kind).toBe('feeling');
         expect(feelings[nodeRef(k).id], nodeRef(k).id).toBeDefined();

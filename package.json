@@ -17,12 +17,12 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@chromatic-com/playwright": "1.1.0",
-    "@playwright/test": "1.65.2",
-    "chromatic": "18.16.0",
+    "@chromatic-com/playwright": "1.1.1",
+    "@playwright/test": "1.66.0",
+    "chromatic": "18.19.1",
     "happy-dom": "21.0.4",
     "typescript": "7.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   }
 }

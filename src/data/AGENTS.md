@@ -26,9 +26,8 @@ Changing the loader's code (`load.ts`, `types.ts`, `node.ts`), or the app's othe
    On the body wheel:
    - what counts as a sensation;
    - the label rules;
-   - 2 or 3 feelings per sensation, each on the feelings wheel;
+   - 2 to 4 feelings per sensation, each on the feelings wheel;
    - feelings different enough to choose between;
-   - happy feelings only as the other reading;
    - every common path stays.
 
    On the emoji wheel, the rules under "The emoji wheel": each emoji at its word's place on the feelings wheel, once per core; read by adults as that word (10% or more, or an editors' listing), or our own pick only where the rules allow; read at a glance, and with its parent and siblings; a pair only where it reads clearer; visible on its cell; and Emoji 14.0 or older.

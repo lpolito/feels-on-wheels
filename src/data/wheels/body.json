@@ -60,6 +60,9 @@
               "feeling": "down"
             },
             {
+              "feeling": "numb"
+            },
+            {
               "feeling": "burned-out"
             }
           ]
@@ -83,6 +86,12 @@
           "children": [
             {
               "feeling": "embarrassed"
+            },
+            {
+              "feeling": "angry"
+            },
+            {
+              "feeling": "flattered"
             },
             {
               "feeling": "ashamed"
@@ -116,6 +125,9 @@
               "feeling": "hurt"
             },
             {
+              "feeling": "moved"
+            },
+            {
               "feeling": "guilty"
             },
             {
@@ -128,6 +140,9 @@
           "children": [
             {
               "feeling": "anxious"
+            },
+            {
+              "feeling": "grief"
             },
             {
               "feeling": "panicked"
@@ -155,10 +170,13 @@
               "feeling": "frustrated"
             },
             {
-              "feeling": "overwhelmed"
+              "feeling": "anxious"
             },
             {
               "feeling": "resentful"
+            },
+            {
+              "feeling": "overwhelmed"
             }
           ]
         }
@@ -179,6 +197,9 @@
             },
             {
               "feeling": "overwhelmed"
+            },
+            {
+              "feeling": "resentful"
             }
           ]
         },
@@ -259,6 +280,9 @@
               "feeling": "angry"
             },
             {
+              "feeling": "attracted"
+            },
+            {
               "feeling": "scared"
             },
             {
@@ -273,7 +297,30 @@
               "feeling": "anxious"
             },
             {
+              "feeling": "trapped"
+            },
+            {
+              "feeling": "overwhelmed"
+            },
+            {
               "feeling": "resentful"
+            }
+          ]
+        },
+        {
+          "sensation": "aching-chest",
+          "children": [
+            {
+              "feeling": "lonely"
+            },
+            {
+              "feeling": "nostalgic"
+            },
+            {
+              "feeling": "grief"
+            },
+            {
+              "feeling": "hurt"
             }
           ]
         },
@@ -285,6 +332,9 @@
             },
             {
               "feeling": "anxious"
+            },
+            {
+              "feeling": "panicked"
             }
           ]
         },
@@ -299,6 +349,23 @@
             },
             {
               "feeling": "empty"
+            }
+          ]
+        },
+        {
+          "sensation": "warm-chest",
+          "children": [
+            {
+              "feeling": "love"
+            },
+            {
+              "feeling": "content"
+            },
+            {
+              "feeling": "grateful"
+            },
+            {
+              "feeling": "proud"
             }
           ]
         },
@@ -340,13 +407,16 @@
           "sensation": "sinking-feeling",
           "children": [
             {
-              "feeling": "shocked"
-            },
-            {
               "feeling": "disappointed"
             },
             {
-              "feeling": "worried"
+              "feeling": "dread"
+            },
+            {
+              "feeling": "left-out"
+            },
+            {
+              "feeling": "shocked"
             }
           ]
         },
@@ -355,6 +425,9 @@
           "children": [
             {
               "feeling": "nervous"
+            },
+            {
+              "feeling": "attracted"
             },
             {
               "feeling": "excited"
@@ -366,6 +439,9 @@
           "children": [
             {
               "feeling": "anxious"
+            },
+            {
+              "feeling": "guilty"
             },
             {
               "feeling": "physically-disgusted"
@@ -416,6 +492,9 @@
               "feeling": "awe"
             },
             {
+              "feeling": "moved"
+            },
+            {
               "feeling": "inspired"
             }
           ]
@@ -441,6 +520,9 @@
               "feeling": "physically-disgusted"
             },
             {
+              "feeling": "uneasy"
+            },
+            {
               "feeling": "violated"
             }
           ]
@@ -453,6 +535,20 @@
             },
             {
               "feeling": "helpless"
+            },
+            {
+              "feeling": "grief"
+            }
+          ]
+        },
+        {
+          "sensation": "light-body",
+          "children": [
+            {
+              "feeling": "joy"
+            },
+            {
+              "feeling": "relieved"
             }
           ]
         },
@@ -499,10 +595,27 @@
           ]
         },
         {
+          "sensation": "relaxed",
+          "children": [
+            {
+              "feeling": "calm"
+            },
+            {
+              "feeling": "relieved"
+            },
+            {
+              "feeling": "content"
+            }
+          ]
+        },
+        {
           "sensation": "weak-knees",
           "children": [
             {
               "feeling": "scared"
+            },
+            {
+              "feeling": "relieved"
             },
             {
               "feeling": "squeamish"
@@ -553,6 +666,9 @@
               "feeling": "furious"
             },
             {
+              "feeling": "overwhelmed"
+            },
+            {
               "feeling": "hurt"
             },
             {
@@ -568,6 +684,9 @@
             },
             {
               "feeling": "contempt"
+            },
+            {
+              "feeling": "uncomfortable"
             }
           ]
         },
@@ -662,10 +781,13 @@
               "feeling": "overwhelmed"
             },
             {
+              "feeling": "moved"
+            },
+            {
               "feeling": "frustrated"
             },
             {
-              "feeling": "grateful"
+              "feeling": "helpless"
             }
           ]
         },

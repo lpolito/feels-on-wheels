@@ -59,7 +59,7 @@ describe('cardModel', () => {
     expect(m.hue).toBe('chest');
     expect(m.sections).toEqual([{
       kind: 'links', heading: 'Narrow it down', inline: false,
-      rows: ['racing-heart', 'tight-chest', 'short-breath', 'hollow-chest', 'heavy-heart'].map((s) => ({ index: bIdx(`chest/${s}`), label: locale.sensations[s], hue: 'chest', path: `chest/${s}` })),
+      rows: ['racing-heart', 'tight-chest', 'aching-chest', 'short-breath', 'hollow-chest', 'warm-chest', 'heavy-heart'].map((s) => ({ index: bIdx(`chest/${s}`), label: locale.sensations[s], hue: 'chest', path: `chest/${s}` })),
     }]);
   });
 
@@ -69,7 +69,7 @@ describe('cardModel', () => {
     expect(m.crumbs).toEqual([{ index: bIdx('chest'), label: 'Chest', hue: 'chest', path: 'chest' }]);
     expect(m.sections).toEqual([{
       kind: 'links', heading: 'Could be feeling', inline: false,
-      rows: [['angry', 'Angry', 'angry'], ['scared', 'Scared', 'scared'], ['excited', 'Excited', 'happy']]
+      rows: [['angry', 'Angry', 'angry'], ['attracted', 'Attracted', 'love'], ['scared', 'Scared', 'scared'], ['excited', 'Excited', 'happy']]
         .map(([id, label, hue]) => ({ index: bIdx(`chest/racing-heart/${id}`), label, hue, path: `chest/racing-heart/${id}` })),
     }]);
   });
@@ -88,6 +88,7 @@ describe('cardModel', () => {
       { kind: 'list', heading: 'You might notice', items: sens('excited') },
       { kind: 'links', heading: 'Could also be feeling', inline: true, rows: [
         { index: bIdx('chest/racing-heart/angry'), label: 'Angry', hue: 'angry', path: 'chest/racing-heart/angry' },
+        { index: bIdx('chest/racing-heart/attracted'), label: 'Attracted', hue: 'love', path: 'chest/racing-heart/attracted' },
         { index: bIdx('chest/racing-heart/scared'), label: 'Scared', hue: 'scared', path: 'chest/racing-heart/scared' },
       ] },
       { kind: 'jump', label: 'See Excited on the feelings wheel', wheel: 'core', path: 'happy/excited' },
@@ -664,24 +665,24 @@ describe('<fw-card> on the body wheel', () => {
   test('Could be rows each carry their own ink', () => {
     document.body.innerHTML = '<fw-card></fw-card>';
     const el = document.querySelector<FwCard>('fw-card')!;
-    el.inks = { chest: '#111111', angry: '#222222', scared: '#333333', happy: '#444444' };
+    el.inks = { chest: '#111111', angry: '#222222', love: '#555555', scared: '#333333', happy: '#444444' };
     el.model = cardModel(body, feelings, bOpened('chest/racing-heart'), jump);
     const rows = [...el.querySelectorAll<HTMLAnchorElement>('ul.fw-rows a')];
-    expect(rows.map((r) => r.textContent)).toEqual(['Angry\u00A0›', 'Scared\u00A0›', 'Excited\u00A0›']);
-    expect(rows.map((r) => r.style.getPropertyValue('--ink'))).toEqual(['#222222', '#333333', '#444444']);
+    expect(rows.map((r) => r.textContent)).toEqual(['Angry\u00A0›', 'Attracted\u00A0›', 'Scared\u00A0›', 'Excited\u00A0›']);
+    expect(rows.map((r) => r.style.getPropertyValue('--ink'))).toEqual(['#222222', '#555555', '#333333', '#444444']);
     expect(el.querySelector('h2')!.textContent).toBe('Could be feeling');
   });
 
   test('a new theme\'s inks reach the breadcrumbs and rows of an open card', () => {
     document.body.innerHTML = '<fw-card></fw-card>';
     const el = document.querySelector<FwCard>('fw-card')!;
-    el.inks = { chest: '#111111', angry: '#222222', scared: '#333333', happy: '#444444' };
+    el.inks = { chest: '#111111', angry: '#222222', love: '#555555', scared: '#333333', happy: '#444444' };
     el.model = cardModel(body, feelings, bOpened('chest/racing-heart'), jump);
-    el.inks = { chest: '#aaaaaa', angry: '#bbbbbb', scared: '#cccccc', happy: '#dddddd' };
+    el.inks = { chest: '#aaaaaa', angry: '#bbbbbb', love: '#eeeeee', scared: '#cccccc', happy: '#dddddd' };
     const crumbs = [...el.querySelectorAll<HTMLAnchorElement>('nav.fw-crumbs a')];
     expect(crumbs.map((a) => a.style.getPropertyValue('--ink'))).toEqual(['#aaaaaa']);
     const rows = [...el.querySelectorAll<HTMLAnchorElement>('ul.fw-rows a')];
-    expect(rows.map((r) => r.style.getPropertyValue('--ink'))).toEqual(['#bbbbbb', '#cccccc', '#dddddd']);
+    expect(rows.map((r) => r.style.getPropertyValue('--ink'))).toEqual(['#bbbbbb', '#eeeeee', '#cccccc', '#dddddd']);
   });
 
   test("breadcrumbs carry their own ink, not the opened word's", () => {

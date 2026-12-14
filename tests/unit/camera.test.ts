@@ -13,9 +13,10 @@ const phone: Viewport = { width: 375, height: 667, radius: 375 / 2 - 8 };
 const desk: Viewport = { width: 1440, height: 900, radius: 900 / 2 - 8 };
 const opts = { remPx: 16, portrait: false, rest: 'whole' as const, openedY: null, sideCoreWidth: SHARED.coreWidth };
 
-function segHeight(l: Layout, ring: number, vp: Viewport, scale: number): number {
+/** A typical cell's height: as wide as its ring's zoom takes it to be, or opened, as wide as it opens. */
+function segHeight(l: Layout, ring: number, vp: Viewport, scale: number, width: 'sized' | 'openWidth' = 'sized'): number {
   const r = l.rings[ring]!;
-  const widths = r.segments.map((i) => l.segments[i]!.end - l.segments[i]!.start).sort((a, b) => a - b);
+  const widths = r.segments.map((i) => l.segments[i]![width]).sort((a, b) => a - b);
   const typical = widths[Math.floor(widths.length / 2)]!;
   return typical * ((r.inner + r.outer) / 2) * vp.radius * scale;
 }
@@ -62,7 +63,7 @@ describe('v2.2.1: the left safe-area inset', () => {
     const o = { remPx: 16, portrait: true, rest: 'half' as const, openedY: null, sideCoreWidth: SHARED.coreWidth };
     for (const l of wheels) {
       for (const ring of l.rings.keys()) {
-        expect(segHeight(l, ring, vp, ringFocusCamera(l, ring, vp, 0, o).scale), `${l.wheelId} ring ${ring}`).toBeGreaterThanOrEqual(24 - 1e-9);
+        expect(segHeight(l, ring, vp, ringFocusCamera(l, ring, vp, 0, o).scale, 'openWidth'), `${l.wheelId} ring ${ring}`).toBeGreaterThanOrEqual(24 - 1e-9);
       }
     }
   });

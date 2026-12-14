@@ -370,7 +370,7 @@
     },
     "moved": {
       "label": "Moved",
-      "definition": "Deeply affected, maybe to tears, by someone's suffering or their courage through it."
+      "definition": "Deeply touched, maybe to tears, by someone's kindness or courage, or by suddenly feeling close."
     },
     "sympathy": {
       "label": "Sympathy",
@@ -701,6 +701,7 @@
     "cold-hands": "Cold hands",
     "racing-heart": "Racing heart",
     "tight-chest": "Tight chest",
+    "aching-chest": "Aching chest",
     "short-breath": "Short breath",
     "hollow-chest": "Hollow chest",
     "heavy-heart": "Heavy heart",
@@ -731,7 +732,7 @@
     "cry": "Cry",
     "control-things": "Control things",
     "warm-chest": "Warm / full chest",
-    "light-body": "Light body",
+    "light-body": "Lightness",
     "relaxed": "Relaxed",
     "feeling-tall": "Feeling tall"
   },
@@ -753,6 +754,7 @@
     "cold-hands": "Cold hands",
     "racing-heart": "A racing heart",
     "tight-chest": "A tight chest",
+    "aching-chest": "An ache in your chest",
     "short-breath": "Short, shallow breaths",
     "hollow-chest": "A hollow feeling in your chest",
     "heavy-heart": "A heavy heart",
@@ -783,7 +785,7 @@
     "cry": "Wanting to cry",
     "control-things": "Wanting to control things",
     "warm-chest": "Warmth or fullness in your chest",
-    "light-body": "Feeling light",
+    "light-body": "A feeling of lightness",
     "relaxed": "Feeling relaxed",
     "feeling-tall": "Feeling tall"
   },

@@ -266,6 +266,8 @@ describe('resting cameras', () => {
       const whole = ringFocusCamera(l, 0, vp, 0, { ...half, rest: 'whole' });
       expect(whole.cx + middle(l, 0) * whole.scale, `${l.wheelId} whole`).toBeCloseTo(vp.width / 2, 6);
       for (const ring of [1, 2]) {
+        // The body wheel's middle ring is framed with its outer one (good feelings spec §1).
+        if (l.opens && ring === 1) continue;
         const cam = ringFocusCamera(l, ring, vp, 0, half);
         const mid = ((l.rings[ring]!.inner + l.rings[ring]!.outer) / 2) * vp.radius * cam.scale;
         expect(cam.cx + mid, `${l.wheelId} ring ${ring} centered`).toBeCloseTo(vp.width / 2, 6);
@@ -292,6 +294,57 @@ describe('resting cameras', () => {
   test('shouldStartZoomed true for 375×667, false for 2560×1440', () => {
     expect(shouldStartZoomed(SHARED.outerArc, phone)).toBe(true);
     expect(shouldStartZoomed(SHARED.outerArc, { width: 2560, height: 1440, radius: 712 })).toBe(false);
+  });
+});
+
+describe('the body wheel keeps its zooms with a thinner outer ring (good feelings spec §1)', () => {
+  const body = buildLayout(loadData().wheels.find((w) => w.id === 'body')!);
+  // What these were with rings at 0.12, 0.32, 0.62, 1 and 124 feelings. They must never follow the slivers, or how many
+  // feelings the wheel has: that would zoom and rest every wheel differently.
+  const views = [
+    // width, height, rest, the resting scale and cx, an opened feeling's scale
+    [390, 844, 'half', 1.981283, 0, 4.700253],
+    [375, 667, 'half', 1.98468, 0, 4.676734],
+    [820, 1180, 'half', 1.937811, 0, 3.220738],
+    [844, 390, 'side', 2.656848, 335.1695, 7.126372],
+    [1133, 744, 'whole', 1, 566.5, 4.819344],
+    [1440, 900, 'whole', 1, 720, 3.968871],
+  ] as const;
+
+  test('the sizes every wheel shares', () => {
+    expect(SHARED.outerArc).toBeCloseTo(0.04104338789367311, 12);
+    expect(SHARED.coreWidth).toBeCloseTo(0.6587210402688276, 12);
+  });
+
+  test.each(views)('%i × %i', (width, height, rest, scale, cx, feeling) => {
+    const vp: Viewport = { width, height, radius: Math.min(width, height) / 2 - 8 };
+    expect(restView(SHARED.outerArc, vp, vp)).toBe(rest);
+    const o: CameraOpts = { ...opts, portrait: isPortrait(vp), rest };
+    const cam = wheelCamera(body, vp, 0, o);
+    expect(cam.scale).toBeCloseTo(scale, 5);
+    expect(cam.cx).toBeCloseTo(cx, 3);
+    expect(ringFocusCamera(body, 2, vp, 0, o).scale).toBeCloseTo(feeling, 5);
+  });
+
+  test('upright, an opened sensation is framed with its feelings, 1rem from each side', () => {
+    const half: CameraOpts = { ...opts, portrait: true, rest: 'half' };
+    for (const vp of [phone, { width: 390, height: 844, radius: 187 }]) {
+      const cam = ringFocusCamera(body, 1, vp, 0, half);
+      const R = vp.radius * cam.scale;
+      // Its lift (10 px) and outline (2 px) are inside the 1rem, as every opened cell's are.
+      expect(cam.cx + body.rings[1]!.inner * R - 12, `${vp.width} left`).toBeCloseTo(16, 6);
+      expect(cam.cx + R, `${vp.width} right`).toBeCloseTo(vp.width - 16, 6);
+    }
+  });
+
+  test("an opened sensation's height is measured as wide as it opens", () => {
+    const half: CameraOpts = { ...opts, portrait: true, rest: 'half' };
+    const i = body.byPath.get('chest/racing-heart')!;
+    const s = body.segments[i]!;
+    const R = phone.radius * ringFocusCamera(body, 1, phone, 0, half).scale;
+    const ring = body.rings[1]!;
+    const side = 2 / (((ring.inner + ring.outer) / 2) * R);
+    expect(openedHalfHeight(body, i, phone, half)).toBeCloseTo((ring.outer * R + 10) * Math.sin(s.end - s.start + side) + 2, 6);
   });
 });
 

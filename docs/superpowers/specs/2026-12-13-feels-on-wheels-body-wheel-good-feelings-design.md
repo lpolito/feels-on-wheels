@@ -25,6 +25,7 @@ Lucas, 2026-12-13: "I realized last night that missing good feelings on the body
 | Who checks it | Agents that know nothing of this work, since the first list leaned heavily toward good feelings (§2) | Lucas |
 | The outer ring at rest | Every feeling is an even sliver with a faint line, no word | Lucas, after trying several versions |
 | What opens it | Picking or opening a sensation, or one of its feelings. Picking a place opens nothing | Lucas |
+| Where an opening sensation gets its room | From the cells near it, never the whole wheel, so picking doesn't turn the wheel | Lucas, after trying three ways |
 | The ring's depth | Thinner than the feelings wheel's; the wheel's outer size stays | Lucas |
 | Feelings per sensation | 2 to 4 (was 2 or 3) | Claude: 4 is the most any sensation needs |
 | Cuts | No sensation goes. Two feelings give up their place to better ones (§2) | Claude's proposal |
@@ -40,6 +41,12 @@ How to make room, each built and tried on a phone on 2026-12-13 (branch `spike/a
 
 How the wordless ring looks: as deep as before ("feels very empty"), short tabs that stretch out (Lucas liked them best, but they change the wheel's outline and undo its spacing), soft bars (they read as blurred words, or as loading), and **a thinner ring with a faint line (chosen)**.
 
+Where an opening sensation gets its room:
+
+- **From the whole wheel,** which turned to hold the tapped word still. Lucas: "the wheel slowly rotates. And for some reason that really bugs me." Nearly everything moved 3° to 5° on each pick, and it added up: picking 20 sensations in order turned the wheel 61°.
+- **From nowhere, until you open a word.** A pick only showed the words, in cells still 13 px tall on an iPhone. Nothing moved, but the picked sensation's feelings stayed small.
+- **From the cells near it (chosen).** The feelings still open on a pick, and the wheel never turns.
+
 ## 1. The outer ring opens
 
 Only the body wheel changes. The feelings and emoji wheels draw and behave as they do now.
@@ -53,8 +60,12 @@ Only the body wheel changes. The feelings and emoji wheels draw and behave as th
 ### Opening
 
 - **A sensation is open while it, or any feeling under it, is picked or opened.** At most one is open at a time. Picking a place, picking something else, or Start over closes it.
-- **Its feelings widen to full cells and their words fade in as the lines fade out.** Everything else on the wheel narrows to make room. A sliver is half as wide as an open feeling.
-- **What you tapped stays put.** On the whole wheel, the tapped cell's middle doesn't move on screen; with a word opened, the opened word stays at 3 o'clock.
+- **Its feelings widen to full cells and their words fade in as the lines fade out.** A sliver is half as wide as an open feeling.
+- **The room comes from the cells near it.** An opening sensation pushes its neighbors outward on both sides, in all three rings at once, so every sensation stays in line with its feelings. The push is full at the sensation's edges and fades evenly to nothing 60° past them. Nothing beyond that moves.
+- **Picking never turns the wheel.** Every cell has a resting place, and an open sensation only pushes cells away from theirs, so the moves never add up. When everything closes, every cell is back where it started, unless you turned the wheel yourself.
+- **What you tapped stays put, or close to it.** On the whole wheel, a sensation opens out from whichever spot keeps the tapped cell's middle still on screen. That spot can lie up to 7° outside the sensation and no further, or a long walk round the wheel would push cells far from their resting places. So a tapped word can slide when you pick neighbors one after another in the same direction: about 2° on average and 5° at most, in a walk of 20.
+- **Picking another feeling in the open sensation moves nothing.**
+- **With a word opened,** it stays at 3 o'clock, as today.
 - It moves on the same spring as the camera, so opening and zooming are one motion. With reduced motion, it's instant.
 - **Tapping a sliver** picks that feeling, as tapping an outer cell does today, which opens its sensation. A second tap, or a double tap, opens the word.
 - **Spinning the outer ring** shows the word of whichever sliver passes 3 o'clock, so you can see what will open.
@@ -68,14 +79,15 @@ Measured on the trial with everything in §2 on the wheel:
 |---|---|---|---|---|
 | Place names | 8.5 px | 10.5 px | 11 px | 13 px |
 | Sensation names | 9.5 px | 10 px | 11.5 px | 12 px |
-| An open feeling's cell | 15 px | 25 px | 18 px | 30 px |
+| An open feeling's cell | 15 px | 26 px | 18 px | 31 px |
 | A sliver | none | 13 px | none | 16 px |
 
 - **Words keep today's sizes, or close.** Lucas, 2026-12-13: "I kind of want the label sizes to be what they were before." A feeling's word is the size it is today, and never bigger than its sensation's.
 - **An opened word** is as big as it is today, and opening a feeling zooms in as far as it does today, though its cell is now taller.
 - **The resting view doesn't change:** which screens show the whole wheel, the half-wheel, or the side view stays as it is for all three wheels, though the app works that out from the narrowest outer cell and slivers are narrower.
 - **No label changes size when something opens or closes.** Each ring keeps one size, worked out from the resting wheel.
-- On a 375 × 667 phone an open feeling is 24 px, the minimum for tapping, and on a sideways iPad 22 px, just under it. They're 14 and 13 today.
+- On a 375 × 667 phone an open feeling is 25 px, just over the 24 px minimum for tapping, and on a sideways iPad 23 px, just under it. They're 14 and 13 today.
+- **Slivers beside an open sensation get narrower,** by about a quarter at most: 10 px instead of 13 on an iPhone 13. They show no words, but a two-feeling sensation's name gets tight: on the trial, "Lightness" touches its cell's line at worst. No name may touch a line, so the build widens the 60° fade as far as that takes. On an iPhone 13, 75° just clears it and 90° leaves a little room; more of the wheel then moves on each pick.
 
 ### On a phone, an opened sensation shows its feelings
 
@@ -199,7 +211,7 @@ The README's "Research behind the body wheel" changes to match: it no longer say
 
 ## 5. Everything else it touches
 
-- **Tests:** the ones that pin the body wheel's counts, lists, and zoom values change. New ones cover §1: which sensation is open for each state, slivers' and open cells' widths, what stays still, keys and taps on slivers, links, and reduced motion. No code path exists only for tests.
+- **Tests:** the ones that pin the body wheel's counts, lists, and zoom values change. New ones cover §1: which sensation is open for each state, slivers' and open cells' widths, that picking never turns the wheel and closing puts every cell back, that the tapped word stays put, that no name touches its cell's line, keys and taps on slivers, links, and reduced motion. No code path exists only for tests.
 - **Link previews:** the rings' edges and the feelings change, so `public/og/` is redrawn once both parts are settled.
 - **`docs/content-review.md`** is rebuilt.
 - **`ACCESSIBILITY.md` and the roadmap's known issues:** the body wheel's small place names and small outer cells are updated with the new sizes. The issue stays for the feelings wheel.

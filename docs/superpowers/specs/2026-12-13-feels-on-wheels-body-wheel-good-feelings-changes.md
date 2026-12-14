@@ -4,8 +4,9 @@ What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-
 
 ## Opening
 
-- **An opening sensation's push fades out 90° past its edges, not 60°.** The spec asked for it to widen as far as it takes to keep every name off its cell's line. Measured on the trial with the final list at five screen sizes, "Weight on shoulders" still touched its line at 60° and 75°, and just about cleared it at 90°. Picking sensations in order round the wheel now slides the tapped word about 3° on average and 6.4° at most, not 2° and 5°.
+- **An opening sensation's push fades out 90° past its edges, not 60°.** The spec asked for it to widen as far as it takes to keep every name off its cell's line. Measured on the trial with the final list at five screen sizes, "Weight on shoulders" still touched its line at 60° and 75°, and just about cleared it at 90°. Picking sensations in order round the wheel now slides the tapped word about 3° on average and 6.4° at most, not 2° and 5°. Picking the first feeling of each in order slides it more, up to 7°, so from about the fourth, a slow second tap in the same spot can land on the feeling beside it. A double tap always opens the word you tapped.
 - **Outward from a sensation, the right arrow opens the later of two middle feelings.** With an even number of feelings, the middle is the line between two, and rounding used to pick either one.
+- **Leaving for About mid-zoom no longer strands the wheel.** Found by the review, and older than this change: with Back or Forward to About while a word was opening, the wheel stayed part-way zoomed on return. It now lands where it was headed.
 
 ## Sizes
 

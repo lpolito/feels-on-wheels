@@ -1271,6 +1271,20 @@ describe('the body wheel opens (good feelings spec §1)', () => {
     expect(off(store.get().selected!)).toBeLessThan(1e-4);
   });
 
+  test('land ends a move at once where it was headed (leaving for About mid-zoom)', () => {
+    setupBody();
+    const i = at('whole-body/frozen');
+    store.dispatch({ type: 'open', segment: i });
+    frames(3);
+    const { scale } = camera.target;
+    expect(camera.current.scale).not.toBeCloseTo(scale, 2);
+    ctl.shift(unfold.finish(ctl.held()));
+    ctl.land();
+    expect(camera.moving).toBe(false);
+    expect(camera.current.scale).toBeCloseTo(scale, 9);
+    expect(off(i)).toBeLessThan(1e-9);
+  });
+
   test('Review Focus: a tap catches a spinning wheel while a sensation is still opening', () => {
     setupBody();
     // Beside the wheel's zero angle, so its opening does turn the camera.

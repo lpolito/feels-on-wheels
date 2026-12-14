@@ -1,6 +1,6 @@
 # Hartmann and others: happiness feels light, sadness feels heavy
 
-The research behind **Feeling light** in the [body wheel's good feelings](../superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) design. It also backs Heaviness and Heavy heart, which rested mostly on common speech.
+The research behind **Lightness** in the [body wheel's good feelings](../superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) design. It also backs Heaviness and Heavy heart, which rested mostly on common speech.
 
 ## What it is
 

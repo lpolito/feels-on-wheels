@@ -25,8 +25,8 @@ Notes on the outside sources this project draws on: what each one is, who made i
 | Leslie Greenberg, emotion-focused therapy | Body wheel rework: Hurt under Lash out | [greenberg-emotion-focused-therapy.md](greenberg-emotion-focused-therapy.md) |
 | James Russell, the circumplex model of affect | Body wheel rework: Nothing much | [russell-circumplex.md](russell-circumplex.md) |
 | Desbordes and others, equanimity | Body wheel rework: Nothing much | [desbordes-equanimity.md](desbordes-equanimity.md) |
-| Hartmann and others, lightness and heaviness | Body wheel good feelings: Light body | [hartmann-lightness.md](hartmann-lightness.md) |
-| Teigen, Vlemincx, and others, sighs | Body wheel good feelings: Big sigh | [teigen-vlemincx-sighs.md](teigen-vlemincx-sighs.md) |
+| Hartmann and others, lightness and heaviness | Body wheel good feelings: Lightness | [hartmann-lightness.md](hartmann-lightness.md) |
+| Teigen, Vlemincx, and others, sighs | Body wheel good feelings: Relieved under Relaxed | [teigen-vlemincx-sighs.md](teigen-vlemincx-sighs.md) |
 | Hughes and others, attraction | Body wheel good feelings: Attracted | [hughes-attraction.md](hughes-attraction.md) |
 | Behnke and others, good feelings and the body | Body wheel good feelings: how far measured body signals go | [behnke-positive-emotions-body.md](behnke-positive-emotions-body.md) |
 | Stress and a dry mouth | Body wheel good feelings: Dry mouth, checked again | [stress-dry-mouth.md](stress-dry-mouth.md) |

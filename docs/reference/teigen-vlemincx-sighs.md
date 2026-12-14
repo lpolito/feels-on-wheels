@@ -1,6 +1,6 @@
 # Teigen, Vlemincx, and others: why people sigh
 
-The research behind **Big sigh** in the [body wheel's good feelings](../superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) design: the same sigh can be relief or giving up.
+Support for Relieved under **Relaxed** in the [body wheel's good feelings](../superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) design. It also backed a Big sigh sensation, which was cut: a sigh is something you do, not something you feel.
 
 ## What it is
 
@@ -15,5 +15,5 @@ Published research. We use the ideas, not their text.
 
 ## Takeaways for this project
 
-1. **A sigh honestly splits,** which is what the body wheel looks for: Relieved, Frustrated, and Down.
-2. **Relief comes with muscles letting go,** which backs Relieved under Loose all over.
+1. **Relief comes with muscles letting go,** which backs Relieved under Relaxed.
+2. **A sigh can be relief or giving up,** so it wouldn't have pointed to one feeling anyway.

@@ -66,10 +66,10 @@ Measured on the trial with everything in §2 on the wheel:
 
 | | iPhone 13, today | With this | 1440 × 900, today | With this |
 |---|---|---|---|---|
-| Place names | 8.5 px | 10.5 px | 11 px | 12.5 px |
-| Sensation names | 9.5 px | 9.5 px | 11.5 px | 11.5 px |
+| Place names | 8.5 px | 10.5 px | 11 px | 13 px |
+| Sensation names | 9.5 px | 10 px | 11.5 px | 12 px |
 | An open feeling's cell | 15 px | 25 px | 18 px | 30 px |
-| A sliver | none | 13 px | none | 15 px |
+| A sliver | none | 13 px | none | 16 px |
 
 - **Words keep today's sizes, or close.** Lucas, 2026-12-13: "I kind of want the label sizes to be what they were before." A feeling's word is the size it is today, and never bigger than its sensation's.
 - **An opened word** is as big as it is today, and opening a feeling zooms in as far as it does today, though its cell is now taller.
@@ -89,15 +89,15 @@ Today, opening a sensation on an upright phone centers its ring, and its feeling
 
 ## 2. What's added
 
-From 46 sensations and 124 feelings to **51 and 161**.
+From 46 sensations and 124 feelings to **50 and 158**.
 
 | Family | Today | With this |
 |---|---|---|
-| Scared | 40 (32%) | 44 (27%) |
-| Bad | 31 (25%) | 36 (22%) |
-| Sad | 22 (18%) | 30 (19%) |
-| Happy | 12 (10%) | 22 (14%) |
-| Angry | 16 (13%) | 20 (12%) |
+| Scared | 40 (32%) | 44 (28%) |
+| Bad | 31 (25%) | 36 (23%) |
+| Sad | 22 (18%) | 29 (18%) |
+| Happy | 12 (10%) | 21 (13%) |
+| Angry | 16 (13%) | 19 (12%) |
 | Love | 3 (2%) | 9 (6%) |
 
 ### How the list was made
@@ -117,7 +117,7 @@ So the list was rebuilt from today's wheel, using agents that knew nothing of th
 | Dead ends | 3 | 0 |
 | Reached a word the moment's author had in mind | 31 | 38 |
 
-**What this does and doesn't show.** The moments, walks, and ratings are all agents' judgment, not people's, and one walk each is a small test. The rebuilt list was then changed using what the walks turned up: five entries nobody used came out, and five misses were fixed. The final list hasn't been walked again, since those moments can no longer test it.
+**What this does and doesn't show.** The moments, walks, and ratings are all agents' judgment, not people's, and one walk each is a small test. The rebuilt list was then changed using what the walks turned up: five entries nobody used came out, five misses were fixed, and Lucas cut a sixth, Big sigh. The final list hasn't been walked again, since those moments can no longer test it.
 
 **When people wonder,** by the first agent's account: the cause is missing, late, or too small for the reaction, or it pulls two ways. Good feelings seldom send people looking for a word. The ones that do are quiet (content, grateful, relieved), mixed (warmth with an ache), or arrive for no reason.
 
@@ -129,9 +129,8 @@ So the list was rebuilt from today's wheel, using agents that knew nothing of th
 |---|---|---|---|
 | Chest | Warm / full chest | Love, Content, Grateful, Proud | Research: warmth in the chest goes with [being moved and with closeness][moved]. The others are speech ("a full heart"). The most used new sensation in the walks. |
 | Chest | Aching chest | Lonely, Nostalgic, Grief, Hurt | Research, weaker: loneliness and being left out are [felt in the chest][maps]. The ache is speech ("heartache"), and all three cold checks asked for it or mapped to it. |
-| Chest | Big sigh | Frustrated, Relieved, Down | Research: people sigh with [relief, and with frustration and giving up][sighs] |
-| Whole body | Feeling light | Joy, Relieved | Research for Joy: [happiness feels light][light]. Relieved is reasoned: a weight put down. |
-| Whole body | Loose all over | Calm, Relieved, Content | Research: relaxation is [felt through the whole body][maps], and [muscles let go after a sigh][sighs] |
+| Whole body | Lightness | Joy, Relieved | Research for Joy: [happiness feels light][light]. Relieved is reasoned: a weight put down. |
+| Whole body | Relaxed | Calm, Relieved, Content | Research: relaxation is [felt through the whole body][maps], and [muscles let go after a sigh][sighs] |
 
 ### Added to sensations already there
 
@@ -164,20 +163,21 @@ So the list was rebuilt from today's wheel, using agents that knew nothing of th
 
 ### Order
 
-Sensations keep their places. In the Chest, the new ones sit where they keep one color from running long: Racing heart, Tight chest, Aching chest, Short breath, Hollow chest, Warm / full chest, Heavy heart, Big sigh. In Whole body, Feeling light follows Heaviness, its opposite, and Loose all over follows Nothing much.
+Sensations keep their places. In the Chest, the new ones sit where they keep one color from running long: Racing heart, Tight chest, Aching chest, Short breath, Hollow chest, Warm / full chest, Heavy heart. In Whole body, Lightness follows Heaviness, its opposite, and Relaxed follows Nothing much.
 
 ### Cards
 
 - **"You might notice"** on each feeling's card is updated to agree with the new paths, still 2 to 4 per feeling. Where a feeling has more than 4, keep the ones best backed here.
-- **Card phrases:** "A big sigh", "An ache in your chest", "Feeling loose all over". The rest have theirs.
-- **Loose all over replaces Relaxed** as a sensation (id `loose-all-over`), since Relaxed is also a feeling. Light body is now labeled Feeling light and keeps its id, `light-body`.
-- **Moved's definition widens.** Today: "Deeply affected, maybe to tears, by someone's suffering or their courage through it." The research is clear that being moved is mostly not about suffering. Proposed: "Deeply touched, maybe to tears, by someone's kindness or courage, or by suddenly feeling close." It stays under Love → Compassion, which fits the wider meaning a little less well; moving it is a question for the feelings wheel, not this change.
+- **Card phrases:** "An ache in your chest", and "A feeling of lightness" in place of "Feeling light". The rest have theirs.
+- **Light body is now labeled Lightness,** to pair with Heaviness and to look less like Lightheaded. It keeps its id, `light-body`. **Relaxed** keeps its label and id, though Relaxed is also a feeling, as Restless already is (Lucas).
+- **Moved's definition widens.** Today: "Deeply affected, maybe to tears, by someone's suffering or their courage through it." The research is clear that being moved is mostly not about suffering. Proposed: "Deeply touched, maybe to tears, by someone's kindness or courage, or by suddenly feeling close." Today's card would greet someone who came from loving chills with a line about suffering. It stays under Love → Compassion, which fits the wider meaning a little less well; moving it is a question for the feelings wheel, not this change.
 
 ## 3. What was considered and left out
 
 - **The urges to aim higher, savor it, give back, look closer, and play.** One theory pairs each with a good feeling, but nobody comes to the wheel with them. Lucas: "no one's going to come here and be like, I have the urge to aim higher."
 - **Feeling tall.** Pride does show in posture, but people say "proud" first. It stays on cards.
 - **Going quiet, keeping on checking, putting it off, no appetite, and laughing.** The cold checks suggested the first four and passed the last, but nobody used any of them in the walks. They're the first to reconsider if people ask.
+- **Big sigh.** It did well with the cold checks, and research backs it, but a sigh is something you do, and others can hear it (Lucas). Relieved has three other paths.
 - **Love under Chills.** Moved is the closer word, and the two can't share a sensation, since Moved sits under Love.
 - **Smiling, wide eyes, and raised eyebrows:** others see them more than you feel them, so they still fail the eyes-closed test.
 - **Merging sensations.** The judge would fold Heart in throat into Racing heart, Tight throat into Lump in throat, Cold hands into Sweaty palms, Weak knees into Shaky hands, and a few more. Nothing is merged here; Lucas chose several of them himself. With the thinner ring there's no need to merge for room.
@@ -189,6 +189,7 @@ Sensations keep their places. In the Chest, the new ones sit where they keep one
 In `src/data/README.md`:
 
 - **What earns a sensation its place,** first and for every kind of feeling: someone would notice it and wonder what they're feeling. If they'd already know, it doesn't come in, however well backed.
+- **What counts as a sensation** gains a line: something you do (sighing, pacing) isn't a sensation.
 - **Good feelings.** "Pleasant feelings come in only as the other reading of a sensation" goes. They follow the same rule as the rest, and a sensation may lead only to good feelings. The data test that forbids it goes.
 - **Feelings per sensation:** 2 to 4.
 - **"When room is short"** stays: hard-to-tell feelings come first.
@@ -216,9 +217,10 @@ The README's "Research behind the body wheel" changes to match: it no longer say
 
 ## For Lucas to check
 
-1. **Chills → Moved instead of Love.** It was Lucas's own chills that started this.
-2. **Moved's new definition** (§2, Cards).
-3. **Cry without Grateful, and Sinking feeling without Worried.**
+Lucas agreed to Moved under Chills in place of Love (2026-12-13). Still open:
+
+1. **Moved's new definition** (§2, Cards).
+2. **Cry without Grateful, and Sinking feeling without Worried.**
 
 [moved]: ../../reference/zickfeld-kama-muta.md
 [sighs]: ../../reference/teigen-vlemincx-sighs.md

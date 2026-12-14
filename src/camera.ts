@@ -60,9 +60,9 @@ const MIN_CELL_PX = 24;
 const START_ZOOMED_BELOW_PX = 12;
 const LABEL_HEIGHT_RATIO = 0.55;
 /** Spring stiffness (spec v1.2 §3.5): about 90% of a move done in 270ms. */
-const OMEGA = 14;
+export const OMEGA = 14;
 const FLING_TAU = 0.325;
-const MAX_DT = 1 / 30;
+export const MAX_DT = 1 / 30;
 
 function typicalWidth(layout: Layout, ring: number): number {
   if (layout.opens && ring === 0) return (layout.opens.coreCells / layout.opens.cells) * TAU;

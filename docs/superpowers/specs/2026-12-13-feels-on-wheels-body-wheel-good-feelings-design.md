@@ -1,6 +1,6 @@
 # Good feelings on the body wheel, and an outer ring that opens
 
-Date: 2026-12-13. Status: **draft, waiting for Lucas.** A project, in two parts that ship one after the other: how the body wheel's outer ring looks and opens (§1), then what it says (§2 to §4).
+Date: 2026-12-13. Status: approved by Lucas, 2026-12-13. A project, in two parts that ship one after the other: how the body wheel's outer ring looks and opens (§1), then what it says (§2 to §4).
 
 It builds on the [body wheel rework](2026-11-15-feels-on-wheels-body-wheel-rework-design.md) and its [changes](2026-11-15-feels-on-wheels-body-wheel-rework-changes.md), and changes two of their rules (§4).
 
@@ -28,7 +28,7 @@ Lucas, 2026-12-13: "I realized last night that missing good feelings on the body
 | Where an opening sensation gets its room | From the cells near it, never the whole wheel, so picking doesn't turn the wheel | Lucas, after trying three ways |
 | The ring's depth | Thinner than the feelings wheel's; the wheel's outer size stays | Lucas |
 | Feelings per sensation | 2 to 4 (was 2 or 3) | Claude: 4 is the most any sensation needs |
-| Cuts | No sensation goes. Two feelings give up their place to better ones (§2) | Claude's proposal |
+| Cuts | No sensation goes. Two feelings give up their place to better ones (§2) | Claude's proposal, agreed by Lucas |
 
 ## Approaches
 
@@ -224,12 +224,9 @@ The README's "Research behind the body wheel" changes to match: it no longer say
 - The keyboard, in a browser.
 - By Lucas, on his phone. A screen reader on a real phone is still not done, and VoiceOver on iPhone already can't reach the wheel's words ([known issue](../../ROADMAP.md#navigation)).
 
-## For Lucas to check
+## What Lucas checked
 
-Lucas agreed to Moved under Chills in place of Love (2026-12-13). Still open:
-
-1. **Moved's new definition** (§2, Cards).
-2. **Cry without Grateful, and Sinking feeling without Worried.**
+Lucas agreed to Moved under Chills in place of Love, to Moved's new definition (§2, Cards), to Cry without Grateful and Sinking feeling without Worried, and to an opened sensation sitting further left on phones (2026-12-13).
 
 [moved]: ../../reference/zickfeld-kama-muta.md
 [sighs]: ../../reference/teigen-vlemincx-sighs.md

@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { loadData } from '../../src/data/load';
 import { buildLayout, ringNeighbor } from '../../src/model/layout';
+import { createUnfold } from '../../src/model/unfold';
 import { centerChild, createStore, initialState, reduce, withFrom, type Action, type State } from '../../src/state/store';
 
 const layout = buildLayout(loadData().wheel);
@@ -135,6 +136,26 @@ describe('toChild / toParent', () => {
   test('centerChild(angry/annoyed) is irritable', () => {
     expect(centerChild(layout, idx('angry/annoyed'))).toBe(idx('angry/annoyed/irritable'));
     expect(centerChild(layout, idx('angry/annoyed/irritable'))).toBeNull();
+  });
+});
+
+describe('a wheel that opens (good feelings spec §1)', () => {
+  test('outward from a sensation with two feelings is the second, wherever it opened from, on every frame', () => {
+    const bodyWheel = loadData().wheels.find((w) => w.id === 'body')!;
+    const pairs = buildLayout(bodyWheel).segments.filter((s) => s.ring === 1 && s.children.length === 2);
+    expect(pairs.length).toBeGreaterThan(3);
+    for (const { index, path, children } of pairs) {
+      for (const tapped of [index, ...children]) {
+        const body = buildLayout(bodyWheel);
+        const unfold = createUnfold(body);
+        expect(centerChild(body, index), path).toBe(children[1]);
+        unfold.open(tapped);
+        while (unfold.moving) {
+          unfold.step(16, tapped);
+          expect(centerChild(body, index), path).toBe(children[1]);
+        }
+      }
+    }
   });
 });
 

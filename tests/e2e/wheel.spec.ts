@@ -1079,7 +1079,7 @@ test.describe('v2.2: the wheel under the column', () => {
       await settled(page);
       const { cam, vp, ring } = await opened(page);
       const R = vp.radius * cam.scale;
-      const inner = [0.12, 0.32, 0.62][ring]!;
+      const inner = (url.startsWith('/body') ? [0.12, 0.37, 0.76] : [0.12, 0.32, 0.62])[ring]!;
       expect(cam.cx + inner * R - 10, `${url}: clear of the notch`).toBeGreaterThanOrEqual(59 + 16 - 0.5);
       await expectClearOfCard(page, url);
     }
@@ -1139,7 +1139,7 @@ test.describe('v2.2: the wheel under the column', () => {
 
   test('a tap in the column on the wheel opens that word', async ({ page }) => {
     await page.setViewportSize({ width: 895, height: 470 });
-    await open(page, '/body/shoulders/weight-on-shoulders');
+    await open(page, '/happy/satisfied');
     await settled(page);
     const p = await columnPointOnWheel(page);
     await page.waitForTimeout(320);
@@ -1152,7 +1152,7 @@ test.describe('v2.2: the wheel under the column', () => {
 
   test('a drag starting in the column spins the wheel', async ({ page }) => {
     await page.setViewportSize({ width: 895, height: 470 });
-    await open(page, '/body/shoulders/weight-on-shoulders');
+    await open(page, '/happy/satisfied');
     await settled(page);
     const p = await columnPointOnWheel(page);
     const before = (await page.evaluate(() => window.__fw.camera())).rotation;

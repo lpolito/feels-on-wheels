@@ -491,6 +491,23 @@ describe('camera controller', () => {
     step(20);
   });
 
+  test('shift moves where it is and where it is headed alike, and the move still ends', () => {
+    cam.animateTo({ rotation: 0.2 });
+    step(100);
+    const before = cam.current.rotation;
+    cam.shift(0.1);
+    expect(cam.current.rotation).toBeCloseTo(before + 0.1, 12);
+    expect(cam.target.rotation).toBeCloseTo(0.3, 12);
+    expect(cam.moving).toBe(true);
+    step(1500);
+    expect(cam.moving).toBe(false);
+    expect(cam.current.rotation).toBeCloseTo(0.3, 9);
+    expect(settles).toBe(1);
+    cam.shift(0.1);
+    expect(cam.moving).toBe(false);
+    expect(cam.current.rotation).toBeCloseTo(0.4, 9);
+  });
+
   test('animateTo at OMEGA 14: about 90% done by 280ms, within 1% by 500ms, settled by 1000ms', () => {
     cam.animateTo({ rotation: 0.2 });
     step(200);

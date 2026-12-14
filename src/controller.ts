@@ -2,7 +2,7 @@ import { restRotation, ringFocusCamera, wheelCamera, type CameraController, type
 import type { Intent } from './input/gestures';
 import type { Layout } from './model/layout';
 import {
-  TAU, drawWidthOf, hitTest, normAngle, rotationToCenter, segmentAt, snapRotation, type Camera, type Viewport,
+  TAU, angleDiff, drawWidthOf, hitTest, normAngle, rotationToCenter, segmentAt, snapRotation, type Camera, type Viewport,
 } from './model/geometry';
 import { resolvePinch } from './model/pinch';
 import type { Action, State, Store } from './state/store';
@@ -25,6 +25,10 @@ export interface Controller {
    * stops), else null. Spin preview spec §2.4, §3.
    */
   preview(): number | null;
+  /** The selected word when the camera is headed for it at 3 o'clock, where it stays as cells open; else null. */
+  held(): number | null;
+  /** Turns the camera to make up for cells whose angles changed (`Unfold.step`), without touching the move under way. */
+  shift(rotation: number): void;
   readonly camera: CameraController;
 }
 
@@ -41,6 +45,8 @@ const KEY_MOVES = new Set<Action['type']>(['step', 'toChild', 'toParent', 'activ
 const INTRO_SEGMENTS = 1.5;
 /** A spin opens its word once the ring's outer edge is this close (CSS px) to where it stops. */
 const OPEN_WITHIN_PX = 1;
+/** The camera is headed for a word at 3 o'clock when its target is this close (radians); the rest is rounding. */
+const HELD_WITHIN = 1e-6;
 
 export function createController(
   layout: Layout, store: Store, camera: CameraController, initialVp: Viewport, initialOpts: CameraOpts,
@@ -106,6 +112,11 @@ export function createController(
   const goToRest = (): void => {
     turning = false;
     camera.animateTo(restingCamera(store.get()));
+  };
+
+  const held = (): number | null => {
+    const { selected } = store.get();
+    return selected !== null && Math.abs(angleDiff(-seg(selected).mid, camera.target.rotation)) < HELD_WITHIN ? selected : null;
   };
 
   /** The user is about to rotate the camera directly. */
@@ -181,7 +192,12 @@ export function createController(
       }
       return;
     }
-    if (dragAxis !== null || s.selected === null || a.type === 'settled') return;
+    if (dragAxis !== null || s.selected === null) return;
+    if (a.type === 'settled') {
+      // The spin chose where to stop before the last of an opening moved its cells: turn the rest of the way.
+      if (held() === null) camera.animateTo({ rotation: rotationToCenter(seg(s.selected), camera.target.rotation) });
+      return;
+    }
     if (s.selected !== prev.selected || camera.moving) {
       if (s.selected !== prev.selected) turning = true;
       camera.animateTo({ rotation: rotationToCenter(seg(s.selected), cam.rotation) });
@@ -389,6 +405,12 @@ export function createController(
     preview() {
       const ring = ringOf(store.get());
       return previewing && ring !== null ? centered(ring) : null;
+    },
+    held,
+    shift(rotation) {
+      camera.shift(rotation);
+      // The same sum as the camera's target, so the spin is still recognized as this one.
+      if (spinTarget !== null) spinTarget += rotation;
     },
     coreAtThree: () => segmentAt(layout, 0, normAngle(-camera.target.rotation)),
     handle(intents) {

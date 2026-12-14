@@ -251,6 +251,8 @@ export interface CameraController {
   jump(c: Camera): void;
   animateTo(c: Partial<Camera>, velocity?: Partial<Camera>): void;
   fling(rotationVelocity: number, snapRing: number | null, layout: Layout): void;
+  /** Turns where it is and where it's headed alike, for cells whose angles changed. A move under way carries on. */
+  shift(rotation: number): void;
   stop(): void;
   onFrame(fn: () => void): void;
   onSettle(fn: () => void): void;
@@ -371,6 +373,10 @@ export function createCameraController(deps: {
       target.rotation = snapRing === null ? projected : snapRotation(layout, snapRing, projected).rotation;
       vel.rotation = rotationVelocity;
       startSpring();
+    },
+    shift(rotation) {
+      current.rotation += rotation;
+      target.rotation += rotation;
     },
     stop() {
       for (const k of KEYS) {

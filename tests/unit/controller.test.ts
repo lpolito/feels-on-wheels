@@ -5,6 +5,7 @@ import { TAU, hitTest, normAngle, rotationToCenter, segmentAt, type Camera, type
 import { createCameraController, restRotation, ringFocusCamera, sharedSizes, type CameraController } from '../../src/camera';
 import { createStore, initialState, type Action, type State, type Store } from '../../src/state/store';
 import { createController, type Controller } from '../../src/controller';
+import { createUnfold, type Unfold } from '../../src/model/unfold';
 
 const layout = buildLayout(loadData().wheel);
 const SHARED = sharedSizes(loadData().wheels);
@@ -1181,5 +1182,107 @@ describe('spin preview (spin preview spec)', () => {
     expect(ctl.preview()).not.toBeNull();
     ctl.setViewport(phoneVp, phoneOpts);
     expect(ctl.preview()).toBeNull();
+  });
+});
+
+describe('the body wheel opens (good feelings spec §1)', () => {
+  const bodyWheel = loadData().wheels.find((w) => w.id === 'body')!;
+  let body = buildLayout(bodyWheel);
+  let unfold: Unfold;
+  const at = (p: string): number => body.byPath.get(p)!;
+
+  /** The app's loop (main.ts): the camera's frame, then the opening's, whose turn goes to the camera. */
+  const frames = (n: number): void => {
+    for (let k = 0; k < n; k++) {
+      step(1000 / 60);
+      ctl.shift(unfold.step(1000 / 60, ctl.held()));
+    }
+  };
+  function setupBody(initial = initialState): void {
+    now = 0; queue = new Map(); nextId = 1;
+    body = buildLayout(bodyWheel);
+    unfold = createUnfold(body);
+    unfold.open(initial.selected);
+    unfold.finish(null);
+    store = createStore(body, initial);
+    camera = createCameraController({
+      now: () => now,
+      raf: (cb) => { const id = nextId++; queue.set(id, cb); return id; },
+      caf: (id) => { queue.delete(id); },
+      reducedMotion: () => false,
+    });
+    ctl = createController(body, store, camera, desk, opts);
+    store.subscribe((s) => unfold.open(s.selected));
+    frames(3);
+  }
+  const angle = (i: number): number => body.segments[i]!.mid + camera.current.rotation;
+  const off = (i: number): number => sameAngle(angle(i), 0);
+  const pointOf = (i: number): { x: number; y: number } => {
+    const s = body.segments[i]!;
+    const r = body.rings[s.ring]!;
+    const d = ((r.inner + r.outer) / 2) * desk.radius * camera.current.scale;
+    return { x: camera.current.cx + d * Math.cos(angle(i)), y: camera.current.cy + d * Math.sin(angle(i)) };
+  };
+  const tap = (i: number): void => ctl.handle([{ type: 'tap', ...pointOf(i) }]);
+  const openedAt = (p: string): State => ({ selected: at(p), opened: true, view: { mode: 'ring', ring: body.segments[at(p)]!.ring } });
+
+  test('picking sensations never turns the wheel: a place far from them all stays put', () => {
+    setupBody();
+    const far = at('head/lightheaded');
+    const before = angle(far);
+    for (const p of ['stomach/butterflies', 'stomach/queasy', 'whole-body/chills', 'whole-body/frozen', 'stomach/sinking-feeling']) {
+      tap(at(p));
+      expect(store.get().selected, p).toBe(at(p));
+      for (let k = 0; k < 60; k++) {
+        frames(1);
+        expect(sameAngle(angle(far), before), p).toBeLessThan(1e-9);
+      }
+    }
+  });
+
+  test("opening a feeling lands it at 3 o'clock: from nothing, from a picked word, and from an opened one", () => {
+    const i = at('whole-body/frozen/shocked');
+    setupBody();
+    expect(ctl.held()).toBeNull();
+    store.dispatch({ type: 'open', segment: i });
+    expect(ctl.held()).toBe(i);
+    frames(120);
+    expect(off(i)).toBeLessThan(1e-4);
+    setupBody();
+    tap(at('stomach/queasy'));
+    frames(4);
+    store.dispatch({ type: 'open', segment: i });
+    frames(120);
+    expect(off(i)).toBeLessThan(1e-4);
+    setupBody(openedAt('chest/racing-heart/scared'));
+    store.dispatch({ type: 'open', segment: i });
+    frames(120);
+    expect(off(i)).toBeLessThan(1e-4);
+  });
+
+  test('Review Focus: dragging while a sensation is still opening lands the next word centered', () => {
+    setupBody(openedAt('whole-body/chills'));
+    store.dispatch({ type: 'open', segment: at('whole-body/drained') });
+    frames(3);
+    const p = pointOf(store.get().selected!);
+    ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 260, dx: 0, dy: -260 }, { type: 'dragEnd', vx: 0, vy: 0 }]);
+    frames(180);
+    expect(store.get().selected).not.toBe(at('whole-body/drained'));
+    expect(off(store.get().selected!)).toBeLessThan(1e-4);
+  });
+
+  test('Review Focus: a tap catches a spinning wheel while a sensation is still opening', () => {
+    setupBody();
+    // Beside the wheel's zero angle, so its opening does turn the camera.
+    tap(at('head/headache'));
+    frames(2);
+    const top = { x: desk.width / 2, y: desk.height / 2 - 300 };
+    ctl.handle([{ type: 'dragStart', ...top, axis: 'x' }, { type: 'dragEnd', vx: 800, vy: 0 }]);
+    frames(2);
+    expect(camera.moving).toBe(true);
+    const before = store.get();
+    tap(at('head/headache'));
+    expect(store.get()).toBe(before);
+    expect(camera.moving).toBe(false);
   });
 });

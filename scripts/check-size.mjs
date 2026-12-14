@@ -1,11 +1,11 @@
-// Spec §9 budgets: app JS ≤ 25 KB gzipped; first load (HTML + CSS + all JS incl. data) ≤ 60 KB gzipped.
+// Budgets: app JS ≤ 30 KB gzipped (spec §9's 25 KB, raised by Lucas on 2026-12-13); first load (HTML + CSS + all JS incl. data) ≤ 60 KB gzipped.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const KB = 1024;
-const BUDGET = { appJs: 25 * KB, firstLoad: 60 * KB };
+const BUDGET = { appJs: 30 * KB, firstLoad: 60 * KB };
 
 const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
 const files = walk(DIST)

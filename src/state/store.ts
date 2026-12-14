@@ -51,9 +51,12 @@ function sameState(a: State, b: State): boolean {
 /** The child whose [start, end) contains the parent's mid: the one at 3 o'clock once the parent is centered. */
 export function centerChild(layout: Layout, i: number): number | null {
   const seg = layout.segments[i]!;
+  // Under an even number of children, the middle is the line between two. On a wheel that opens, that line's angle is
+  // worked out again as it moves, so without a nudge, rounding would pick either one.
+  const mid = layout.opens ? seg.mid + 1e-9 : seg.mid;
   for (const c of seg.children) {
     const child = layout.segments[c]!;
-    if (child.start <= seg.mid && seg.mid < child.end) return c;
+    if (child.start <= mid && mid < child.end) return c;
   }
   return seg.children.length > 0 ? seg.children[seg.children.length - 1]! : null;
 }

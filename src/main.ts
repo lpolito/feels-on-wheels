@@ -6,6 +6,7 @@ import { createCameraController, isPortrait, openedHalfHeight, restView, sharedS
 import { createController, type Controller } from './controller';
 import { glideDone, glideStep, type Edges } from './model/glide';
 import { flatAt, LIFT_MS, progressAt } from './model/lift';
+import { createUnfold, type Unfold } from './model/unfold';
 import { t, wheelText } from './i18n';
 import { attachGestures } from './input/gestures';
 import { keyTarget, routeKey } from './input/route';
@@ -106,6 +107,9 @@ let store!: Store;
 let camera!: CameraController;
 let controller!: Controller;
 let renderer!: WheelRenderer;
+let unfold!: Unfold;
+/** When cells last moved while opening; 0 at rest. */
+let unfoldedAt = 0;
 let tree!: A11yTree;
 let jump: JumpContext | undefined;
 let allLit!: Uint8Array;
@@ -179,6 +183,11 @@ function frame(): void {
   if (onAbout) return;
   const s = store.get();
   const now = performance.now();
+  // Before anything reads a cell's angles.
+  if (unfold.moving) {
+    controller.shift(unfold.step(unfoldedAt === 0 ? 1000 / 60 : now - unfoldedAt, controller.held()));
+    unfoldedAt = unfold.moving ? now : 0;
+  }
   const fadeT = reducedMotion.matches ? 1 : Math.min(1, (now - fadeStart) / FADE_MS);
   const pulseT = reducedMotion.matches ? 1 : Math.min(1, (now - pulseStart) / PULSE_MS);
   // The loop idles between spins, so a gap since the last frame is not a frame's worth of time.
@@ -214,7 +223,7 @@ function frame(): void {
     drawTimes.push(performance.now() - t0);
     if (drawTimes.length > 5000) drawTimes.splice(0, 2500);
   }
-  if (fadeT < 1 || pulseT < 1 || glideMoving || liftP < 1) requestDraw();
+  if (fadeT < 1 || pulseT < 1 || glideMoving || liftP < 1 || unfold.moving) requestDraw();
 }
 
 function requestDraw(): void {
@@ -420,6 +429,8 @@ function onState(s: State, prev: State, a: Action): void {
     liftStart = -Infinity;
     lastFlat = 0;
   }
+  unfold.open(s.selected);
+  if (reducedMotion.matches) controller.shift(unfold.finish(controller.held()));
   const message = announceFor(layout, prev, s);
   if (message) announce(message);
   renderUi(s);
@@ -451,6 +462,11 @@ function mount(next: Layout, initial: State, intro: boolean): void {
   camera?.stop();
   unsubscribe();
   layout = next;
+  // Opened before the camera is made, so a link's word is centered where it will stay.
+  unfold = createUnfold(layout);
+  unfold.open(initial.selected);
+  unfold.finish(null);
+  unfoldedAt = 0;
   mountedHidden = onAbout;
   // Emoji wheel spec §2: the emoji wheel's card never jumps (cardModel ignores a jump there too).
   jump = layout.wheelId === firstId || layout.labels === 'emoji' ? undefined : { wheel: firstId, home };
@@ -521,7 +537,8 @@ function showAbout(how: 'push' | 'replace' | 'none', from?: Element): void {
   if (entering && !firstLoad) {
     // From Back or Forward the address is already About's, so the landing must not write over its entry.
     if (how === 'none') onAbout = true;
-    controller.setViewport(vp, opts);
+    controller.shift(unfold.finish(controller.held()));
+    controller.land();
     camera.stop();
     // A spin stopped here never settles: the word at 3 o'clock becomes tabbable now, for the return.
     tree.rest();
@@ -754,7 +771,7 @@ if (TEST) {
       state: () => store.get(),
       camera: () => ({ ...camera.current }),
       viewport: () => ({ ...vp, drawWidth: drawWidthOf(vp) }),
-      moving: () => camera.moving,
+      moving: () => camera.moving || unfold.moving,
       drawTimes: () => drawTimes.slice(),
       pathOf: (i: number | null) => (i === null ? null : layout.segments[i]!.path),
       /** Question-first spec §3: the path of the core word at 3 o'clock where the wheel is headed. */
@@ -766,6 +783,8 @@ if (TEST) {
       wheel: () => layout.wheelId,
       liveWheels: () => live.filter((r) => r.deref() !== undefined).length,
       labelsByRing: () => renderer.stats.labelsByRing.slice(),
+      lines: () => renderer.stats.lines,
+      labelSizes: () => renderer.stats.sizes.slice(),
       focusRing: () => renderer.stats.focusRing,
       focusOutline: () => renderer.stats.focusOutline,
       /** Spin preview: whether the floating outline was drawn in the last frame. */

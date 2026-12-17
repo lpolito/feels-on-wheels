@@ -1265,7 +1265,7 @@ describe('the body wheel opens (good feelings spec §1)', () => {
     store.dispatch({ type: 'open', segment: at('whole-body/drained') });
     frames(3);
     const p = pointOf(store.get().selected!);
-    ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 260, dx: 0, dy: -260 }, { type: 'dragEnd', vx: 0, vy: 0 }]);
+    ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 480, dx: 0, dy: -480 }, { type: 'dragEnd', vx: 0, vy: 0 }]);
     frames(180);
     expect(store.get().selected).not.toBe(at('whole-body/drained'));
     expect(off(store.get().selected!)).toBeLessThan(1e-4);

@@ -174,10 +174,10 @@ Don't reuse one string where the grammar differs; give each context its own.
 
 ### Feelings under a sensation
 
-- **2 or 3 per sensation, each a word on the feelings wheel,** from whichever ring fits best: usually the middle ring, an outer word where it's more exact, a core word where it really is the best fit.
+- **2 to 4 per sensation, each a word on the feelings wheel,** from whichever ring fits best: usually the middle ring, an outer word where it's more exact, a core word where it really is the best fit.
 - **Every common path is on the wheel.** If a sensation commonly comes with a feeling, the wheel offers that path, so it can be found and followed. Feelings repeating across sensations is fine. Don't make room by cutting a path because its feeling appears elsewhere.
 - **Offer the other reading where a sensation honestly splits.** The same body signal reads as different feelings in different contexts (a racing heart can be scared or excited).
-- **Pleasant feelings (under Happy or Love) come in only as the other reading of a sensation,** where the same signal could be a hard feeling. People rarely need help knowing they feel good, so a sensation whose only reading is pleasant doesn't earn a place on the wheel. It can still appear on cards (Feeling light, Feeling relaxed, Feeling tall, Warmth or fullness in your chest).
+- **Good feelings (under Happy or Love) follow the same rules as the rest,** and a sensation may lead only to good ones (Relaxed: Calm, Relieved, Content).
 - **Obvious paths stay.** People follow the obvious ones first, and what's useful is often the less obvious feelings at their end, so an obvious urge or sensation can leave out its most obvious feeling (Cry leaves out Sad).
 - **Feelings under one sensation must be different enough that someone would choose between them.** So no two come from the same line on the feelings wheel: a word with its parent, child, or grandparent (Overwhelmed and Pressured, Scared and Startled). A core word counts, so a core fits where a sensation splits across families (a racing heart: Scared, Angry, Excited), and a word that's on the feelings wheel twice is in both its lines. Feelings that all come from one core feeling are fine when each is a real choice (your heart in your throat: Terrified, Nervous, Startled).
 - **Two sensations in one area must feel different, or lead to different feelings.** If they don't, merge them (Want to get even became part of Lash out).
@@ -185,7 +185,7 @@ Don't reuse one string where the grammar differs; give each context its own.
 
 ### Every word says what backs it
 
-Each sensation and urge rests on a source with a note in [docs/reference/](../../docs/reference/README.md), on physiology (what the body measurably does), on an idiom that names something people actually feel, or on someone's own experience. Experience and common speech are fine, but say so. The current record of what backs each word is the rework spec's §3 **Backed by** column, with the changes file for words added or changed since.
+Each sensation and urge rests on a source with a note in [docs/reference/](../../docs/reference/README.md), on physiology (what the body measurably does), on an idiom that names something people actually feel, or on someone's own experience. Experience and common speech are fine, but say so. The current record of what backs each word is the rework spec's §3 **Backed by** column, with its changes file, and §2 of the [good feelings spec](../../docs/superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md#2-whats-added) for what was added or changed in December 2026.
 
 ### Ids
 
@@ -218,8 +218,8 @@ Lucas, 2026-12-03: "Because it's fun." The device's own emoji in place of words,
 
 ## How to check a change
 
-- Every feeling on the body wheel is a word on the feelings wheel, and each sensation has 2 or 3 feelings. The data tests check both.
-- Each core feeling stays reachable from at least 2 areas, and the hard-to-tell ones from several. The pleasant ones, Happy and Love, have the fewest on purpose.
+- Every feeling on the body wheel is a word on the feelings wheel, and each sensation has 2 to 4 feelings. The data tests check both.
+- Each core feeling stays reachable from at least 2 areas, and the hard-to-tell ones from several.
 - Every new or changed word says what backs it.
 - `docs/content-review.md` is rebuilt to match, with `node scripts/make-content-review.mjs`: each feeling's card and the Body wheel section.
 - The data tests pass (`npx vitest run tests/unit/data.test.ts`), and when feelings wheel words are added, moved, or renamed, so does `check.py` in the [feels-on-wheels-data](https://github.com/lpolito/feels-on-wheels-data) repo, with every flag answered.

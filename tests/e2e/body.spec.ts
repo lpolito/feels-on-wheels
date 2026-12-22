@@ -207,18 +207,18 @@ test.describe('body wheel cards (desktop)', () => {
     await tapPath(page, 'chest');
     await expect(title(page)).toHaveText('Chest');
     await expect(headings(page)).toHaveText(['Narrow it down']);
-    expect(await rowsText(page)).toEqual(['Racing heart\u00A0›', 'Tight chest\u00A0›', 'Short breath\u00A0›', 'Hollow chest\u00A0›', 'Heavy heart\u00A0›']);
+    expect(await rowsText(page)).toEqual(['Racing heart\u00A0›', 'Tight chest\u00A0›', 'Aching chest\u00A0›', 'Short breath\u00A0›', 'Hollow chest\u00A0›', 'Warm / full chest\u00A0›', 'Heavy heart\u00A0›']);
 
     await tapPath(page, 'chest/racing-heart');
     await expect(title(page)).toHaveText('Racing heart');
     await expect(headings(page)).toHaveText(['Could be feeling']);
-    expect(await rowsText(page)).toEqual(['Angry\u00A0›', 'Scared\u00A0›', 'Excited\u00A0›']);
+    expect(await rowsText(page)).toEqual(['Angry\u00A0›', 'Attracted\u00A0›', 'Scared\u00A0›', 'Excited\u00A0›']);
 
     await tapPath(page, 'chest/racing-heart/scared');
     await expect(title(page)).toHaveText('Scared');
     await expect(page.locator('fw-card .fw-definition')).not.toBeEmpty();
     await expect(headings(page)).toHaveText(['You might notice', 'Could also be feeling']);
-    await expect(page.locator('fw-card .fw-close-to a')).toHaveText(['Angry', 'Excited']);
+    await expect(page.locator('fw-card .fw-close-to a')).toHaveText(['Angry', 'Attracted', 'Excited']);
     await expect(page.locator('fw-card .fw-jump')).toHaveText('See Scared on the feelings wheel\u00A0›');
     // Keys and focus spec: the jump is a link to the word on the feelings wheel, and centers its text like a button did.
     await expect(page.locator('fw-card .fw-jump')).toHaveAttribute('href', '/scared');
@@ -731,7 +731,7 @@ test.describe('the outer ring opens', () => {
     await open(page, '/body');
     const p = await point(page, 'whole-body/chills');
     await page.mouse.click(p.x, p.y);
-    expect(await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([window.__fw.moving(), window.__fw.labelsByRing()[2]])))))).toEqual([false, 3]);
+    expect(await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([window.__fw.moving(), window.__fw.labelsByRing()[2]])))))).toEqual([false, 4]);
     expect(apart(await point(page, 'whole-body/chills'), p)).toBeLessThan(0.5);
   });
 
@@ -748,7 +748,7 @@ test.describe('the outer ring opens', () => {
     await expect(page.locator('#about')).toBeHidden();
     await idle(page);
     expect(await selectedPath(page)).toBe('whole-body/chills');
-    expect(await words(page)).toBe(3);
+    expect(await words(page)).toBe(4);
     // Mid-zoom, it lands where it was headed rather than stopping part-way.
     const open2 = await point(page, 'whole-body/chills');
     await page.waitForTimeout(320);

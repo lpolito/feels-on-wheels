@@ -1,6 +1,6 @@
 # Good feelings on the body wheel, and an outer ring that opens: what changed
 
-What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) in these ways. It ships in two parts; so far, the first (how the outer ring looks and opens).
+What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) in these ways. It shipped in two parts: how the outer ring looks and opens, then the new sensations and feelings.
 
 ## Opening
 
@@ -12,8 +12,15 @@ What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-
 
 - **Sensations' names stay the size they were:** 9.5 px on an iPhone 13 and 11.5 px at 1440 × 900, not the 10 and 12 in the spec's table. They're sized by the cell they had before the ring got thinner, which also keeps them clear of their lines when the second part makes cells narrower. Places' names are at most 1.15 times as big, which gives the spec's 10.5 and 13 px.
 - **On upright phones, an opened sensation's lifted cell starts 1rem from the screen's edge,** rather than its resting edge, as every opened cell does.
-- **Until the second part ships,** the wheel has 124 feelings, not 158, so its cells are wider than the spec's table: on an iPhone 13 a sliver is 16.5 px and an open feeling 33 px, and at 1440 × 900, 20 px and 39 px.
+- **Every name stays off its cell's line,** checked with the final list by walking the wheel in order both ways at seven screen sizes. The tightest is "Weight on shoulders", which clears its line by a fraction of a pixel on phones and tablets held sideways.
 
 ## The app's size
 
 - **The app JS budget is 30 KB gzipped, up from 25** (Lucas, 2026-12-13). The opening ring took it from 24.4 to 25.8 KB. The whole first load is about 46 KB, under its own 60 KB budget, which stays.
+
+## The words
+
+Nothing differs from the spec's list. Two things the spec left open:
+
+- **"You might notice" changed on 12 cards.** Where the wheel now offers more than 4 sensations for a feeling, its card keeps the best backed. Grateful's card loses "Wanting to cry" and Worried's loses "A sinking feeling", to match the two swaps.
+- **The README names every path that rests on our own reasoning,** one by one.

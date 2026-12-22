@@ -72,6 +72,14 @@ describe('validation', () => {
     expect(wheels.map((w) => [w.id, w.start])).toEqual([['core', 'happy'], ['body', 'whole-body'], ['emoji', 'happy']]);
   });
 
+  test('validateWheel refuses a bad opens (good feelings spec §1)', () => {
+    const { rings } = body.opens!;
+    for (const opens of [{ cells: 0, coreCells: 13, rings }, { cells: 124, coreCells: 1.5, rings }, { cells: 124, coreCells: 13, rings: rings.slice(1) }, 'yes']) {
+      const bad = { ...structuredClone(body), opens };
+      expect(() => validateWheel(bad, feelings, ids()), JSON.stringify(opens)).toThrow(DataError);
+    }
+  });
+
   test('validateWheel throws DataError on unknown feeling id', () => {
     const bad = structuredClone(wheel);
     bad.children[0]!.feeling = 'nope';

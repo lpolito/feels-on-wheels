@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { loadData } from '../../src/data/load';
 import { buildLayout, ringNeighbor } from '../../src/model/layout';
+import { createUnfold } from '../../src/model/unfold';
 import { centerChild, createStore, initialState, reduce, withFrom, type Action, type State } from '../../src/state/store';
 
 const layout = buildLayout(loadData().wheel);
@@ -136,6 +137,47 @@ describe('toChild / toParent', () => {
     expect(centerChild(layout, idx('angry/annoyed'))).toBe(idx('angry/annoyed/irritable'));
     expect(centerChild(layout, idx('angry/annoyed/irritable'))).toBeNull();
   });
+});
+
+describe('a wheel that opens (good feelings spec §1)', () => {
+  test('outward from a sensation with two feelings is the second, wherever it opened from, on every frame', () => {
+    const bodyWheel = loadData().wheels.find((w) => w.id === 'body')!;
+    const pairs = buildLayout(bodyWheel).segments.filter((s) => s.ring === 1 && s.children.length === 2);
+    expect(pairs.length).toBeGreaterThan(3);
+    for (const { index, path, children } of pairs) {
+      for (const tapped of [index, ...children]) {
+        const body = buildLayout(bodyWheel);
+        const unfold = createUnfold(body);
+        expect(centerChild(body, index), path).toBe(children[1]);
+        unfold.open(tapped);
+        while (unfold.moving) {
+          unfold.step(16, tapped);
+          expect(centerChild(body, index), path).toBe(children[1]);
+        }
+      }
+    }
+  });
+});
+
+describe('outward while another sensation closes (review, 2026-12-13)', () => {
+  test('from any sensation with two feelings, on every frame after any other one was open, it is the second', () => {
+    const bodyWheel = loadData().wheels.find((w) => w.id === 'body')!;
+    const resting = buildLayout(bodyWheel);
+    const sensations = resting.segments.filter((s) => s.ring === 1);
+    for (const a of sensations) {
+      for (const b of sensations.filter((s) => s !== a && s.children.length === 2)) {
+        const body = buildLayout(bodyWheel);
+        const unfold = createUnfold(body);
+        unfold.open(a.index);
+        unfold.finish(null);
+        unfold.open(b.index);
+        for (let k = 0; k < 12; k++) {
+          if (centerChild(body, b.index) !== b.children[1]) throw new Error(`${a.path}, then ${b.path}, frame ${k}`);
+          unfold.step(32, b.index);
+        }
+      }
+    }
+  }, 20_000);
 });
 
 describe('activate', () => {

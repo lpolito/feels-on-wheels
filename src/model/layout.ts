@@ -1,5 +1,5 @@
 import { nodeRef } from '../data/node';
-import type { FeelingId, NodeRef, Wheel, WheelNode } from '../data/types';
+import type { FeelingId, NodeRef, Opens, Wheel, WheelNode } from '../data/types';
 
 /** Slash-joined node ids from the center outward, e.g. 'angry/aggressive/hostile' or 'chest/racing-heart/scared'. Unique per position. */
 export type Path = string;
@@ -19,6 +19,12 @@ export interface Segment {
   children: number[];
   hue: string;
   leafCount: number;
+  /** The width (radians) its word and its ring's zoom are sized by: its own, or on a wheel that opens, `Opens`' share. */
+  sized: number;
+  /** Its width once it's opened: on a wheel that opens, a middle or outer cell is then twice as wide as at rest. */
+  openWidth: number;
+  /** How visible its word is, 0 to 1. On a wheel that opens, an outer word shows only while its middle word is open. */
+  wordAlpha: number;
 }
 
 export interface Ring {
@@ -35,6 +41,8 @@ export interface Layout {
   wheelId: string;
   /** What the cells show: their words, or each feeling's emoji (emoji wheel spec §5). */
   labels: 'words' | 'emoji';
+  /** Its outer ring rests as slivers and opens (good feelings spec §1); what its sizes are worked out from. */
+  opens?: Opens;
   /** The segment the wheel rests on at 3 o'clock: its `start` (wheel and card spec §1). */
   start: number;
   segments: Segment[];
@@ -84,7 +92,7 @@ export function buildLayout(wheel: Wheel, home?: Map<FeelingId, Home>): Layout {
       segments.push({
         index, path, node: ref, ring,
         start: cursor, end: cursor + width, mid: cursor + width / 2,
-        parent, children: [], hue: segHue, leafCount,
+        parent, children: [], hue: segHue, leafCount, sized: width, openWidth: width, wordAlpha: 1,
       });
       ringMembers[ring]!.push(index);
       if (parent >= 0) segments[parent]!.children.push(index);
@@ -107,6 +115,14 @@ export function buildLayout(wheel: Wheel, home?: Map<FeelingId, Home>): Layout {
     }
   }
 
+  const { opens } = wheel;
+  for (const s of segments) {
+    const width = s.end - s.start;
+    s.sized = opens ? (s.leafCount * TAU) / opens.cells : width;
+    s.openWidth = opens && s.ring > 0 ? 2 * width : width;
+    if (opens && s.ring === wheel.rings.length - 1) s.wordAlpha = 0;
+  }
+
   const rings: Ring[] = wheel.rings.map((spec, index) => {
     const members = ringMembers[index]!;
     return {
@@ -116,7 +132,7 @@ export function buildLayout(wheel: Wheel, home?: Map<FeelingId, Home>): Layout {
   });
 
   const byPath = new Map(segments.map((s) => [s.path, s.index]));
-  return { wheelId: wheel.id, labels: wheel.labels ?? 'words', start: byPath.get(wheel.start)!, segments, rings, byPath };
+  return { wheelId: wheel.id, labels: wheel.labels ?? 'words', ...(opens && { opens }), start: byPath.get(wheel.start)!, segments, rings, byPath };
 }
 
 /** 1 for segments that stay lit: the selection, its ancestors and its descendants. All 1 when nothing is selected. */

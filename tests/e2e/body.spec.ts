@@ -407,9 +407,11 @@ test.describe('v2.1: context rings', () => {
   test.beforeEach(({ isMobile }) => test.skip(Boolean(isMobile), 'sets its own viewport'));
   test.use({ viewport: { width: 393, height: 851 } });
 
-  test('portrait phone, Head and eyes opened: the outer ring has labels', async ({ page }) => {
+  test('portrait phone: with a place opened the outer ring shows lines, and with a sensation opened, its words', async ({ page }) => {
     await open(page, '/body/head');
-    expect((await page.evaluate(() => window.__fw.labelsByRing()))[2]).toBeGreaterThan(0);
+    expect(await page.evaluate(() => [window.__fw.labelsByRing()[2], window.__fw.lines() > 0])).toEqual([0, true]);
+    await open(page, '/body/head/headache');
+    expect(await page.evaluate(() => window.__fw.labelsByRing()[2])).toBe(2);
   });
 });
 
@@ -658,5 +660,119 @@ test.describe('Back to the body wheel', () => {
     await jumpFromExcited(page);
     await page.locator('fw-toolbar .fw-theme-toggle').click();
     await expect(pill(page)).toBeVisible();
+  });
+});
+
+// Good feelings spec §1: the outer ring rests as slivers, and a sensation's feelings open when it's picked or opened.
+test.describe('the outer ring opens', () => {
+  const point = (page: Page, path: string) => page.evaluate((p) => window.__fw.segmentScreenPoint(p), path);
+  const words = (page: Page) => page.evaluate(() => window.__fw.labelsByRing()[2]);
+  const off = (page: Page, path: string) => page.evaluate((p) => window.__fw.offCenter(p), path);
+  const apart = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  test('picking sensations never turns the wheel, and Start over puts every place back', async ({ page }) => {
+    await open(page, '/body');
+    const places = ['head', 'throat', 'shoulders', 'hands', 'chest', 'stomach', 'whole-body', 'urges'];
+    const rest = await Promise.all(places.map((p) => point(page, p)));
+    const far = 'throat/dry-mouth';
+    const before = await point(page, far);
+    for (const p of ['whole-body/chills', 'whole-body/frozen', 'stomach/queasy', 'whole-body/drained']) {
+      const at = await point(page, p);
+      await tapPath(page, p);
+      expect(await selectedPath(page)).toBe(p);
+      expect(apart(await point(page, p), at), `${p} stays near where it was tapped`).toBeLessThan(20);
+      expect(apart(await point(page, far), before), `${far} after ${p}`).toBeLessThan(0.5);
+    }
+    await page.getByRole('button', { name: 'Start over' }).click();
+    await idle(page);
+    for (const [i, p] of places.entries()) expect(apart(await point(page, p), rest[i]!), p).toBeLessThan(0.5);
+  });
+
+  test('tapping a sliver picks its feeling and opens its sensation; a second tap opens the word', async ({ page }) => {
+    await open(page, '/body');
+    expect(await words(page)).toBe(0);
+    const at = await point(page, 'whole-body/frozen/shocked');
+    await tapPath(page, 'whole-body/frozen/shocked');
+    expect(await selectedPath(page)).toBe('whole-body/frozen/shocked');
+    expect((await state(page)).opened).toBe(false);
+    await expect(title(page)).toHaveText('Shocked');
+    expect(apart(await point(page, 'whole-body/frozen/shocked'), at)).toBeLessThan(0.5);
+    expect(await words(page)).toBe(3);
+    await tapPath(page, 'whole-body/frozen/shocked');
+    expect((await state(page)).opened).toBe(true);
+    expect(await off(page, 'whole-body/frozen/shocked')).toBeLessThan(1e-3);
+  });
+
+  test('a link to a feeling loads with its sensation open', async ({ page }) => {
+    await open(page, '/body/chest/racing-heart/scared');
+    expect(await off(page, 'chest/racing-heart/scared')).toBeLessThan(1e-3);
+    expect(await words(page)).toBeGreaterThanOrEqual(2);
+    const card = (await page.locator('fw-card').boundingBox())!;
+    const word = await point(page, 'chest/racing-heart/scared');
+    expect(word.x < card.x || word.y < card.y, 'clear of the card').toBe(true);
+  });
+
+  test('Down goes past the last feeling of a sensation to the first of the next', async ({ page, isMobile }) => {
+    test.skip(Boolean(isMobile), 'keys');
+    await open(page, '/body/whole-body/frozen');
+    await page.locator('#a11y-tree [tabindex="0"]').focus();
+    await page.keyboard.press('ArrowRight');
+    await idle(page);
+    for (let i = 0; i < 3 && (await selectedPath(page))!.startsWith('whole-body/frozen'); i++) {
+      await page.keyboard.press('ArrowDown');
+      await idle(page);
+    }
+    expect(await selectedPath(page)).toBe('whole-body/skin-crawling/physically-disgusted');
+    expect(await off(page, 'whole-body/skin-crawling/physically-disgusted')).toBeLessThan(1e-3);
+  });
+
+  test('with reduced motion, a sensation is open on the next frame', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/body');
+    const p = await point(page, 'whole-body/chills');
+    await page.mouse.click(p.x, p.y);
+    expect(await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([window.__fw.moving(), window.__fw.labelsByRing()[2]])))))).toEqual([false, 3]);
+    expect(apart(await point(page, 'whole-body/chills'), p)).toBeLessThan(0.5);
+  });
+
+  test('Review Focus: leaving mid-opening, for About or another wheel, and coming back', async ({ page }) => {
+    const errors: Error[] = [];
+    page.on('pageerror', (e) => errors.push(e));
+    await open(page, '/body');
+    const p = await point(page, 'whole-body/chills');
+    await page.mouse.click(p.x, p.y);
+    expect(await page.evaluate(() => window.__fw.moving())).toBe(true);
+    await page.evaluate(() => { history.pushState(null, '', '/about'); dispatchEvent(new PopStateEvent('popstate')); });
+    await expect(page.locator('#about')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#about')).toBeHidden();
+    await idle(page);
+    expect(await selectedPath(page)).toBe('whole-body/chills');
+    expect(await words(page)).toBe(3);
+    // Mid-zoom, it lands where it was headed rather than stopping part-way.
+    const open2 = await point(page, 'whole-body/chills');
+    await page.waitForTimeout(320);
+    await page.mouse.click(open2.x, open2.y);
+    expect(await page.evaluate(() => window.__fw.moving())).toBe(true);
+    await page.evaluate(() => { history.pushState(null, '', '/about'); dispatchEvent(new PopStateEvent('popstate')); });
+    await expect(page.locator('#about')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#about')).toBeHidden();
+    await idle(page);
+    expect(await off(page, 'whole-body/chills')).toBeLessThan(1e-3);
+    const { scale } = await page.evaluate(() => window.__fw.camera());
+    await open(page, '/body/whole-body/chills');
+    expect(scale).toBeCloseTo((await page.evaluate(() => window.__fw.camera())).scale, 3);
+    await open(page, '/body');
+    const q = await point(page, 'whole-body/frozen');
+    await page.waitForTimeout(320);
+    await page.mouse.click(q.x, q.y);
+    await switchLink(page, 'Feelings').click();
+    await switchLink(page, 'Body').click();
+    await idle(page);
+    expect(await wheelId(page)).toBe('body');
+    expect((await state(page)).selected).toBeNull();
+    expect(await words(page)).toBe(0);
+    expect(errors).toEqual([]);
   });
 });

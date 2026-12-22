@@ -21,7 +21,9 @@ Research behind the [body wheel rework](../superpowers/specs/2026-11-15-feels-on
 - Lauri Nummenmaa, Riitta Hari, Jari K. Hietanen and Enrico Glerean, "Maps of subjective feelings", *PNAS* 115(37), 9198–9203, 2018. [doi:10.1073/pnas.1807390115](https://doi.org/10.1073/pnas.1807390115). Open access: [PMC6140475](https://pmc.ncbi.nlm.nih.gov/articles/PMC6140475/).
 - **Method:** 1,026 participants rated 100 feeling states (emotions, thinking, bodily and illness states), judged how alike pairs of them were, and mapped where each was felt.
 - **Findings:** the feelings fell into five clusters (positive emotions, negative emotions, cognitive processes, somatic states and illnesses, homeostatic states). How pleasant a feeling is, how much it involves the mind, and how much it's felt in the body best explained how people told feelings apart.
-- Taken from the abstract and a summary of it; the full text wasn't read. Worth reading before leaning on it for anything specific.
+- **Good feelings are felt strongly in the body:** sensations were most intense for positive emotions and for illnesses.
+- Taken from the abstract and about the first half of the text (read 2026-12-13); where each feeling was felt is in its figures.
+- **From the figures,** read by eye by an agent for the [good feelings](../superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) design on 2026-12-13, so approximate: loneliness and being shut out center on the chest, with ostracism in the belly too; relaxation covers the whole body. Worth reading before leaning on it for anything specific.
 
 ## Usage terms
 

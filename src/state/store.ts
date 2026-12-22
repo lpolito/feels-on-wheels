@@ -51,6 +51,9 @@ function sameState(a: State, b: State): boolean {
 /** The child whose [start, end) contains the parent's mid: the one at 3 o'clock once the parent is centered. */
 export function centerChild(layout: Layout, i: number): number | null {
   const seg = layout.segments[i]!;
+  // On a wheel that opens, the children rest at one width, so the middle one is known without angles that may be moving.
+  // With an even number, it's the later of the two in the middle.
+  if (layout.opens && seg.ring === layout.rings.length - 2) return seg.children[seg.children.length >> 1]!;
   for (const c of seg.children) {
     const child = layout.segments[c]!;
     if (child.start <= seg.mid && seg.mid < child.end) return c;

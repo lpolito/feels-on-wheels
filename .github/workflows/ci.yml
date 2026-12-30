@@ -31,9 +31,8 @@ jobs:
 
   e2e:
     name: e2e (${{ matrix.project }})
-    # Ubuntu, not macOS, whose runners can take many minutes to start. The layout tests measure text, and Ubuntu's own
-    # system font (DejaVu Sans) is much wider than those on Apple, Android and Windows devices, so the tests run with
-    # Android's, Roboto. See the roadmap's known issues.
+    # The layout tests measure text, and Ubuntu's own system font (DejaVu Sans) is much wider than those on Apple,
+    # Android and Windows devices, so the tests run with Android's, Roboto. See the roadmap's known issues.
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

@@ -676,7 +676,7 @@ test.describe('the outer ring opens', () => {
     const far = 'throat/dry-mouth';
     const before = await point(page, far);
     await tapPath(page, 'whole-body/chills/awe');
-    expect(await words(page)).toBe(3);
+    expect(await words(page)).toBe(4);
     expect(apart(await point(page, far), before), far).toBeLessThan(0.5);
     await page.getByRole('button', { name: 'Start over' }).click();
     await idle(page);
@@ -705,7 +705,7 @@ test.describe('the outer ring opens', () => {
     expect(await words(page)).toBe(0);
     await tapPath(page, 'whole-body/chills');
     expect((await state(page)).opened).toBe(true);
-    expect(await words(page)).toBe(3);
+    expect(await words(page)).toBe(4);
     if (isMobile) return; // Escape is a key.
     await page.keyboard.press('Escape');
     await idle(page);
@@ -731,14 +731,15 @@ test.describe('the outer ring opens', () => {
     expect(await words(page)).toBe(0);
     await page.keyboard.press('ArrowRight');
     await idle(page);
-    expect(await selectedPath(page)).toBe('whole-body/chills/awe');
+    // The later of its two middle ones.
+    expect(await selectedPath(page)).toBe('whole-body/chills/moved');
     expect((await state(page)).opened).toBe(false);
-    expect(await words(page)).toBe(3);
+    expect(await words(page)).toBe(4);
   });
 
   test('a link loads already expanded: a sensation\'s own feelings, and none for a place', async ({ page }) => {
     await open(page, '/body/whole-body/chills');
-    expect(await words(page)).toBe(3);
+    expect(await words(page)).toBe(4);
     await open(page, '/body/whole-body');
     expect(await words(page)).toBe(0);
   });

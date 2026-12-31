@@ -1195,6 +1195,7 @@ describe('the body wheel opens (good feelings spec §1)', () => {
   const frames = (n: number): void => {
     for (let k = 0; k < n; k++) {
       step(1000 / 60);
+      unfold.show(ctl.preview());
       ctl.shift(unfold.step(1000 / 60, ctl.held()));
     }
   };
@@ -1292,16 +1293,38 @@ describe('the body wheel opens (good feelings spec §1)', () => {
     const p = pointOf(at('whole-body/chills/awe'));
     ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 260, dx: 0, dy: -260 }, { type: 'dragEnd', vx: 0, vy: -200 }]);
     frames(2);
-    const shown = ctl.preview()!;
-    expect(body.segments[shown]!.wordAlpha, 'closed').toBe(0);
+    const early = ctl.preview()!;
+    const at3 = { x: camera.current.cx + 0.8 * desk.radius * camera.current.scale, y: camera.current.cy };
+    expect(hitTest(body, camera.current, desk, at3.x, at3.y), 'not there yet').toBe(body.segments[early]!.parent);
+    // The spin slows, until a feeling stays at 3 o'clock long enough to grow.
+    let shown = early;
+    for (let k = 0; k < 120 && body.segments[shown]!.inner > 0.79; k++) {
+      frames(1);
+      shown = ctl.preview() ?? shown;
+    }
+    expect(body.segments[shown]!.inner, 'grown').toBeLessThan(0.79);
+    expect(body.segments[shown]!.widened, 'closed').toBe(0);
     expect(camera.moving).toBe(true);
     ctl.handle([{ type: 'tap', x: camera.current.cx + 0.8 * desk.radius * camera.current.scale, y: camera.current.cy }]);
     expect(store.get()).toMatchObject({ selected: shown, opened: true });
-    // It stays at full depth while its sensation opens, so tapping it again there closes it.
+    // It keeps its depth while its sensation opens, so tapping it again there closes it.
     frames(2);
-    expect(body.segments[shown]!.inner).toBeGreaterThan(0.81);
+    expect(body.segments[body.segments[shown]!.parent]!.outer).toBeGreaterThan(0.81);
     ctl.handle([{ type: 'tap', x: camera.current.cx + 0.8 * desk.radius * camera.current.scale, y: camera.current.cy }]);
     expect(store.get()).toMatchObject({ selected: shown, opened: false });
+  });
+
+  test('a tap where a feeling opened from the rim has yet to grow opens its sensation, as drawn', () => {
+    setupBody();
+    const i = at('whole-body/frozen/shocked');
+    store.dispatch({ type: 'open', segment: i });
+    frames(5);
+    const s = body.segments[i]!;
+    expect(s.inner).toBeGreaterThan(0.8);
+    const { cx, cy, rotation, scale } = camera.current;
+    const r = 0.78 * desk.radius * scale;
+    ctl.handle([{ type: 'tap', x: cx + r * Math.cos(s.mid + rotation), y: cy + r * Math.sin(s.mid + rotation) }]);
+    expect(store.get()).toMatchObject({ selected: s.parent, opened: true });
   });
 
   test('Review Focus: dragging while a sensation is still opening lands the next word centered', () => {

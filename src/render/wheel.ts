@@ -32,8 +32,6 @@ export interface Frame {
   preview?: { segment: number; edges: Edges } | null;
   /** 0 = the opened word fully lifted, 1 = flat in its ring; applies to `selected` only when `opened`. Missing means 0. */
   flatT?: number;
-  /** Rim spec: the opened word was at 3 o'clock in the spin that opened it, so it's already at full depth. */
-  landed?: boolean;
 }
 
 export interface WheelRenderer {
@@ -246,14 +244,6 @@ export function createWheelRenderer(
   };
   let openedFit: (LabelCache & { i: number }) | null = null;
 
-  /** This frame, on the outer ring of a wheel that opens: the outline a spin glides, and the feeling a spin landed on. */
-  let over: Edges | null = null;
-  let landed: Segment | null = null;
-  /** Rim spec: how much a cell has grown, 0 on the rim to 1: as far as it's open, or as much as the outline covers it. */
-  const reach = (s: Segment): number =>
-    s.wordAlpha === 1 || s === landed ? 1 : Math.max(s.wordAlpha, over ? overlap(over, s) / (s.end - s.start) : 0);
-  /** A cell's inner edge as drawn. */
-  const innerOf = (s: Segment): number => (layout.opens && s.ring === outermost ? meetAt(layout, reach(s)) : s.inner);
   /**
    * How far from the center a cell's word goes, as a share of the wheel's radius: the middle of the cell. On a wheel that
    * opens, an outer word stays in the middle of its ring while its cell grows around it, and a sensation's name makes way
@@ -262,8 +252,15 @@ export function createWheelRenderer(
   const wordAt = (s: Segment): number => {
     const ring = layout.rings[s.ring]!;
     if (!layout.opens || s.ring !== outermost - 1) return (ring.inner + ring.outer) / 2;
-    const slide = landed?.parent === s.index ? 1 : over ? overlap(over, s) / (over.a1 - over.a0) : 0;
-    return (s.inner + Math.min(s.outer, meetAt(layout, slide))) / 2;
+    // From one of its feelings to the next, one grows as much as the other shrinks, so the name stays put.
+    let grown = 0;
+    let widened = 0;
+    for (const c of s.children) {
+      const cell = layout.segments[c]!;
+      widened = cell.widened;
+      grown += cell.wordAlpha - widened;
+    }
+    return (s.inner + meetAt(layout, Math.min(widened + grown, 1))) / 2;
   };
 
   function sector(cx: number, cy: number, r0: number, r1: number, a0: number, a1: number): void {
@@ -361,13 +358,13 @@ export function createWheelRenderer(
    * and growing to its own size, `own`, as the cell widens.
    */
   function growing(s: Segment, own: Fit, R: number, floor: number): Fit {
-    if (s.wordAlpha === 1) return own;
+    if (s.widened === 1) return own;
     const { inner, outer } = layout.rings[s.ring]!;
     // Its cell doubles as it opens, so this is the height it had closed.
-    const closed = ((s.end - s.start) / (1 + s.wordAlpha)) * ((inner + outer) / 2) * R;
+    const closed = ((s.end - s.start) / (1 + s.widened)) * ((inner + outer) / 2) * R;
     const max = Math.max(Math.floor(Math.min(own.px, closed - 2 * CLEAR_SIDE_PX) * 2) / 2, floor);
     const from = fitText(own.text, measureBold, { width: (outer - inner) * R - 2 * CLEAR_END_PX, height: TALL }, { min: floor, max }) ?? own;
-    return { text: own.text, px: Math.floor((from.px + (own.px - from.px) * s.wordAlpha) * 4) / 4 };
+    return { text: own.text, px: Math.floor((from.px + (own.px - from.px) * s.widened) * 4) / 4 };
   }
 
   /** `alpha`: an emoji's fade (emoji wheel spec §1); words fade by their color instead. */
@@ -508,9 +505,6 @@ export function createWheelRenderer(
       const previewSeg = preview && preview.segment !== lifted ? preview.segment : null;
       const flatT = lifted !== null ? Math.min(Math.max(f.flatT ?? 0, 0), 1) : 0;
       stats.flatT = flatT;
-      const outer = (i: number): boolean => layout.opens !== undefined && layout.segments[i]!.ring === outermost;
-      over = preview && outer(preview.segment) ? preview.edges : null;
-      landed = f.landed && lifted !== null && outer(lifted) ? layout.segments[lifted]! : null;
       const bold: { text: string; px: number; x: number; y: number; angle: number; color: string; ring: number; alpha: number }[] = [];
       viewWindow(cam, vp, win);
 
@@ -526,7 +520,7 @@ export function createWheelRenderer(
         if (s.index === lifted || !inWindow(s, win)) continue;
         const a0 = s.start + cam.rotation;
         const a1 = s.end + cam.rotation;
-        sector(cam.cx, cam.cy, innerOf(s) * R, s.outer * R, a0, a1);
+        sector(cam.cx, cam.cy, s.inner * R, s.outer * R, a0, a1);
         const now = f.lit[s.index] === 1;
         const before = f.prevLit[s.index] === 1;
         if (now === before || f.fadeT >= 1) {
@@ -564,14 +558,13 @@ export function createWheelRenderer(
         const lit = f.fadeT >= 0.5 ? f.lit[s.index] === 1 : f.prevLit[s.index] === 1;
         // An emoji fades across the fade, as its cell's fill does.
         const alpha = emoji ? emojiAlpha(f.prevLit[s.index] === 1) + (emojiAlpha(f.lit[s.index] === 1) - emojiAlpha(f.prevLit[s.index] === 1)) * Math.min(Math.max(f.fadeT, 0), 1) : 1;
-        const shown = reach(s);
         // A closed feeling has no word. It's fitted all the same, so opening its sensation fits nothing.
-        if (shown === 0) continue;
-        if (s.index === previewSeg || shown > s.wordAlpha) {
-          // Drawn after the opened word, so nothing covers it. A closed feeling's word fades in as the outline reaches it,
-          // so you can see what a spin will open.
+        if (s.wordAlpha === 0) continue;
+        if (s.index === previewSeg || s.wordAlpha > s.widened) {
+          // Drawn after the opened word, so nothing covers it. A closed feeling's word fades in as a spin grows it, so you
+          // can see what the spin will open.
           const b = growing(s, flatBold(s.index, boxLen, labelHeight(s, rMid), fit, floor), R, floor);
-          bold.push({ text: b.text, px: b.px, x, y, angle, color: table.label(s.hue, s.ring, lit), ring: s.ring, alpha: alpha * shown });
+          bold.push({ text: b.text, px: b.px, x, y, angle, color: table.label(s.hue, s.ring, lit), ring: s.ring, alpha: alpha * s.wordAlpha });
           continue;
         }
         drawLabel(fit.text, fit.px, false, x, y, angle, 1, table.label(s.hue, s.ring, lit), alpha * s.wordAlpha);
@@ -611,7 +604,7 @@ export function createWheelRenderer(
         // Opened: lifted past its ring, with one shadow, pulsing in about its center. Spin preview spec §2.1: while a
         // turn previews another word, all three ease away with flatT, so it lies flat in its ring.
         const u = 1 - flatT;
-        const r0 = Math.max(0, innerOf(s) * R - LIFT_RADIAL_PX * u);
+        const r0 = Math.max(0, s.inner * R - LIFT_RADIAL_PX * u);
         const r1 = s.outer * R + LIFT_RADIAL_PX * u;
         // How far it widens on each side, in radians, lifted by `u` and fully.
         const fullSide = LIFT_SIDE_PX / Math.max(rMid, 1);
@@ -659,9 +652,8 @@ export function createWheelRenderer(
             }
           }
           label = growing(s, label, R, floor);
-          const shownBy = reach(s);
-          if (shownBy > 0) {
-            drawLabel(label.text, label.px, true, x, y, angle, p, table.label(s.hue, s.ring, true), shownBy);
+          if (s.wordAlpha > 0) {
+            drawLabel(label.text, label.px, true, x, y, angle, p, table.label(s.hue, s.ring, true), s.wordAlpha);
             stats.labelsByRing[s.ring]!++;
           }
         }

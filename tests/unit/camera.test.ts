@@ -299,7 +299,7 @@ describe('resting cameras', () => {
 
 describe('the body wheel keeps its zooms with a thinner outer ring (good feelings spec §1)', () => {
   const body = buildLayout(loadData().wheels.find((w) => w.id === 'body')!);
-  // What these were with rings at 0.12, 0.32, 0.62, 1 and 124 feelings. They must never follow the slivers, or how many
+  // What these were with rings at 0.12, 0.32, 0.62, 1 and 124 feelings. They must never follow the rim's cells, or how many
   // feelings the wheel has: that would zoom and rest every wheel differently.
   const views = [
     // width, height, rest, the resting scale and cx, an opened feeling's scale

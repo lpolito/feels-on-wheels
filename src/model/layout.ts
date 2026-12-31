@@ -29,8 +29,10 @@ export interface Segment {
   sized: number;
   /** Its width once it's opened: on a wheel that opens, a middle or outer cell is then twice as wide as at rest. */
   openWidth: number;
-  /** How visible its word is, 0 to 1. On a wheel that opens, an outer word shows only while its middle word is open. */
+  /** How visible its word is, 0 to 1. On a wheel that opens, an outer cell's follows how far it has grown from the rim. */
   wordAlpha: number;
+  /** How much it has widened, 0 to 1: on a wheel that opens, as much as its middle word is open. Always 1 elsewhere. */
+  widened: number;
 }
 
 export interface Ring {
@@ -99,7 +101,7 @@ export function buildLayout(wheel: Wheel, home?: Map<FeelingId, Home>): Layout {
         index, path, node: ref, ring,
         start: cursor, end: cursor + width, mid: cursor + width / 2,
         inner: wheel.rings[ring]!.inner, outer: wheel.rings[ring]!.outer,
-        parent, children: [], hue: segHue, leafCount, sized: width, openWidth: width, wordAlpha: 1,
+        parent, children: [], hue: segHue, leafCount, sized: width, openWidth: width, wordAlpha: 1, widened: 1,
       });
       ringMembers[ring]!.push(index);
       if (parent >= 0) segments[parent]!.children.push(index);
@@ -133,6 +135,7 @@ export function buildLayout(wheel: Wheel, home?: Map<FeelingId, Home>): Layout {
     if (s.ring === outermost) {
       s.inner = opens.rim;
       s.wordAlpha = 0;
+      s.widened = 0;
     }
   }
 

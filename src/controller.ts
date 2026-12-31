@@ -246,11 +246,9 @@ export function createController(
         // action sends it, so the wheel never stops part-way zoomed.
         if (wasMoving) camera.stop();
         userSpin = false;
-        // The word at 3 o'clock is drawn at full depth in a spin, and stays so once it opens (rim spec).
-        const full = previewing && ring !== null ? centered(ring) : s.opened ? s.selected : null;
         previewing = false;
         beforeLastTap = s;
-        const hit = hitTest(layout, cam, vp, i.x, i.y, full);
+        const hit = hitTest(layout, cam, vp, i.x, i.y);
         lastTapHit = hit;
         if (wasMoving && (hit === null || hit === s.selected)) {
           // Tapping a moving wheel means "stop here": never clear, close or open (spec §3.3).

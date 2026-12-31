@@ -792,8 +792,19 @@ test.describe('the outer ring opens', () => {
       await page.mouse.move(p.x, p.y);
       await page.mouse.down();
       await page.mouse.move(p.x, p.y - 220, { steps: 12 });
-      // While the wheel turns, the outline floats, and the closed feeling at 3 o'clock shows its word.
-      await expect.poll(() => page.evaluate(() => [window.__fw.floatingOutline(), window.__fw.labelsByRing()[2]! > 3])).toEqual([true, true]);
+      // While the wheel turns, the outline floats, and the one closed feeling at 3 o'clock grows to full depth (0.76 to 1).
+      const grown = () => page.evaluate(() => {
+        const { cx, cy, scale } = window.__fw.camera();
+        const R = window.__fw.viewport().radius * scale;
+        return Array.from(document.querySelectorAll<HTMLElement>('#a11y-tree [data-index]'), (el) => window.__fw.pathOf(Number(el.dataset['index']))!)
+          .filter((x) => x.split('/').length === 3 && !x.startsWith('whole-body/frozen/'))
+          .filter((x) => {
+            const at = window.__fw.segmentScreenPoint(x);
+            return Math.hypot(at.x - cx, at.y - cy) / R < 0.885;
+          }).map((x) => window.__fw.offCenter(x) < 0.06);
+      });
+      await expect.poll(grown).toEqual([true]);
+      expect(await page.evaluate(() => window.__fw.floatingOutline())).toBe(true);
       await page.mouse.up();
       // With reduced motion the wheel jumps to where it will stop, and the word there opens on the next frame.
       await expect.poll(() => selectedPath(page)).not.toMatch(/^whole-body\/frozen\//);
@@ -807,6 +818,51 @@ test.describe('the outer ring opens', () => {
       expect(errors).toEqual([]);
     });
   }
+
+  test("Review Focus: in a spin, the feeling at 3 o'clock grows and is landed on without a jump or a dip", async ({ page }) => {
+    await open(page, '/body/whole-body/frozen/shocked');
+    // Each feeling's depth on every frame, from where its middle is drawn: 0 on the rim (0.92 to 1), 1 at 0.76 to 1.
+    await page.evaluate(() => {
+      const paths = Array.from(document.querySelectorAll<HTMLElement>('#a11y-tree [data-index]'), (el) => window.__fw.pathOf(Number(el.dataset['index']))!)
+        .filter((x) => x.split('/').length === 3);
+      const log: Record<string, number[]> = Object.fromEntries(paths.map((x) => [x, []]));
+      const opened: (string | null)[] = [];
+      Object.assign(window, { __depths: log, __opened: opened });
+      const read = () => {
+        const { cx, cy, scale } = window.__fw.camera();
+        const R = window.__fw.viewport().radius * scale;
+        for (const x of paths) {
+          const at = window.__fw.segmentScreenPoint(x);
+          log[x]!.push((0.96 - Math.hypot(at.x - cx, at.y - cy) / R) / 0.08);
+        }
+        opened.push(window.__fw.pathOf(window.__fw.state().selected));
+        requestAnimationFrame(read);
+      };
+      requestAnimationFrame(read);
+    });
+    const p = await point(page, 'whole-body/frozen/shocked');
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.mouse.move(p.x, p.y - 220, { steps: 30 });
+    await page.mouse.up();
+    await expect.poll(() => selectedPath(page)).not.toMatch(/^whole-body\/frozen\//);
+    await idle(page);
+    const landed = (await selectedPath(page))!;
+    const [depths, opened] = await page.evaluate(() => {
+      const w = window as unknown as { __depths: Record<string, number[]>; __opened: (string | null)[] };
+      return [w.__depths, w.__opened] as const;
+    });
+    expect(Object.keys(depths).length).toBeGreaterThan(100);
+    // A frame's step is at most 1/30 s of the ease, however slow the machine.
+    const jumps = Object.entries(depths).flatMap(([path, d]) => d.flatMap((x, k) => (k > 0 && Math.abs(x - d[k - 1]!) >= 0.3 ? [`${path}, frame ${k}`] : [])));
+    expect(jumps).toEqual([]);
+    const own = depths[landed]!;
+    expect(own.at(-1)).toBeGreaterThan(0.99);
+    expect(own[opened.indexOf(landed)], 'it has grown by the time it opens').toBeGreaterThan(0.5);
+    // Once it's most of the way there it never shrinks back.
+    const grown = own.slice(own.findIndex((x) => x > 0.9));
+    expect(grown.filter((x, k) => k > 0 && x < grown[k - 1]! - 1e-6)).toEqual([]);
+  });
 
   test('Review Focus: leaving mid-opening, for About or another wheel, and coming back', async ({ page }) => {
     const errors: Error[] = [];

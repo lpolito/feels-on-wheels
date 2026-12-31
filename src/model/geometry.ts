@@ -91,18 +91,15 @@ export function segmentAt(layout: Layout, ring: number, theta: number): number {
   return best;
 }
 
-/**
- * The cell drawn at a point. Short of a closed outer cell, that's its middle cell, which reaches out to the rim. `full`: a
- * cell drawn at its ring's full depth even so (rim spec, "Spinning").
- */
-export function hitTest(layout: Layout, cam: Camera, vp: Viewport, x: number, y: number, full: number | null = null): number | null {
+/** The cell drawn at a point. Short of a closed outer cell, that's its middle cell, which reaches out to the rim. */
+export function hitTest(layout: Layout, cam: Camera, vp: Viewport, x: number, y: number): number | null {
   if (x < 0 || y < 0 || x > drawWidthOf(vp) || y > vp.height) return null;
   const { r, theta } = toPolar(x, y, cam, vp);
   const ring = ringAt(layout, r);
   const hit = ring === null ? null : cellAt(layout, ring, theta);
   if (hit === null) return null;
   const s = layout.segments[hit]!;
-  return r < s.inner && hit !== full ? s.parent : hit;
+  return r < s.inner ? s.parent : hit;
 }
 
 /** The rotation that puts seg.mid at screen angle 0, choosing the equivalent nearest to current. */

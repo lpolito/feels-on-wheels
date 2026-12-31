@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { loadData } from '../../src/data/load';
-import { buildLayout } from '../../src/model/layout';
+import { buildLayout, type Layout } from '../../src/model/layout';
+import { createUnfold, type Unfold } from '../../src/model/unfold';
 import type { Wheel } from '../../src/data/types';
 import {
   TAU, cellAt, hitTest, inWindow, normAngle, overDisc, ringAt, rotationToCenter, segmentAt, snapRotation, toPolar, viewWindow,
@@ -101,7 +102,7 @@ describe('view window', () => {
     const w = viewWindow(centered(1, 0), vp);
     expect(w.full).toBe(true);
     expect(w.rMin).toBe(0);
-    for (const s of layout.segments) expect(inWindow(s, layout.rings[s.ring]!, w)).toBe(true);
+    for (const s of layout.segments) expect(inWindow(s, w)).toBe(true);
   });
 
   test('viewWindow in ring focus excludes segments on the far side', () => {
@@ -111,12 +112,12 @@ describe('view window', () => {
     const w = viewWindow(cam, vp);
     expect(w.full).toBe(false);
     const atAngle = (theta: number) => layout.segments[segmentAt(layout, 2, theta)]!;
-    expect(inWindow(atAngle(0.001), layout.rings[2]!, w)).toBe(true);
-    expect(inWindow(atAngle(TAU - 0.001), layout.rings[2]!, w)).toBe(true);
-    expect(inWindow(atAngle(Math.PI), layout.rings[2]!, w)).toBe(false);
+    expect(inWindow(atAngle(0.001), w)).toBe(true);
+    expect(inWindow(atAngle(TAU - 0.001), w)).toBe(true);
+    expect(inWindow(atAngle(Math.PI), w)).toBe(false);
     // The core ring sits entirely off-screen to the left at this zoom.
-    expect(inWindow(layout.segments[layout.rings[0]!.segments[0]!]!, layout.rings[0]!, w)).toBe(false);
-    const visible = layout.segments.filter((s) => inWindow(s, layout.rings[s.ring]!, w)).length;
+    expect(inWindow(layout.segments[layout.rings[0]!.segments[0]!]!, w)).toBe(false);
+    const visible = layout.segments.filter((s) => inWindow(s, w)).length;
     expect(visible).toBeLessThan(40);
   });
 });
@@ -148,6 +149,56 @@ describe('drawWidth (spec v2.2 §3.1)', () => {
   test('viewWindow reaches the canvas corners, not the aim width', () => {
     const off: Camera = { scale: 4, rotation: 0, cx: -300, cy: 200 };
     expect(viewWindow(off, wide).rMax).toBeCloseTo(Math.hypot(800 + 300, 200) / (192 * 4), 6);
+  });
+});
+
+describe("the body wheel's rim (rim spec)", () => {
+  const bodyWheel = loadData().wheels.find((w) => w.id === 'body')!;
+  const cam = centered(1, 0.4);
+  let body: Layout;
+  let unfold: Unfold;
+  beforeEach(() => {
+    body = buildLayout(bodyWheel);
+    unfold = createUnfold(body);
+  });
+  const at = (p: string): number => body.byPath.get(p)!;
+  /** What a tap hits, this far out (a share of the wheel's radius) along the middle of cell `i`. */
+  const hit = (i: number, r: number): number | null => {
+    const p = project(cam, r, body.segments[i]!.mid);
+    return hitTest(body, cam, vp, p.x, p.y);
+  };
+
+  test('taps follow the rim', () => {
+    const [chills, awe, frozen, shocked] = ['whole-body/chills', 'whole-body/chills/awe', 'whole-body/frozen', 'whole-body/frozen/shocked'].map(at) as [number, number, number, number];
+    for (const r of [0.43, 0.8, 0.919]) expect(hit(awe, r), `closed, ${r}`).toBe(chills);
+    for (const r of [0.921, 0.99]) expect(hit(awe, r), `closed, ${r}`).toBe(awe);
+    unfold.open(chills);
+    unfold.finish(null);
+    expect(hit(awe, 0.75)).toBe(chills);
+    expect(hit(awe, 0.8)).toBe(awe);
+    expect(hit(shocked, 0.8), 'a closed neighbor').toBe(frozen);
+  });
+
+  test('Review Focus: a tap while feelings fold picks what is drawn there', () => {
+    const [chills, awe] = ['whole-body/chills', 'whole-body/chills/awe'].map(at) as [number, number];
+    unfold.open(chills);
+    unfold.finish(null);
+    unfold.open(null);
+    for (let k = 0; k < 5; k++) unfold.step(16, null);
+    const { inner } = body.segments[awe]!;
+    expect(inner).toBeGreaterThan(0.77);
+    expect(inner).toBeLessThan(0.91);
+    expect(hit(awe, inner - 0.002)).toBe(chills);
+    expect(hit(awe, inner + 0.002)).toBe(awe);
+  });
+
+  test('Review Focus: a closed sensation is in view when only the outer wheel is', () => {
+    const chills = body.segments[at('whole-body/chills')]!;
+    const w = { rMin: 0.8, rMax: 1.2, full: true, from: 0, to: 0 };
+    expect(inWindow(chills, w)).toBe(true);
+    unfold.open(chills.index);
+    unfold.finish(null);
+    expect(inWindow(chills, w)).toBe(false);
   });
 });
 

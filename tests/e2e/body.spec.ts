@@ -387,9 +387,9 @@ test.describe('v2.1: context rings', () => {
   test.beforeEach(({ isMobile }) => test.skip(Boolean(isMobile), 'sets its own viewport'));
   test.use({ viewport: { width: 393, height: 851 } });
 
-  test('portrait phone: with a place opened the outer ring shows lines, and with a sensation opened, its words', async ({ page }) => {
+  test('portrait phone: with a place opened the outer ring has no words, and with a sensation opened, its own', async ({ page }) => {
     await open(page, '/body/head');
-    expect(await page.evaluate(() => [window.__fw.labelsByRing()[2], window.__fw.lines() > 0])).toEqual([0, true]);
+    expect(await page.evaluate(() => window.__fw.labelsByRing()[2])).toBe(0);
     await open(page, '/body/head/headache');
     expect(await page.evaluate(() => window.__fw.labelsByRing()[2])).toBe(2);
   });
@@ -643,12 +643,21 @@ test.describe('Back to the body wheel', () => {
   });
 });
 
-// Good feelings spec §1: the outer ring rests as slivers, and a sensation's feelings open when it's picked or opened.
+// Rim spec: the outer ring rests as a rim with no words, and a sensation's feelings expand when it's picked or opened.
 test.describe('the outer ring opens', () => {
   const point = (page: Page, path: string) => page.evaluate((p) => window.__fw.segmentScreenPoint(p), path);
   const words = (page: Page) => page.evaluate(() => window.__fw.labelsByRing()[2]);
   const off = (page: Page, path: string) => page.evaluate((p) => window.__fw.offCenter(p), path);
   const apart = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  test('at rest, names are the size they were before the rim', async ({ page, browserName, isMobile }) => {
+    test.skip(browserName !== 'chromium' || Boolean(isMobile), 'one engine, own viewports');
+    for (const [width, height, sizes] of [[390, 844, [10.5, 9.5]], [1440, 900, [13, 11.5]]] as const) {
+      await page.setViewportSize({ width, height });
+      await open(page, '/body');
+      expect(await page.evaluate(() => window.__fw.labelSizes().slice(0, 2)), `${width}×${height}`).toEqual(sizes);
+    }
+  });
 
   test('picking sensations never turns the wheel, and Start over puts every place back', async ({ page }) => {
     await open(page, '/body');
@@ -657,10 +666,10 @@ test.describe('the outer ring opens', () => {
     const far = 'throat/dry-mouth';
     const before = await point(page, far);
     for (const p of ['whole-body/chills', 'whole-body/frozen', 'stomach/queasy', 'whole-body/drained']) {
-      const at = await point(page, p);
+      const at = await off(page, p);
       await tapPath(page, p);
       expect(await selectedPath(page)).toBe(p);
-      expect(apart(await point(page, p), at), `${p} stays near where it was tapped`).toBeLessThan(20);
+      expect(Math.abs((await off(page, p)) - at), `${p} stays near where it was tapped`).toBeLessThan(0.13);
       expect(apart(await point(page, far), before), `${far} after ${p}`).toBeLessThan(0.5);
     }
     await page.getByRole('button', { name: 'Start over' }).click();
@@ -668,15 +677,16 @@ test.describe('the outer ring opens', () => {
     for (const [i, p] of places.entries()) expect(apart(await point(page, p), rest[i]!), p).toBeLessThan(0.5);
   });
 
-  test('tapping a sliver picks its feeling and opens its sensation; a second tap opens the word', async ({ page }) => {
+  test('tapping the rim picks the feeling there and shows its sensation\'s words; a second tap opens the word', async ({ page }) => {
     await open(page, '/body');
     expect(await words(page)).toBe(0);
-    const at = await point(page, 'whole-body/frozen/shocked');
+    // Its cell grows inward, so its middle moves in, but never round the wheel.
+    const at = await off(page, 'whole-body/frozen/shocked');
     await tapPath(page, 'whole-body/frozen/shocked');
     expect(await selectedPath(page)).toBe('whole-body/frozen/shocked');
     expect((await state(page)).opened).toBe(false);
     await expect(title(page)).toHaveText('Shocked');
-    expect(apart(await point(page, 'whole-body/frozen/shocked'), at)).toBeLessThan(0.5);
+    expect(Math.abs((await off(page, 'whole-body/frozen/shocked')) - at)).toBeLessThan(1e-3);
     expect(await words(page)).toBe(3);
     await tapPath(page, 'whole-body/frozen/shocked');
     expect((await state(page)).opened).toBe(true);
@@ -710,9 +720,10 @@ test.describe('the outer ring opens', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/body');
     const p = await point(page, 'whole-body/chills');
+    const at = await off(page, 'whole-body/chills');
     await page.mouse.click(p.x, p.y);
     expect(await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([window.__fw.moving(), window.__fw.labelsByRing()[2]])))))).toEqual([false, 3]);
-    expect(apart(await point(page, 'whole-body/chills'), p)).toBeLessThan(0.5);
+    expect(Math.abs((await off(page, 'whole-body/chills')) - at)).toBeLessThan(1e-3);
   });
 
   test('Review Focus: leaving mid-opening, for About or another wheel, and coming back', async ({ page }) => {

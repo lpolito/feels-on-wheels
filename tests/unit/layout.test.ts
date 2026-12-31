@@ -196,8 +196,8 @@ describe('a ring with gaps', () => {
 describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
   const widthOf = (s: { start: number; end: number }): number => s.end - s.start;
 
-  test('it rests as even slivers in a thinner ring, with words sized as if it had 124 feelings', () => {
-    expect(bodyLayout.rings.map((r) => r.inner).concat(1)).toEqual([0.12, 0.37, 0.76, 1]);
+  test('it rests as even cells in a thinner ring, with words sized as if it had 124 feelings', () => {
+    expect(bodyLayout.rings.map((r) => r.inner).concat(1)).toEqual([0.12, 0.42, 0.76, 1]);
     const outer = bodyLayout.rings[2]!.segments.map((i) => bodyLayout.segments[i]!);
     for (const s of outer) {
       expect(widthOf(s), s.path).toBeCloseTo((2 * Math.PI) / outer.length, 9);
@@ -215,11 +215,17 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
     }
   });
 
-  test('the other wheels have no opens: every cell is sized by its own width, and shows its word', () => {
+  test('at rest its feelings are a rim, and its sensations reach out to meet them', () => {
+    const edges = [[0.12, 0.42], [0.42, 0.92], [0.92, 1]];
+    for (const s of bodyLayout.segments) expect([s.inner, s.outer], s.path).toEqual(edges[s.ring]);
+  });
+
+  test('the other wheels have no opens: every cell fills its ring, is sized by its own width, and shows its word', () => {
     for (const l of [layout, buildLayout(wheels.find((w) => w.id === 'emoji')!)]) {
       expect(l.opens).toBeUndefined();
       for (const s of l.segments) {
         expect([s.sized, s.openWidth, s.wordAlpha], s.path).toEqual([widthOf(s), widthOf(s), 1]);
+        expect([s.inner, s.outer], s.path).toEqual([l.rings[s.ring]!.inner, l.rings[s.ring]!.outer]);
       }
     }
   });

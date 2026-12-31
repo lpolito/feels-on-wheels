@@ -1,4 +1,4 @@
-import type { Layout, Ring, Segment } from './layout';
+import type { Layout, Segment } from './layout';
 
 export interface Viewport {
   /**
@@ -91,11 +91,15 @@ export function segmentAt(layout: Layout, ring: number, theta: number): number {
   return best;
 }
 
+/** The cell drawn at a point. Short of a closed outer cell, that's its middle cell, which reaches out to the rim. */
 export function hitTest(layout: Layout, cam: Camera, vp: Viewport, x: number, y: number): number | null {
   if (x < 0 || y < 0 || x > drawWidthOf(vp) || y > vp.height) return null;
   const { r, theta } = toPolar(x, y, cam, vp);
   const ring = ringAt(layout, r);
-  return ring === null ? null : cellAt(layout, ring, theta);
+  const hit = ring === null ? null : cellAt(layout, ring, theta);
+  if (hit === null) return null;
+  const s = layout.segments[hit]!;
+  return r < s.inner ? s.parent : hit;
 }
 
 /** The rotation that puts seg.mid at screen angle 0, choosing the equivalent nearest to current. */
@@ -154,8 +158,8 @@ export function viewWindow(cam: Camera, vp: Viewport, out?: ViewWindow): ViewWin
   return w;
 }
 
-export function inWindow(seg: Segment, ring: Ring, w: ViewWindow): boolean {
-  if (ring.outer < w.rMin || ring.inner > w.rMax) return false;
+export function inWindow(seg: Segment, w: ViewWindow): boolean {
+  if (seg.outer < w.rMin || seg.inner > w.rMax) return false;
   if (w.full) return true;
   return (
     (seg.start <= w.to && seg.end >= w.from) ||

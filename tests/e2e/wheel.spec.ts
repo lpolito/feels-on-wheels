@@ -936,15 +936,14 @@ test.describe('v2.1: phones turned sideways', () => {
 
   for (const [width, height] of [[851, 393], [667, 375]] as const) {
     for (const url of ['/', '/body']) {
-      test(`${width}×${height} ${url} at rest: the side view, labels on every ring, message beside the wheel`, async ({ page }) => {
+      test(`${width}×${height} ${url} at rest: the side view, labels in view, message beside the wheel`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         await open(page, url);
         expect((await state(page)).view.mode).toBe('wheel');
         expect((await page.evaluate(() => window.__fw.camera())).scale).toBeGreaterThan(1.5);
-        // The body wheel's outer ring rests as lines in place of words (good feelings spec §1).
+        // The body wheel's outer ring rests as a rim, with no words (rim spec).
         const labels = await page.evaluate(() => window.__fw.labelsByRing());
-        if (url === '/body') labels[2] = await page.evaluate(() => window.__fw.lines());
-        for (const n of labels) expect(n).toBeGreaterThan(0);
+        expect(labels.map((n) => n > 0), JSON.stringify(labels)).toEqual([true, true, url !== '/body']);
         // v2.2 §3.2: the wheel aims left of the column (the canvas itself now spans the app).
         const aim = await page.evaluate(() => { const v = window.__fw.viewport(); return (v.left ?? 0) + v.width; });
         const msg = (await hint(page).boundingBox())!;
@@ -1082,7 +1081,7 @@ test.describe('v2.2: the wheel under the column', () => {
       await settled(page);
       const { cam, vp, ring } = await opened(page);
       const R = vp.radius * cam.scale;
-      const inner = (url.startsWith('/body') ? [0.12, 0.37, 0.76] : [0.12, 0.32, 0.62])[ring]!;
+      const inner = (url.startsWith('/body') ? [0.12, 0.42, 0.76] : [0.12, 0.32, 0.62])[ring]!;
       expect(cam.cx + inner * R - 10, `${url}: clear of the notch`).toBeGreaterThanOrEqual(59 + 16 - 0.5);
       await expectClearOfCard(page, url);
     }

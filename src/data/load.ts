@@ -72,6 +72,8 @@ export function validateWheel(
     if (!isObj(o) || !count(o.cells) || !count(o.coreCells) || !Array.isArray(o.rings) || o.rings.length !== rings.length) {
       fail(`wheel ${w.id}: opens needs cells, coreCells, and one ring for each of the wheel's`);
     }
+    const { inner, outer } = rings[rings.length - 1]!;
+    if (typeof o.rim !== 'number' || o.rim <= inner || o.rim >= outer) fail(`wheel ${w.id}: opens.rim must be inside the outer ring`);
   }
   // Wheel and card spec §1: the wheel rests on one of its center nodes.
   if (typeof w.start !== 'string' || !(w.children as WheelNode[]).some((n) => nodeRef(n).id === w.start)) {

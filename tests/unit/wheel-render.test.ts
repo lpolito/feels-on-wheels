@@ -27,8 +27,8 @@ type StrokeRec = { style: string; lineWidth: number; arcs: Arc[] };
 interface Rec {
   fills: string[]; strokes: string[]; texts: string[]; fonts: string[]; shadowSets: number;
   strokeLog: StrokeRec[];
-  /** Each straight line stroked: its length, and what it was drawn with. */
-  lines: { length: number; lineWidth: number; lineCap: string; alpha: number; style: string }[];
+  /** Each straight line stroked, as its points. */
+  lines: [number, number][][];
   /** One fill call: its style and the arcs in its path. */
   fillLog: { style: string; arcs: Arc[] }[];
   /** The transform's translation (e, f) at each fillText. */
@@ -71,8 +71,7 @@ function fakeCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2
     stroke: () => {
       rec.strokes.push(state.strokeStyle);
       rec.strokeLog.push({ style: state.strokeStyle, lineWidth: state.lineWidth, arcs: path.slice() });
-      const [from, to] = points;
-      if (from && to) rec.lines.push({ length: Math.hypot(to[0] - from[0], to[1] - from[1]), lineWidth: state.lineWidth, lineCap: state.lineCap, alpha: state.globalAlpha, style: state.strokeStyle });
+      if (points.length > 0) rec.lines.push(points.slice());
     },
     fillText: (t: string) => {
       rec.texts.push(t); rec.fonts.push(state.font); rec.textAt.push({ text: t, ...tf });
@@ -312,9 +311,8 @@ describe('label sizes by ring', () => {
       r.resize(300, 300, 1);
       const all = litMask(l, null);
       r.draw({ ...frame(tiny), lit: all, prevLit: all });
-      // On the body wheel, a feeling whose sensation is closed is a line where its word goes (good feelings spec §1).
-      expect(r.stats.labelsDrawn + r.stats.lines, l.wheelId).toBe(l.segments.length);
-      expect(r.stats.lines, l.wheelId).toBe(l.opens ? l.rings[2]!.segments.length : 0);
+      // On the body wheel, a feeling has no word until its sensation opens (rim spec).
+      expect(r.stats.labelsDrawn, l.wheelId).toBe(l.segments.length - (l.opens ? l.rings[2]!.segments.length : 0));
       expect(Math.min(...rec.fonts.map(pxOf)), `${l.wheelId}: some labels under the old 8 px floor`).toBeLessThan(8);
       expect(r.stats.labelsByRing.reduce((a, b) => a + b, 0)).toBe(r.stats.labelsDrawn);
     }
@@ -966,71 +964,93 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
     return { l, unfold, r, rec, draw, at: (p: string) => l.byPath.get(p)! };
   }
 
-  test('at rest every feeling is a line as long as its word, and no word', () => {
-    const { l, r, draw } = bodyOn(whole);
-    const { lines, texts } = draw();
-    const feelings = l.rings[2]!.segments;
-    expect(r.stats.labelsByRing[2]).toBe(0);
-    expect(r.stats.lines).toBe(feelings.length);
-    expect(lines).toHaveLength(feelings.length);
-    const px = r.stats.sizes[2]!;
-    expect(px).toBeGreaterThan(5);
-    feelings.forEach((i, k) => {
-      const s = l.segments[i]!;
-      const text = wheelCellLabel(s.node);
-      const line = lines[k]!;
-      expect(line.lineCap, s.path).toBe('round');
-      expect(line.lineWidth, s.path).toBeCloseTo(0.22 * px, 9);
-      // Its round caps add half its thickness at each end.
-      expect(line.length + line.lineWidth, s.path).toBeCloseTo(fakeWidth(text, `600 ${px}px`), 0);
-      expect(line.alpha, s.path).toBeCloseTo(0.35, 9);
-      expect(line.style, s.path).toBe(bodyTable.label(s.hue, 2, true));
-    });
-    expect(texts).toContain('Chills');
-    expect(texts).not.toContain('Awe');
+  /** The radii of an arc-sided path, inner first. */
+  const radii = (x: { arcs: Arc[] }): number[] => x.arcs.map((a) => a.r).sort((a, b) => a - b);
+  /** How far from the wheel's center a word was drawn. */
+  const distance = (rec: Rec, text: string, cam: Camera): number => {
+    const drawn = rec.textAt.filter((t) => t.text === text);
+    expect(drawn, text).toHaveLength(1);
+    return Math.hypot(drawn[0]!.e - cam.cx, drawn[0]!.f - cam.cy);
+  };
+  const outlines = (rec: Rec): StrokeRec[] => rec.strokeLog.filter((x) => x.lineWidth === OUTLINE_PX);
+
+  test('at rest every feeling is a bare cell on the rim', () => {
+    for (const pal of [bodyPalette, { ...bodyPalette, forced: true }]) {
+      const { l, r, draw } = bodyOn(whole, pal);
+      const cam = overviewCamera(whole, 0);
+      const R = whole.radius * cam.scale;
+      const rec = draw(cam);
+      expect(r.stats.labelsByRing[2]).toBe(0);
+      expect([...rec.texts].sort()).toEqual(l.segments.filter((s) => s.ring < 2).map((s) => wheelCellLabel(s.node)).sort());
+      expect(rec.lines).toEqual([]);
+      // Fills follow the segments' order; from here every cell is in view.
+      for (const i of l.rings[2]!.segments) {
+        const [r0, r1] = radii(rec.fillLog[i]!);
+        expect(r0, l.segments[i]!.path).toBeCloseTo(0.92 * R, 6);
+        expect(r1, l.segments[i]!.path).toBeCloseTo(R, 6);
+      }
+    }
   });
 
-  test('in forced colors the line is at full strength', () => {
-    const { lines } = bodyOn(whole, { ...bodyPalette, forced: true }).draw();
-    expect(new Set(lines.map((x) => x.alpha))).toEqual(new Set([1]));
+  test("a closed sensation's name sits in the middle of its longer cell", () => {
+    const { draw } = bodyOn(whole);
+    const cam = overviewCamera(whole, 0);
+    expect(distance(draw(cam), 'Chills', cam)).toBeCloseTo(0.67 * whole.radius * cam.scale, 6);
   });
 
-  test('as a sensation opens, its words fade in and its lines out', () => {
+  test('as a sensation opens, its words fade in and its name slides in', () => {
     const { l, unfold, r, draw, at } = bodyOn(whole);
-    const chills = at('whole-body/chills');
-    const words = l.segments[chills]!.children.map((i) => wheelCellLabel(l.segments[i]!.node));
-    unfold.open(chills);
+    const cam = overviewCamera(whole, 0);
+    const R = whole.radius * cam.scale;
+    const chills = l.segments[at('whole-body/chills')]!;
+    const words = chills.children.map((i) => wheelCellLabel(l.segments[i]!.node));
+    unfold.open(chills.index);
     for (let k = 0; k < 8; k++) unfold.step(16, null);
-    const { wordAlpha } = l.segments[l.segments[chills]!.children[0]!]!;
+    const { wordAlpha } = l.segments[chills.children[0]!]!;
     expect(wordAlpha).toBeGreaterThan(0.2);
     expect(wordAlpha).toBeLessThan(0.8);
-    const mid = draw();
+    const mid = draw(cam);
     for (const w of words) expect(mid.alphaAt[mid.texts.indexOf(w)], w).toBeCloseTo(wordAlpha, 9);
-    expect(mid.lines.filter((x) => Math.abs(x.alpha - 0.35 * (1 - wordAlpha)) < 1e-9)).toHaveLength(words.length);
+    expect(chills.outer).toBeLessThan(0.91);
+    expect(distance(mid, 'Chills', cam)).toBeCloseTo(((chills.inner + chills.outer) / 2) * R, 6);
     unfold.finish(null);
-    const done = draw();
+    const done = draw(cam);
     for (const w of words) expect(done.alphaAt[done.texts.indexOf(w)], w).toBe(1);
     expect(r.stats.labelsByRing[2]).toBe(words.length);
-    expect(r.stats.lines).toBe(l.rings[2]!.segments.length - words.length);
+    expect(distance(done, 'Chills', cam)).toBeCloseTo(0.59 * R, 6);
   });
 
-  test("a sliver passing 3 o'clock in a spin shows its word in full, and no line", () => {
-    const { vp, o } = screens[0]!;
-    const { l, unfold, r, rec, draw, at } = bodyOn(vp);
-    const from = at('whole-body/chills/awe');
-    unfold.open(from);
-    unfold.finish(null);
-    const to = l.segments[l.segments[at('whole-body/drained')]!.children[0]!]!;
-    const lit = litMask(l, from);
-    const cam = ringFocusCamera(l, 2, vp, -to.mid, o);
-    const over = { selected: from, opened: true, lit, prevLit: lit, flatT: 1 };
-    draw(cam, over);
-    const before = r.stats.lines;
-    draw(cam, { ...over, preview: { segment: to.index, edges: { a0: to.start, a1: to.end } } });
-    expect(r.stats.lines).toBe(before - 1);
-    const k = rec.texts.findIndex((t, n) => t === wheelCellLabel(to.node) && rec.fonts[n]!.startsWith('800 '));
-    expect(k).toBeGreaterThanOrEqual(0);
-    expect(rec.alphaAt[k]).toBe(1);
+  test('a picked sensation is outlined out to the rim', () => {
+    const { draw, at } = bodyOn(whole);
+    const cam = overviewCamera(whole, 0);
+    const R = whole.radius * cam.scale;
+    const drawn = outlines(draw(cam, { selected: at('whole-body/chills') }));
+    expect(drawn).toHaveLength(1);
+    const [r0, r1] = radii(drawn[0]!);
+    expect(r0).toBeCloseTo(0.42 * R, 6);
+    expect(r1).toBeCloseTo(0.92 * R, 6);
+  });
+
+  test('an opened sensation shortens as its feelings grow', () => {
+    for (const { vp, o } of screens) {
+      const { l, unfold, rec, draw, at } = bodyOn(vp);
+      const chills = l.segments[at('whole-body/chills')]!;
+      const lit = litMask(l, chills.index);
+      const cam = ringFocusCamera(l, 1, vp, -chills.mid, o);
+      const R = vp.radius * cam.scale;
+      const sizes = new Set<string>();
+      unfold.open(chills.index);
+      while (unfold.moving) {
+        unfold.step(16, chills.index);
+        draw(cam, { selected: chills.index, opened: true, lit, prevLit: lit });
+        // Drawn last, lifted past its cell.
+        expect(radii(rec.fillLog.at(-1)!)[1], `${vp.width}`).toBeCloseTo(chills.outer * R + LIFT_RADIAL_PX, 6);
+        expect(distance(rec, 'Chills', cam), `${vp.width}`).toBeCloseTo(((chills.inner + chills.outer) / 2) * R, 6);
+        sizes.add(rec.fonts[rec.texts.indexOf('Chills')]!);
+      }
+      expect(chills.outer).toBeCloseTo(0.76, 12);
+      expect(sizes.size, `${vp.width}: one size on every frame`).toBe(1);
+    }
   });
 
   test('no label changes size as sensations open and close, wherever the camera is', () => {
@@ -1080,8 +1100,10 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
     }
   });
 
-  test("sensations' names stay the size they were before the ring opened, and places' are a little bigger", () => {
-    for (const [k, size] of [[0, 9.5], [1, 9], [4, 11.5]] as const) {
+  // The fake font's letters are wider than Inter's, so its longest name can fit a size smaller than the real one, which
+  // body.spec.ts pins.
+  test("sensations' names stay about the size they were before the ring opened, and places' are a little bigger", () => {
+    for (const [k, size] of [[0, 9], [1, 9], [4, 11]] as const) {
       const { vp, o } = screens[k]!;
       const { l, r, draw } = bodyOn(vp);
       draw(wheelCamera(l, vp, 0, o));
@@ -1089,20 +1111,6 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
       expect(sensation, `${vp.width}`).toBe(size);
       expect(place, `${vp.width}`).toBeGreaterThan(size);
       expect(place, `${vp.width}`).toBeLessThanOrEqual(1.15 * size);
-    }
-  });
-
-  test('the other wheels draw no lines', () => {
-    for (const w of loadData().wheels.filter((x) => x.id !== 'body')) {
-      const l = buildLayout(w, homes(layout));
-      const { canvas, ctx, rec } = fakeCanvas();
-      const r = createWheelRenderer(canvas, l, ctx);
-      r.setColors(table, palette);
-      r.resize(whole.width, whole.height, 1);
-      const all = litMask(l, null);
-      r.draw({ ...frame(whole), lit: all, prevLit: all });
-      expect(rec.lines, w.id).toHaveLength(0);
-      expect(r.stats.lines, w.id).toBe(0);
     }
   });
 });

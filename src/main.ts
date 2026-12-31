@@ -761,9 +761,8 @@ if (TEST) {
     const i = layout.byPath.get(path);
     if (i === undefined) throw new Error(`unknown path ${path}`);
     const seg = layout.segments[i]!;
-    const ring = layout.rings[seg.ring]!;
     const c = camera.current;
-    const d = ((ring.inner + ring.outer) / 2) * vp.radius * c.scale;
+    const d = ((seg.inner + seg.outer) / 2) * vp.radius * c.scale;
     const rect = canvas.getBoundingClientRect();
     return { x: rect.left + c.cx + d * Math.cos(seg.mid + c.rotation), y: rect.top + c.cy + d * Math.sin(seg.mid + c.rotation) };
   };
@@ -785,7 +784,6 @@ if (TEST) {
       wheel: () => layout.wheelId,
       liveWheels: () => live.filter((r) => r.deref() !== undefined).length,
       labelsByRing: () => renderer.stats.labelsByRing.slice(),
-      lines: () => renderer.stats.lines,
       labelSizes: () => renderer.stats.sizes.slice(),
       focusRing: () => renderer.stats.focusRing,
       focusOutline: () => renderer.stats.focusOutline,

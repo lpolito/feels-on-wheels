@@ -4,6 +4,7 @@
   "opens": {
     "cells": 124,
     "coreCells": 13,
+    "rim": 0.92,
     "rings": [
       {
         "inner": 0.12,
@@ -22,10 +23,10 @@
   "rings": [
     {
       "inner": 0.12,
-      "outer": 0.37
+      "outer": 0.42
     },
     {
-      "inner": 0.37,
+      "inner": 0.42,
       "outer": 0.76
     },
     {

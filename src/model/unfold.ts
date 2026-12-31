@@ -3,9 +3,10 @@ import { TAU, angleDiff } from './geometry';
 import type { Layout } from './layout';
 
 /**
- * Good feelings spec §1: on a wheel that opens (`Layout.opens`), the outer cells rest as slivers, and a middle cell's own
- * widen to twice that while it, or one of them, is picked or opened. The room comes from the cells near it, never the
- * whole wheel, and every cell goes back to its resting place when it closes, so picking never turns the wheel.
+ * Good feelings spec §1 and rim spec: on a wheel that opens (`Layout.opens`), the outer cells rest on a thin rim, and a
+ * middle cell's own grow inward and widen to twice that while it, or one of them, is picked or opened. The room comes from
+ * the cells near it, never the whole wheel, and every cell goes back to its resting place when it closes, so picking never
+ * turns the wheel.
  */
 
 /** How far past an open cell's edges it pushes its neighbors, in radians: fully at the edge, fading evenly to nothing. */
@@ -37,7 +38,7 @@ export interface Unfold {
   /** Heads for `openFor(selected)` being open, and everything else closed. */
   open(selected: number | null): void;
   /**
-   * One frame on. Writes the live angles and words' opacity into the layout, and returns how far the camera must turn
+   * One frame on. Writes the live angles, edges, and words' opacity into the layout, and returns how far the camera must turn
    * (radians, added to its rotation): to keep the cell `held` where it is on screen, or with null, to keep every resting
    * place still.
    */
@@ -82,6 +83,9 @@ export function createUnfold(layout: Layout): Unfold {
   // While one cell opens and another closes, their amounts add up to 1 at most (they share a spring), so cells never cross.
   const pushed = (x: number): number => groups.reduce((sum, g) => (g.at === 0 ? sum : sum + g.at * push(g, x)), 0);
 
+  /** Where a middle cell and its outer ones meet when it's `at` open: on the rim, moving in to the edge of their rings. */
+  const meets = (at: number): number => layout.opens!.rim + (layout.rings[layout.rings.length - 1]!.inner - layout.opens!.rim) * at;
+
   function write(): void {
     origin = pushed(0);
     for (const s of layout.segments) {
@@ -91,7 +95,14 @@ export function createUnfold(layout: Layout): Unfold {
       s.mid = (s.start + s.end) / 2;
     }
     for (const ring of layout.rings) ring.segments.forEach((i, k) => { ring.starts[k] = layout.segments[i]!.start; });
-    for (const g of groups) for (const c of layout.segments[g.index]!.children) layout.segments[c]!.wordAlpha = g.at;
+    for (const g of groups) {
+      const middle = layout.segments[g.index]!;
+      middle.outer = meets(g.at);
+      for (const c of middle.children) {
+        layout.segments[c]!.inner = middle.outer;
+        layout.segments[c]!.wordAlpha = g.at;
+      }
+    }
   }
 
   /** Runs `move`, writes the angles, and returns the turn that makes up for them. */

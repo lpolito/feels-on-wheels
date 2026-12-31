@@ -14,6 +14,12 @@ export interface Segment {
   start: number;
   end: number;
   mid: number;
+  /**
+   * The drawn edges, as shares of the wheel's radius: its ring's, except on a wheel that opens. There a closed outer cell
+   * is a thin one on the rim (`Opens.rim`), its middle cell reaches out to it, and both move as they open.
+   */
+  inner: number;
+  outer: number;
   /** -1 for core segments. */
   parent: number;
   children: number[];
@@ -41,7 +47,7 @@ export interface Layout {
   wheelId: string;
   /** What the cells show: their words, or each feeling's emoji (emoji wheel spec §5). */
   labels: 'words' | 'emoji';
-  /** Its outer ring rests as slivers and opens (good feelings spec §1); what its sizes are worked out from. */
+  /** Its outer ring rests as a rim and opens (rim spec); where the rim is, and what its sizes are worked out from. */
   opens?: Opens;
   /** The segment the wheel rests on at 3 o'clock: its `start` (wheel and card spec §1). */
   start: number;
@@ -92,6 +98,7 @@ export function buildLayout(wheel: Wheel, home?: Map<FeelingId, Home>): Layout {
       segments.push({
         index, path, node: ref, ring,
         start: cursor, end: cursor + width, mid: cursor + width / 2,
+        inner: wheel.rings[ring]!.inner, outer: wheel.rings[ring]!.outer,
         parent, children: [], hue: segHue, leafCount, sized: width, openWidth: width, wordAlpha: 1,
       });
       ringMembers[ring]!.push(index);
@@ -116,11 +123,17 @@ export function buildLayout(wheel: Wheel, home?: Map<FeelingId, Home>): Layout {
   }
 
   const { opens } = wheel;
+  const outermost = wheel.rings.length - 1;
   for (const s of segments) {
     const width = s.end - s.start;
     s.sized = opens ? (s.leafCount * TAU) / opens.cells : width;
     s.openWidth = opens && s.ring > 0 ? 2 * width : width;
-    if (opens && s.ring === wheel.rings.length - 1) s.wordAlpha = 0;
+    if (!opens) continue;
+    if (s.ring === outermost - 1) s.outer = opens.rim;
+    if (s.ring === outermost) {
+      s.inner = opens.rim;
+      s.wordAlpha = 0;
+    }
   }
 
   const rings: Ring[] = wheel.rings.map((spec, index) => {

@@ -51,7 +51,7 @@ describe('openFor', () => {
 });
 
 describe('opening a sensation', () => {
-  test('its feelings are twice a sliver and show their words, and every ring still closes', () => {
+  test('its feelings are twice as wide and show their words, and every ring still closes', () => {
     const chills = idx('whole-body/chills');
     pick(chills);
     for (const i of feelings) {
@@ -80,6 +80,31 @@ describe('opening a sensation', () => {
       expect(body.segments[ring.segments[0]!]!.start).toBe(0);
       expect(at).toBe(TAU);
     }
+  });
+
+  test('a sensation shortens as its feelings grow to meet it', () => {
+    const chills = body.segments[idx('whole-body/chills')]!;
+    const meet = (): void => {
+      for (const i of sensations) {
+        const s = body.segments[i]!;
+        for (const c of s.children) expect(body.segments[c]!.inner, body.segments[c]!.path).toBe(s.outer);
+        if (s !== chills) expect(s.outer, s.path).toBe(0.92);
+      }
+    };
+    unfold.open(chills.index);
+    let last = chills.outer;
+    expect(last).toBe(0.92);
+    while (unfold.moving) {
+      step();
+      meet();
+      expect(chills.outer).toBeLessThanOrEqual(last);
+      last = chills.outer;
+    }
+    expect(last).toBeCloseTo(0.76, 12);
+    unfold.open(null);
+    finish();
+    meet();
+    expect(chills.outer).toBe(0.92);
   });
 
   test('nothing past the fade moves', () => {

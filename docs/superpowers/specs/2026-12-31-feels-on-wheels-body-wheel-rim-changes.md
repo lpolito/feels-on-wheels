@@ -12,9 +12,11 @@ What shipped differs from the [spec](2026-12-31-feels-on-wheels-body-wheel-rim-d
 
 ## Spinning
 
-- **A closed feeling grows on its own, over about 0.2 seconds, once it's at 3 o'clock.** The spec has it grow along with the outline's glide, but the outline covers 92% of the next cell in its first frame, so following it still popped. In a fast spin, feelings only partly grow before the next one takes over.
+- **A closed feeling opens at once when it reaches 3 o'clock, over its sensation** (Lucas, 2026-12-31, after trying both). The spec has it grow along with the outline's glide, and shrink back as it leaves. Growing smoothly, over about 0.2 seconds, it never finished in a quick spin, so its word stayed faint. Now it's a preview: at full depth with its word from the first frame, and back on the rim as soon as another takes over or the spin ends.
+- **Its sensation holds still until the spin lands.** It keeps its length and its name doesn't move, so a feeling can cover the end of a long name while it shows: on a phone, the last couple of letters of "Weight on shoulders". Once the spin lands, the feeling stays open, and the sensation shrinks and its name slides in, in one motion with everything else that opens.
 - **A closed feeling's word stays at least 4 px from the outline's inner line at the ends, and is at most as big as the space between the outline's sides.** With 124 feelings that rarely makes it smaller: the word is about 21 px on an iPhone 13. With 158 it will be about 14.5 px there.
-- **Feelings' words fade in where they end up,** in the middle of the ring's full depth, while their cells grow around them. The spec has the sensation's name slide and the words fade. Sliding the words too would push long ones past the wheel's edge and across the outline.
-- **The sensation's name makes way in a spin as well,** as soon as one of its feelings grows, and stays put from one feeling to the next. On a phone, "Weight on shoulders" would otherwise run under them.
 - **The outline reaches out to closed sensations.** They're longer than an open one, so on the middle ring the outline's outer edge glides between the two.
-- **A spin that's cut short lets the feeling shrink back** at the same pace, whether it's closed, pinched, or turned back. If its sensation is opening by then, it stays grown.
+
+## Opening
+
+- **Feelings' words fade in where they end up,** in the middle of the ring's full depth, while their cells grow around them. The spec has the sensation's name slide and the words fade. Sliding the words too would push long ones past the wheel's edge.

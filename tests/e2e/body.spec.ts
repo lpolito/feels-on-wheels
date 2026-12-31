@@ -819,23 +819,23 @@ test.describe('the outer ring opens', () => {
     });
   }
 
-  test("Review Focus: in a spin, the feeling at 3 o'clock grows and is landed on without a jump or a dip", async ({ page }) => {
+  test("Review Focus: in a spin, only the feeling at 3 o'clock opens, over its sensation, which makes room once it's landed on", async ({ page }) => {
     await open(page, '/body/whole-body/frozen/shocked');
-    // Each feeling's depth on every frame, from where its middle is drawn: 0 on the rim (0.92 to 1), 1 at 0.76 to 1.
+    // On every frame, how far out each cell's middle is drawn, as a share of the wheel's radius, and the opened word.
     await page.evaluate(() => {
-      const paths = Array.from(document.querySelectorAll<HTMLElement>('#a11y-tree [data-index]'), (el) => window.__fw.pathOf(Number(el.dataset['index']))!)
-        .filter((x) => x.split('/').length === 3);
-      const log: Record<string, number[]> = Object.fromEntries(paths.map((x) => [x, []]));
-      const opened: (string | null)[] = [];
-      Object.assign(window, { __depths: log, __opened: opened });
+      const paths = Array.from(document.querySelectorAll<HTMLElement>('#a11y-tree [data-index]'), (el) => window.__fw.pathOf(Number(el.dataset['index']))!);
+      const log: { opened: string | null; at: Record<string, number> }[] = [];
+      Object.assign(window, { __log: log });
       const read = () => {
         const { cx, cy, scale } = window.__fw.camera();
         const R = window.__fw.viewport().radius * scale;
+        const at: Record<string, number> = {};
         for (const x of paths) {
-          const at = window.__fw.segmentScreenPoint(x);
-          log[x]!.push((0.96 - Math.hypot(at.x - cx, at.y - cy) / R) / 0.08);
+          const p = window.__fw.segmentScreenPoint(x);
+          at[x] = Math.hypot(p.x - cx, p.y - cy) / R;
         }
-        opened.push(window.__fw.pathOf(window.__fw.state().selected));
+        const s = window.__fw.state();
+        log.push({ opened: s.opened ? window.__fw.pathOf(s.selected) : null, at });
         requestAnimationFrame(read);
       };
       requestAnimationFrame(read);
@@ -848,20 +848,22 @@ test.describe('the outer ring opens', () => {
     await expect.poll(() => selectedPath(page)).not.toMatch(/^whole-body\/frozen\//);
     await idle(page);
     const landed = (await selectedPath(page))!;
-    const [depths, opened] = await page.evaluate(() => {
-      const w = window as unknown as { __depths: Record<string, number[]>; __opened: (string | null)[] };
-      return [w.__depths, w.__opened] as const;
+    const sensation = landed.split('/').slice(0, 2).join('/');
+    const log = await page.evaluate(() => (window as unknown as { __log: { opened: string | null; at: Record<string, number> }[] }).__log);
+    const landing = log.findIndex((f) => f.opened === landed);
+    const near = (x: number, y: number): boolean => Math.abs(x - y) < 1e-6;
+    /** A feeling's middle: 0.96 on the rim, 0.88 at full depth. A closed sensation's is 0.67, an opened one's 0.59. */
+    const spin = log.slice(0, landing).map(({ at }) => {
+      const closed = Object.keys(at).filter((x) => x.split('/').length === 3 && !x.startsWith('whole-body/frozen/'));
+      return { full: closed.filter((x) => near(at[x]!, 0.88)).length, rim: closed.filter((x) => near(at[x]!, 0.96)).length, of: closed.length, sensation: at[sensation]! };
     });
-    expect(Object.keys(depths).length).toBeGreaterThan(100);
-    // A frame's step is at most 1/30 s of the ease, however slow the machine.
-    const jumps = Object.entries(depths).flatMap(([path, d]) => d.flatMap((x, k) => (k > 0 && Math.abs(x - d[k - 1]!) >= 0.3 ? [`${path}, frame ${k}`] : [])));
-    expect(jumps).toEqual([]);
-    const own = depths[landed]!;
-    expect(own.at(-1)).toBeGreaterThan(0.99);
-    expect(own[opened.indexOf(landed)], 'it has grown by the time it opens').toBeGreaterThan(0.5);
-    // Once it's most of the way there it never shrinks back.
-    const grown = own.slice(own.findIndex((x) => x > 0.9));
-    expect(grown.filter((x, k) => k > 0 && x < grown[k - 1]! - 1e-6)).toEqual([]);
+    expect(spin.filter((f) => f.full + f.rim !== f.of || f.full > 1), 'part-way, or more than one').toEqual([]);
+    expect(spin.some((f) => f.full === 1), 'one opens').toBe(true);
+    expect(spin.filter((f) => !near(f.sensation, 0.67)), 'its sensation holds still').toEqual([]);
+    const after = log.slice(landing);
+    expect(after.filter(({ at }) => !near(at[landed]!, 0.88)), 'it stays open').toEqual([]);
+    expect(after[0]!.at[sensation]!, 'its sensation has only begun to shrink').toBeGreaterThan(0.64);
+    await expect.poll(async () => (await page.evaluate((x) => { const f = (window as unknown as { __log: { at: Record<string, number> }[] }).__log.at(-1)!; return f.at[x]!; }, sensation))).toBeCloseTo(0.59, 6);
   });
 
   test('Review Focus: leaving mid-opening, for About or another wheel, and coming back', async ({ page }) => {

@@ -1,7 +1,7 @@
 import { wheelCellLabel } from '../i18n';
 import { overlap, type Edges } from '../model/glide';
 import type { Layout, Ring, Segment } from '../model/layout';
-import { meetAt, narrowest } from '../model/unfold';
+import { narrowest } from '../model/unfold';
 import { inWindow, TAU, viewWindow, type Camera, type Viewport, type ViewWindow } from '../model/geometry';
 import type { FillTable, Palette } from './colors';
 import { fitLabel, HEIGHT_RATIO, labelRotation, type Measure } from './labels';
@@ -246,21 +246,11 @@ export function createWheelRenderer(
 
   /**
    * How far from the center a cell's word goes, as a share of the wheel's radius: the middle of the cell. On a wheel that
-   * opens, an outer word stays in the middle of its ring while its cell grows around it, and a sensation's name makes way
-   * for whichever of its feelings has grown.
+   * opens, an outer word stays in the middle of its ring while its cell opens around it.
    */
   const wordAt = (s: Segment): number => {
-    const ring = layout.rings[s.ring]!;
-    if (!layout.opens || s.ring !== outermost - 1) return (ring.inner + ring.outer) / 2;
-    // From one of its feelings to the next, one grows as much as the other shrinks, so the name stays put.
-    let grown = 0;
-    let widened = 0;
-    for (const c of s.children) {
-      const cell = layout.segments[c]!;
-      widened = cell.widened;
-      grown += cell.wordAlpha - widened;
-    }
-    return (s.inner + meetAt(layout, Math.min(widened + grown, 1))) / 2;
+    const { inner, outer } = layout.opens && s.ring === outermost - 1 ? s : layout.rings[s.ring]!;
+    return (inner + outer) / 2;
   };
 
   function sector(cx: number, cy: number, r0: number, r1: number, a0: number, a1: number): void {
@@ -516,26 +506,33 @@ export function createWheelRenderer(
       g.strokeStyle = palette.gap;
       g.lineJoin = 'round';
 
-      for (const s of layout.segments) {
-        if (s.index === lifted || !inWindow(s, win)) continue;
+      const colors = table;
+      const paint = (s: Segment): void => {
         const a0 = s.start + cam.rotation;
         const a1 = s.end + cam.rotation;
         sector(cam.cx, cam.cy, s.inner * R, s.outer * R, a0, a1);
         const now = f.lit[s.index] === 1;
         const before = f.prevLit[s.index] === 1;
         if (now === before || f.fadeT >= 1) {
-          g.fillStyle = table.fill(s.hue, s.ring, now);
+          g.fillStyle = colors.fill(s.hue, s.ring, now);
           g.fill();
         } else {
-          g.fillStyle = table.fill(s.hue, s.ring, before);
+          g.fillStyle = colors.fill(s.hue, s.ring, before);
           g.fill();
           g.globalAlpha = f.fadeT;
-          g.fillStyle = table.fill(s.hue, s.ring, now);
+          g.fillStyle = colors.fill(s.hue, s.ring, now);
           g.fill();
           g.globalAlpha = 1;
         }
         g.stroke();
         stats.segmentsDrawn++;
+      };
+      // Rim spec, "Spinning": a closed feeling a spin shows lies over its sensation, so over its name too.
+      const above: Segment[] = [];
+      for (const s of layout.segments) {
+        if (s.index === lifted || !inWindow(s, win)) continue;
+        if (s.wordAlpha > s.widened) above.push(s);
+        else paint(s);
       }
 
       g.textAlign = 'center';
@@ -561,8 +558,7 @@ export function createWheelRenderer(
         // A closed feeling has no word. It's fitted all the same, so opening its sensation fits nothing.
         if (s.wordAlpha === 0) continue;
         if (s.index === previewSeg || s.wordAlpha > s.widened) {
-          // Drawn after the opened word, so nothing covers it. A closed feeling's word fades in as a spin grows it, so you
-          // can see what the spin will open.
+          // Drawn after the opened word, so nothing covers it.
           const b = growing(s, flatBold(s.index, boxLen, labelHeight(s, rMid), fit, floor), R, floor);
           bold.push({ text: b.text, px: b.px, x, y, angle, color: table.label(s.hue, s.ring, lit), ring: s.ring, alpha: alpha * s.wordAlpha });
           continue;
@@ -571,6 +567,7 @@ export function createWheelRenderer(
         stats.labelsByRing[s.ring]!++;
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      above.forEach(paint);
 
       if (f.keyboardFocus && f.selected === null) {
         g.beginPath();

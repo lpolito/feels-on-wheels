@@ -188,8 +188,7 @@ function frame(): void {
   // Before anything reads a cell's angles or edges.
   unfold.show(controller.preview());
   if (unfold.moving) {
-    const held = controller.held();
-    controller.shift(reducedMotion.matches ? unfold.finish(held) : unfold.step(unfoldedAt === 0 ? 1000 / 60 : now - unfoldedAt, held));
+    controller.shift(unfold.step(unfoldedAt === 0 ? 1000 / 60 : now - unfoldedAt, controller.held()));
     unfoldedAt = unfold.moving ? now : 0;
   }
   const fadeT = reducedMotion.matches ? 1 : Math.min(1, (now - fadeStart) / FADE_MS);

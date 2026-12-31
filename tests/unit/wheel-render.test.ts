@@ -29,8 +29,8 @@ interface Rec {
   strokeLog: StrokeRec[];
   /** Each straight line stroked, as its points. */
   lines: [number, number][][];
-  /** One fill call: its style and the arcs in its path. */
-  fillLog: { style: string; arcs: Arc[] }[];
+  /** One fill call: its style, the arcs in its path, and how many words were drawn before it. */
+  fillLog: { style: string; arcs: Arc[]; texts: number }[];
   /** The transform's translation (e, f) at each fillText. */
   textAt: { text: string; e: number; f: number }[];
   /** globalAlpha and the shadow at each fillText. */
@@ -66,7 +66,7 @@ function fakeCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2
     setTransform: (_a: number, _b: number, _c: number, _d: number, e: number, f: number) => { tf = { e, f }; },
     fill: () => {
       rec.fills.push(state.fillStyle);
-      rec.fillLog.push({ style: state.fillStyle, arcs: path.slice() });
+      rec.fillLog.push({ style: state.fillStyle, arcs: path.slice(), texts: rec.texts.length });
     },
     stroke: () => {
       rec.strokes.push(state.strokeStyle);
@@ -1053,30 +1053,25 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
     }
   });
 
-  /**
-   * A spin with Awe open that shows `to`, at 3 o'clock with the outline on it, after `steps` frames (all of them, if left
-   * out). `from`: the feeling it showed before.
-   */
-  const spinOver = (screen: (typeof screens)[number], to: string, steps = Infinity, from?: string) => {
+  /** A spin with Awe open that shows `to`, at 3 o'clock with the outline on it. */
+  const spinOver = (screen: (typeof screens)[number], to: string) => {
     const { vp, o } = screen;
     const b = bodyOn(vp);
     const awe = b.at('whole-body/chills/awe');
     b.unfold.open(awe, true);
-    if (from) b.unfold.show(b.at(from));
     b.unfold.finish(null);
     const target = b.l.segments[b.at(to)]!;
     b.unfold.show(target.index);
-    for (let k = 0; k < steps && b.unfold.moving; k++) b.unfold.step(16, null);
     const cam = ringFocusCamera(b.l, target.ring, vp, -target.mid, o);
     const lit = litMask(b.l, awe);
     b.draw(cam, { selected: awe, opened: true, lit, prevLit: lit, flatT: 1, preview: { segment: target.index, edges: { a0: target.start, a1: target.end } } });
     const R = vp.radius * cam.scale;
-    /** Where a cell starts, as drawn: its fill is the one along its own angles. */
-    const inner = (p: string): number => {
+    /** A cell's fill, the one along its own angles, and where it starts. */
+    const cell = (p: string) => {
       const s = b.l.segments[b.at(p)]!;
       const own = b.rec.fillLog.filter((x) => Math.abs(x.arcs[0]!.a0 - s.start - cam.rotation) < 1e-9 && Math.abs(x.arcs[0]!.a1 - s.end - cam.rotation) < 1e-9 && radii(x)[1]! > 0.93 * R);
       expect(own, p).toHaveLength(1);
-      return radii(own[0]!)[0]!;
+      return { ...own[0]!, inner: radii(own[0]!)[0]! };
     };
     /** Its bold word: its size, length, and strength. */
     const word = (p: string) => {
@@ -1085,23 +1080,30 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
       expect(drawn, p).toHaveLength(1);
       return drawn[0]!;
     };
-    return { ...b, cam, R, inner, word };
+    return { ...b, cam, R, cell, word };
   };
   const [down, next] = ['whole-body/drained/down', 'whole-body/drained/unmotivated'];
 
-  test('in a spin, feelings are drawn as far as they have grown, and so are their words', () => {
+  test('a spin shows one closed feeling, at full depth with its word', () => {
     for (const screen of screens) {
-      const mid = spinOver(screen, next, 5, down);
-      for (const p of [down, next]) {
-        const s = mid.l.segments[mid.at(p)]!;
-        expect(s.wordAlpha, `${screen.vp.width} ${p}`).toBeGreaterThan(0.2);
-        expect(s.wordAlpha, `${screen.vp.width} ${p}`).toBeLessThan(0.8);
-        expect(mid.inner(p), `${screen.vp.width} ${p}`).toBeCloseTo((0.92 - 0.16 * s.wordAlpha) * mid.R, 6);
-        expect(mid.word(p).alpha, `${screen.vp.width} ${p}`).toBeCloseTo(s.wordAlpha, 9);
+      const { R, cell, word, r } = spinOver(screen, next);
+      expect(cell(next).inner, `${screen.vp.width}`).toBeCloseTo(0.76 * R, 6);
+      expect(word(next).alpha, `${screen.vp.width}`).toBe(1);
+      expect(cell(down).inner, `${screen.vp.width}`).toBeCloseTo(0.92 * R, 6);
+      expect(r.stats.labelsByRing[2], `${screen.vp.width}, with the open sensation's`).toBeLessThanOrEqual(4);
+    }
+  });
+
+  test("Review Focus: it lies over its sensation, whose name doesn't move for it", () => {
+    for (const screen of screens) {
+      const name = 'shoulders/weight-on-shoulders';
+      for (const p of [`${name}/helpless`, `${name}/pressured`]) {
+        const { l, rec, cam, R, at, cell } = spinOver(screen, p);
+        const text = wheelCellLabel(l.segments[at(name)]!.node);
+        expect(distance(rec, text, cam), `${screen.vp.width} ${p}`).toBeCloseTo(0.67 * R, 6);
+        // The longest name reaches under it on a phone, so the feeling is painted after it.
+        expect(cell(p).texts, `${screen.vp.width} ${p}`).toBeGreaterThan(rec.texts.indexOf(text));
       }
-      const full = spinOver(screen, next, Infinity, down);
-      expect(full.inner(next), `${screen.vp.width}`).toBeCloseTo(0.76 * full.R, 6);
-      expect(full.inner(down), `${screen.vp.width}`).toBeCloseTo(0.92 * full.R, 6);
     }
   });
 
@@ -1121,24 +1123,6 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
     }
   });
 
-  test('Review Focus: a long name slides clear of the feeling growing over it, and stays put from one to the next', () => {
-    const name = 'shoulders/weight-on-shoulders';
-    const [one, two] = [`${name}/helpless`, `${name}/pressured`];
-    const middle = (to: string, steps?: number, from?: string) => {
-      const { l, rec, cam, R, at } = spinOver(screens[0]!, to, steps, from);
-      const text = wheelCellLabel(l.segments[at(name)]!.node);
-      const x = distance(rec, text, cam);
-      return { x, end: x + fakeWidth(text, rec.fonts[rec.texts.indexOf(text)]!) / 2, R };
-    };
-    const clear = middle(one);
-    expect(clear.end).toBeLessThanOrEqual(0.76 * clear.R);
-    // It slides as the feeling grows, never jumping there.
-    const [early, later] = [middle(one, 3), middle(one, 7)];
-    expect(early.x).toBeGreaterThan(later.x);
-    expect(later.x).toBeGreaterThan(clear.x);
-    for (const steps of [1, 4, 8, Infinity]) expect(middle(two, steps, one).x, `${steps} frames on`).toBeCloseTo(clear.x, 0);
-  });
-
   test('Review Focus: a feeling a spin lands on keeps its depth and its word, which only grows', () => {
     for (const { vp, o } of screens) {
       const { l, unfold, rec, draw, at } = bodyOn(vp);
@@ -1147,29 +1131,33 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
       const lit = litMask(l, s.index);
       const cam = ringFocusCamera(l, 2, vp, -s.mid, o);
       const R = vp.radius * cam.scale;
-      const name = wheelCellLabel(l.segments[s.parent]!.node);
+      const sensation = wheelCellLabel(l.segments[s.parent]!.node);
       const opened = () => {
         draw(cam, { selected: s.index, opened: true, lit, prevLit: lit });
         const k = rec.texts.lastIndexOf(text);
-        return { inner: radii(rec.fillLog.at(-1)!)[0]!, px: Number(/([\d.]+)px/.exec(rec.fonts[k] ?? '')?.[1]), alpha: rec.alphaAt[k], name: distance(rec, name, cam) };
+        return { inner: radii(rec.fillLog.at(-1)!)[0]!, px: Number(/([\d.]+)px/.exec(rec.fonts[k] ?? '')?.[1]), alpha: rec.alphaAt[k], name: distance(rec, sensation, cam) };
       };
       unfold.show(s.index);
-      unfold.finish(null);
       unfold.open(s.index, true);
       unfold.show(null);
       const first = opened();
+      expect(first.name, `${vp.width}`).toBeCloseTo(0.67 * R, 6);
       let last = first.px;
+      let name = first.name;
       while (unfold.moving) {
         unfold.step(16, s.index);
         const now = opened();
         expect(now.alpha, `${vp.width}`).toBe(1);
         expect(now.inner, `${vp.width}`).toBeCloseTo(0.76 * R - LIFT_RADIAL_PX, 6);
-        expect(now.name, `${vp.width}, its sensation's name stays clear`).toBeCloseTo(0.59 * R, 6);
+        expect(now.name, `${vp.width}, its sensation's name slides in`).toBeLessThanOrEqual(name);
+        expect(name - now.name, `${vp.width}, without a jump`).toBeLessThan(0.012 * R);
+        name = now.name;
         expect(now.px, `${vp.width}, never shrinks`).toBeGreaterThanOrEqual(last);
         expect(now.px, `${vp.width}, no taller than its cell`).toBeLessThanOrEqual((s.end - s.start) * 0.88 * R);
         last = now.px;
       }
       expect(last, `${vp.width}`).toBeGreaterThan(first.px);
+      expect(name, `${vp.width}`).toBeCloseTo(0.59 * R, 6);
     }
   });
 

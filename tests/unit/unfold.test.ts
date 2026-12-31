@@ -229,125 +229,92 @@ describe('opening a sensation', () => {
   });
 });
 
-describe('the feeling a spin shows (rim spec, "Spinning")', () => {
-  const [down, next] = [idx('whole-body/drained/down'), idx('whole-body/drained/unmotivated')];
+describe('the feeling a spin shows (rim spec, "Spinning", and its changes)', () => {
+  const [awe, down, next] = [idx('whole-body/chills/awe'), idx('whole-body/drained/down'), idx('whole-body/drained/unmotivated')];
+  const drained = rest.segments[down]!.parent;
   /** How deep a cell is drawn: 0 on the rim, 1 at its ring's full depth. */
   const depth = (i: number): number => (0.92 - body.segments[i]!.inner) / 0.16;
-  const all = (): number[] => feelings.map(depth);
-  /** Steps to the end, checking that no feeling's edge ever jumps. Calls `each` after every step. */
-  const settle = (each: () => void = () => {}, held: number | null = null): void => {
-    let last = all();
-    for (let k = 0; unfold.moving; k++) {
-      expect(k, 'it settles').toBeLessThan(200);
-      step(held);
-      const now = all();
-      now.forEach((d, n) => expect(Math.abs(d - last[n]!), rest.segments[feelings[n]!]!.path).toBeLessThan(0.15));
-      last = now;
-      each();
-    }
-  };
-  const steps = (n: number): void => { for (let k = 0; k < n; k++) step(); };
+  /** How far a sensation has shrunk to make room, 0 to 1. */
+  const shrunk = (i: number): number => (0.92 - body.segments[i]!.outer) / 0.16;
+  /** The feelings at full depth. */
+  const deep = (): number[] => feelings.filter((i) => depth(i) > 1 - 1e-9);
+  const steps = (n: number): void => { for (let k = 0; k < n && unfold.moving; k++) step(); };
 
-  test('it grows evenly to full depth with its word, and nothing else moves', () => {
+  test('it is at full depth at once, with its word, and nothing else moves: not even its sensation', () => {
     unfold.show(down);
-    settle(() => {
-      const s = body.segments[down]!;
-      expect(s.wordAlpha).toBeCloseTo(depth(down), 9);
-      expect(s.widened).toBe(0);
-    });
-    expect(depth(down)).toBeCloseTo(1, 12);
-    expect(rotation).toBe(0);
-    for (const s of body.segments) {
-      if (s.index === down) continue;
-      const { start, end, inner, outer, wordAlpha } = rest.segments[s.index]!;
-      expect(s, s.path).toMatchObject({ start, end, inner, outer, wordAlpha });
-    }
-  });
-
-  test('it shrinks as the next one grows', () => {
-    unfold.show(down);
-    settle();
-    unfold.show(next);
-    settle(() => expect(depth(down) + depth(next)).toBeCloseTo(1, 2));
-    expect([depth(down), depth(next)]).toEqual([expect.closeTo(0, 12), expect.closeTo(1, 12)]);
-  });
-
-  test('in a fast spin, none jumps in or out', () => {
-    for (const i of feelings.slice(20, 60)) {
-      unfold.show(i);
-      const last = all();
-      step();
-      all().forEach((d, n) => expect(Math.abs(d - last[n]!)).toBeLessThan(0.15));
-    }
-    unfold.show(null);
-    settle();
-    for (const d of all()) expect(d).toBeCloseTo(0, 12);
-  });
-
-  test('Review Focus: a spin landing on it never shrinks it, however far it has grown', () => {
-    for (const grown of [1, 5, 12, 100]) {
-      setup();
-      unfold.show(down);
-      steps(grown);
-      let last = depth(down);
-      unfold.open(down, true);
-      unfold.show(null);
-      settle(() => {
-        expect(depth(down)).toBeGreaterThanOrEqual(last - 1e-12);
-        last = depth(down);
-      }, down);
-      for (const i of body.segments[body.segments[down]!.parent]!.children) expect(depth(i)).toBeCloseTo(1, 12);
-    }
-  });
-
-  test('a spin that ends early lets it shrink back: closed, pinched, or turned back', () => {
-    unfold.open(idx('whole-body/chills/awe'), true);
-    finish();
-    unfold.show(down);
-    steps(8);
-    expect(depth(down)).toBeGreaterThan(0.5);
-    unfold.show(null);
-    settle();
-    expect(depth(down)).toBeCloseTo(0, 12);
-    expect(depth(idx('whole-body/chills/awe'))).toBeCloseTo(1, 12);
-  });
-
-  test('opening its sensation in a spin carries on from where it is', () => {
-    unfold.show(down);
-    steps(8);
-    let last = depth(down);
-    unfold.open(body.segments[down]!.parent, true);
-    unfold.show(null);
-    settle(() => {
-      expect(depth(down)).toBeGreaterThanOrEqual(last - 1e-12);
-      last = depth(down);
-    });
-    expect(depth(down)).toBeCloseTo(1, 12);
-  });
-
-  test('a drag right after opening a feeling from the rim carries on from where it is', () => {
-    unfold.open(down, true);
-    steps(6);
-    unfold.show(down);
-    settle();
-    expect(depth(down)).toBeCloseTo(1, 12);
-  });
-
-  test('finish() jumps there', () => {
-    unfold.show(down);
-    finish();
     expect(unfold.moving).toBe(false);
     expect(depth(down)).toBeCloseTo(1, 12);
+    expect(body.segments[down]).toMatchObject({ wordAlpha: 1, widened: 0 });
+    for (const s of body.segments) {
+      const { start, end, inner, outer, wordAlpha } = rest.segments[s.index]!;
+      expect(s, s.path).toMatchObject(s.index === down ? { start, end, outer } : { start, end, inner, outer, wordAlpha });
+    }
+  });
+
+  test('the next one takes over at once, and nothing stays grown once the spin ends', () => {
+    unfold.open(awe, true);
+    finish();
+    const chills = deep();
+    expect(chills).toEqual(body.segments[body.segments[awe]!.parent]!.children);
+    for (const i of [down, next, down]) {
+      unfold.show(i);
+      expect(deep()).toEqual([...chills, i].sort((x, y) => x - y));
+    }
+    unfold.show(null);
+    expect(deep()).toEqual(chills);
+    expect(body.segments[down]!.wordAlpha).toBe(0);
+  });
+
+  test('Review Focus: once a spin lands on it, it stays at full depth while its sensation shrinks evenly to fit', () => {
+    unfold.open(awe, true);
+    finish();
+    unfold.show(down);
+    expect(shrunk(drained)).toBeCloseTo(0, 12);
+    unfold.open(down, true);
+    unfold.show(null);
+    expect(shrunk(drained), 'not until it animates').toBeCloseTo(0, 12);
+    let last = 0;
+    while (unfold.moving) {
+      step(down);
+      expect(depth(down)).toBeCloseTo(1, 12);
+      expect(shrunk(drained)).toBeGreaterThanOrEqual(last);
+      expect(shrunk(drained) - last).toBeLessThan(0.15);
+      last = shrunk(drained);
+    }
+    expect(last).toBeCloseTo(1, 12);
+    expect(deep()).toEqual(body.segments[drained]!.children);
+  });
+
+  test('opening its sensation in a spin keeps it at full depth too', () => {
+    unfold.show(down);
+    unfold.open(drained, true);
+    unfold.show(null);
+    while (unfold.moving) {
+      step();
+      expect(depth(down)).toBeCloseTo(1, 12);
+    }
+  });
+
+  test('landing on one, and spinning on before it has opened', () => {
+    unfold.show(down);
+    unfold.open(down, true);
+    steps(4);
+    unfold.show(next);
+    expect(deep()).toEqual([down, next]);
+    unfold.open(awe, true);
+    unfold.show(null);
+    expect(deep()).toEqual([]);
+    finish();
+    expect(deep()).toEqual(body.segments[body.segments[awe]!.parent]!.children);
   });
 
   test('a sensation at 3 o\'clock grows nothing, and neither does another wheel', () => {
     unfold.show(idx('whole-body/chills'));
-    expect(unfold.moving).toBe(false);
+    expect(body.segments).toEqual(rest.segments);
     const layout = buildLayout(wheels[0]!);
     expect(layout.opens).toBeUndefined();
-    const other = createUnfold(layout);
-    other.show(layout.rings[2]!.segments[3]!);
-    expect(other.moving).toBe(false);
+    createUnfold(layout).show(layout.rings[2]!.segments[3]!);
+    expect(layout.segments).toEqual(buildLayout(wheels[0]!).segments);
   });
 });
 

@@ -18,6 +18,21 @@ export async function idle(page: Page): Promise<void> {
   await page.waitForFunction(() => !window.__fw.moving());
 }
 
+/**
+ * Resizes the window while the app is open, and waits until the app has drawn at the new size and come to rest. It
+ * takes the size in a moment after the window changes, longer on a busy machine, and nothing is moving until then.
+ */
+export async function resize(page: Page, width: number, height: number): Promise<void> {
+  await page.setViewportSize({ width, height });
+  await page.waitForFunction(([w, h]) => {
+    const stage = document.querySelector('#stage')!.getBoundingClientRect();
+    const drawn = window.__fw.viewport();
+    return innerWidth === w && innerHeight === h
+      && Math.abs(drawn.drawWidth - stage.width) < 1 && Math.abs(drawn.height - stage.height) < 1;
+  }, [width, height] as const);
+  await idle(page);
+}
+
 /** Taps a segment. Waits out the 300ms double-tap window first so consecutive taps stay single taps. */
 export async function tapPath(page: Page, path: string): Promise<void> {
   await page.waitForTimeout(320);

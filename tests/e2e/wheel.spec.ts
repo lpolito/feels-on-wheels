@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './test';
-import { axe, exploreLead, expectTitle, head, hint, idle, open, selectedPath, settled, state, tapPath, title } from './helpers';
+import { axe, exploreLead, expectTitle, head, hint, idle, open, resize, selectedPath, settled, state, tapPath, title } from './helpers';
 
 const TAU = Math.PI * 2;
 const sameAngle = (a: number, b: number) => {
@@ -572,9 +572,7 @@ test.describe('desktop', () => {
     await open(page, '/angry/annoyed/irritable');
     expect(await page.evaluate(() => window.__fw.offCenter('angry/annoyed/irritable'))).toBeLessThan(1e-6);
     const size = page.viewportSize()!;
-    await page.setViewportSize({ width: Math.round(size.width * 0.8), height: size.height + 100 });
-    await page.waitForTimeout(200);
-    await idle(page);
+    await resize(page, Math.round(size.width * 0.8), size.height + 100);
     expect(await page.evaluate(() => window.__fw.offCenter('angry/annoyed/irritable'))).toBeLessThan(1e-6);
   });
 });
@@ -640,9 +638,7 @@ test.describe('phone', () => {
     await open(page);
     await tapPath(page, 'angry');
     const rot = (await page.evaluate(() => window.__fw.camera())).rotation;
-    await page.setViewportSize({ width: 667, height: 375 });
-    await page.waitForTimeout(200);
-    await idle(page);
+    await resize(page, 667, 375);
     const { cam, vp } = await page.evaluate(() => ({ cam: window.__fw.camera(), vp: window.__fw.viewport() }));
     // The side view: zoomed on the core ring, the wheel meeting the stage's right edge, the column beside it.
     expect(cam.scale).toBeGreaterThan(1.5);
@@ -746,8 +742,7 @@ test.describe('phone', () => {
   test('phone: resize while opened keeps the word centered above the card', async ({ page }) => {
     await open(page, '/scared/anxious');
     const size = page.viewportSize()!;
-    await page.setViewportSize({ width: size.width, height: size.height + 100 });
-    await page.waitForTimeout(200);
+    await resize(page, size.width, size.height + 100);
     const { y, mid } = await openedPlacement(page, 'scared/anxious');
     expect(Math.abs(y - mid)).toBeLessThanOrEqual(2);
   });
@@ -1105,9 +1100,7 @@ test.describe('v2.2: the wheel under the column', () => {
     await withInset(page, 'right');
     await page.setViewportSize({ width: 393, height: 852 });
     await open(page, '/happy/satisfied/fulfilled');
-    await page.setViewportSize({ width: 852, height: 393 });
-    await page.waitForTimeout(200);
-    await idle(page);
+    await resize(page, 852, 393);
     await settled(page);
     await expectClearOfCard(page, 'after resize');
   });

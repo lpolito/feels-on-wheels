@@ -1287,6 +1287,23 @@ describe('the body wheel opens (good feelings spec §1)', () => {
     expect(off(i)).toBeLessThan(1e-4);
   });
 
+  test("in a spin, a tap on the grown feeling at 3 o'clock opens it, not the sensation under it", () => {
+    setupBody(openedAt('whole-body/chills/awe'));
+    const p = pointOf(at('whole-body/chills/awe'));
+    ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 260, dx: 0, dy: -260 }, { type: 'dragEnd', vx: 0, vy: -200 }]);
+    frames(2);
+    const shown = ctl.preview()!;
+    expect(body.segments[shown]!.wordAlpha, 'closed').toBe(0);
+    expect(camera.moving).toBe(true);
+    ctl.handle([{ type: 'tap', x: camera.current.cx + 0.8 * desk.radius * camera.current.scale, y: camera.current.cy }]);
+    expect(store.get()).toMatchObject({ selected: shown, opened: true });
+    // It stays at full depth while its sensation opens, so tapping it again there closes it.
+    frames(2);
+    expect(body.segments[shown]!.inner).toBeGreaterThan(0.81);
+    ctl.handle([{ type: 'tap', x: camera.current.cx + 0.8 * desk.radius * camera.current.scale, y: camera.current.cy }]);
+    expect(store.get()).toMatchObject({ selected: shown, opened: false });
+  });
+
   test('Review Focus: dragging while a sensation is still opening lands the next word centered', () => {
     setupBody(openedAt('whole-body/chills'));
     store.dispatch({ type: 'open', segment: at('whole-body/drained') });

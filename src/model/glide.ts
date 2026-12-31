@@ -33,6 +33,14 @@ export function glideStep(cur: Edges, target: Edges, dtMs: number, glide: boolea
   return { a0: target.a0 - left(d0, lead, maxLead), a1: target.a1 - left(d1, trail, maxLag) };
 }
 
+/** How much of a cell the outline covers, in radians, at most all of the narrower one. */
+export function overlap(e: Edges, s: { start: number; end: number }): number {
+  const h1 = (e.a1 - e.a0) / 2;
+  const h2 = (s.end - s.start) / 2;
+  const apart = Math.abs(angleDiff((e.a0 + e.a1) / 2, (s.start + s.end) / 2));
+  return Math.min(Math.max(h1 + h2 - apart, 0), 2 * Math.min(h1, h2));
+}
+
 /** Both edges are within 1e-4 rad of the target. */
 export function glideDone(cur: Edges, target: Edges): boolean {
   return Math.abs(angleDiff(target.a0, cur.a0)) <= EPS && Math.abs(angleDiff(target.a1, cur.a1)) <= EPS;

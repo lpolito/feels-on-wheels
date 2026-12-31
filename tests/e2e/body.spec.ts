@@ -782,6 +782,32 @@ test.describe('the outer ring opens', () => {
     expect(await selectedPath(page)).toBe('whole-body/chills');
   });
 
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`a spin from an opened feeling to a closed one lands on it, expanded (reduced motion: ${reducedMotion})`, async ({ page }) => {
+      const errors: Error[] = [];
+      page.on('pageerror', (e) => errors.push(e));
+      await page.emulateMedia({ reducedMotion });
+      await open(page, '/body/whole-body/frozen/shocked');
+      const p = await point(page, 'whole-body/frozen/shocked');
+      await page.mouse.move(p.x, p.y);
+      await page.mouse.down();
+      await page.mouse.move(p.x, p.y - 220, { steps: 12 });
+      // While the wheel turns, the outline floats, and the closed feeling at 3 o'clock shows its word.
+      await expect.poll(() => page.evaluate(() => [window.__fw.floatingOutline(), window.__fw.labelsByRing()[2]! > 3])).toEqual([true, true]);
+      await page.mouse.up();
+      // With reduced motion the wheel jumps to where it will stop, and the word there opens on the next frame.
+      await expect.poll(() => selectedPath(page)).not.toMatch(/^whole-body\/frozen\//);
+      await idle(page);
+      const path = (await selectedPath(page))!;
+      expect(path.split('/')).toHaveLength(3);
+      expect((await state(page)).opened).toBe(true);
+      expect(await off(page, path)).toBeLessThan(1e-3);
+      await expect.poll(() => page.evaluate(() => window.__fw.floatingOutline())).toBe(false);
+      expect(await words(page)).toBeGreaterThanOrEqual(2);
+      expect(errors).toEqual([]);
+    });
+  }
+
   test('Review Focus: leaving mid-opening, for About or another wheel, and coming back', async ({ page }) => {
     const errors: Error[] = [];
     page.on('pageerror', (e) => errors.push(e));

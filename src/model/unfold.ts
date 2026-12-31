@@ -36,6 +36,12 @@ export function narrowest(layout: Layout): number {
   return 1 - (widest + SLACK) / FADE;
 }
 
+/** On a wheel that opens, where a middle cell and its outer ones meet `at` open, 0 to 1: from the rim in to their ring. */
+export function meetAt(layout: Layout, at: number): number {
+  const { rim } = layout.opens!;
+  return rim + (layout.rings[layout.rings.length - 1]!.inner - rim) * at;
+}
+
 export interface Unfold {
   readonly moving: boolean;
   /** Heads for `openFor(selected, opened)` being open, and everything else closed. */
@@ -86,9 +92,6 @@ export function createUnfold(layout: Layout): Unfold {
   // While one cell opens and another closes, their amounts add up to 1 at most (they share a spring), so cells never cross.
   const pushed = (x: number): number => groups.reduce((sum, g) => (g.at === 0 ? sum : sum + g.at * push(g, x)), 0);
 
-  /** Where a middle cell and its outer ones meet when it's `at` open: on the rim, moving in to the edge of their rings. */
-  const meets = (at: number): number => layout.opens!.rim + (layout.rings[layout.rings.length - 1]!.inner - layout.opens!.rim) * at;
-
   function write(): void {
     origin = pushed(0);
     for (const s of layout.segments) {
@@ -100,7 +103,7 @@ export function createUnfold(layout: Layout): Unfold {
     for (const ring of layout.rings) ring.segments.forEach((i, k) => { ring.starts[k] = layout.segments[i]!.start; });
     for (const g of groups) {
       const middle = layout.segments[g.index]!;
-      middle.outer = meets(g.at);
+      middle.outer = meetAt(layout, g.at);
       for (const c of middle.children) {
         layout.segments[c]!.inner = middle.outer;
         layout.segments[c]!.wordAlpha = g.at;

@@ -122,6 +122,9 @@ let fadeStart = -Infinity;
 let glideEdges: Edges | null = null;
 let lastFrameAt = 0;
 let previewing = false;
+/** Rim spec: the word a spin had at 3 o'clock in the last frame, and whether that's the word that then opened. */
+let previewed: number | null = null;
+let landed = false;
 let liftStart = -Infinity;
 let lastFlat = 0;
 let pulseStart = -Infinity;
@@ -206,6 +209,7 @@ function frame(): void {
     preview = { segment: seg, edges: glideEdges };
     glideMoving = !glideDone(glideEdges, target);
   } else glideEdges = null;
+  previewed = seg;
   if ((seg !== null) !== previewing) {
     previewing = seg !== null;
     // Restart the ease from the flatness the lift has now, on the new direction's curve, so a reversal never pops.
@@ -219,7 +223,7 @@ function frame(): void {
     cam: camera.current, vp, lit, prevLit, fadeT, pulseT,
     selected: s.selected, opened: s.opened,
     remPx: opts.remPx, moreContrast: moreContrast.matches,
-    keyboardFocus: treeFocusVisible(), preview, flatT,
+    keyboardFocus: treeFocusVisible(), preview, flatT, landed,
   });
   if (TEST) {
     drawTimes.push(performance.now() - t0);
@@ -426,6 +430,7 @@ function onState(s: State, prev: State, a: Action): void {
     lit = litFor(s);
     fadeStart = performance.now();
     if (openedKey(s) !== null) pulseStart = fadeStart;
+    landed = openedKey(s) !== null && openedKey(s) === previewed;
     // A newly opened word starts fully lifted.
     previewing = false;
     liftStart = -Infinity;
@@ -494,6 +499,8 @@ function mount(next: Layout, initial: State, intro: boolean): void {
   pulseStart = -Infinity;
   // A wheel switched to mid-spin starts with no outline and its opened word fully lifted.
   glideEdges = null;
+  previewed = null;
+  landed = false;
   previewing = false;
   liftStart = -Infinity;
   lastFlat = 0;

@@ -7,7 +7,7 @@ import { overviewCamera, ringFocusCamera, sharedSizes, wheelCamera } from '../..
 import { buildFillTable, type Palette } from '../../src/render/colors';
 import { createWheelRenderer, EMOJI_DIM_ALPHA, EMOJI_GLOW, EMOJI_MAX_REM, emojiRise, LABEL_PAD, labelFont, type Frame } from '../../src/render/wheel';
 import { drawWidthOf, type Camera, type Viewport } from '../../src/model/geometry';
-import { FLOAT_INSET_RADIAL_PX, LIFT_RADIAL_PX, OUTLINE_PX } from '../../src/render/selection';
+import { FLOAT_INSET_RADIAL_PX, FLOAT_INSET_SIDE_PX, LIFT_RADIAL_PX, OUTLINE_INNER_PX, OUTLINE_PX } from '../../src/render/selection';
 
 const { wheel, locale } = loadData();
 const SHARED = sharedSizes(loadData().wheels);
@@ -1050,6 +1050,157 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
       }
       expect(chills.outer).toBeCloseTo(0.76, 12);
       expect(sizes.size, `${vp.width}: one size on every frame`).toBe(1);
+    }
+  });
+
+  /** A spin with Awe open: the outline over `edges`, turned so `to` is at 3 o'clock. */
+  const spinOver = (screen: (typeof screens)[number], to: string, edges: (l: typeof layout) => { a0: number; a1: number }) => {
+    const { vp, o } = screen;
+    const b = bodyOn(vp);
+    const from = b.at('whole-body/chills/awe');
+    b.unfold.open(from, true);
+    b.unfold.finish(null);
+    const target = b.l.segments[b.at(to)]!;
+    const cam = ringFocusCamera(b.l, target.ring, vp, -target.mid, o);
+    const lit = litMask(b.l, from);
+    b.draw(cam, { selected: from, opened: true, lit, prevLit: lit, flatT: 1, preview: { segment: target.index, edges: edges(b.l) } });
+    /** Where a cell starts, as drawn: its fill is the one along its own angles. */
+    const inner = (p: string): number => {
+      const s = b.l.segments[b.at(p)]!;
+      const own = b.rec.fillLog.filter((x) => Math.abs(x.arcs[0]!.a0 - s.start - cam.rotation) < 1e-9 && Math.abs(x.arcs[0]!.a1 - s.end - cam.rotation) < 1e-9 && radii(x)[1]! > 0.93 * R);
+      expect(own, p).toHaveLength(1);
+      return radii(own[0]!)[0]!;
+    };
+    const R = vp.radius * cam.scale;
+    /** Its bold word: its size, length, and strength. */
+    const word = (p: string) => {
+      const text = wheelCellLabel(b.l.segments[b.at(p)]!.node);
+      const drawn = b.rec.texts.flatMap((t, k) => (t === text && b.rec.fonts[k]!.startsWith('800 ') ? [{ px: Number(/([\d.]+)px/.exec(b.rec.fonts[k]!)![1]), length: fakeWidth(t, b.rec.fonts[k]!), alpha: b.rec.alphaAt[k]! }] : []));
+      expect(drawn, p).toHaveLength(1);
+      return drawn[0]!;
+    };
+    return { ...b, cam, R, inner, word };
+  };
+  const over = (p: string) => (l: typeof layout) => {
+    const s = l.segments[l.byPath.get(p)!]!;
+    return { a0: s.start, a1: s.end };
+  };
+  /** Half on one cell, and half on the next. */
+  const between = (p: string, q: string) => (l: typeof layout) => ({ a0: l.segments[l.byPath.get(p)!]!.mid, a1: l.segments[l.byPath.get(q)!]!.mid });
+  const [down, next] = ['whole-body/drained/down', 'whole-body/drained/unmotivated'];
+
+  test('a closed feeling grows as the outline covers it, and shrinks as it leaves', () => {
+    for (const screen of screens) {
+      const half = spinOver(screen, down, between(down, next));
+      for (const p of [down, next]) expect(half.inner(p), `${screen.vp.width} ${p}, half`).toBeCloseTo(0.84 * half.R, 4);
+      const full = spinOver(screen, down, over(down));
+      expect(full.inner(down), `${screen.vp.width}`).toBeCloseTo(0.76 * full.R, 4);
+      expect(full.inner(next), `${screen.vp.width}`).toBeCloseTo(0.92 * full.R, 4);
+    }
+  });
+
+  test('its word fits inside the outline', () => {
+    for (const screen of screens) {
+      const { vp } = screen;
+      const full = spinOver(screen, down, over(down));
+      const s = full.l.segments[full.at(down)]!;
+      const word = full.word(down);
+      expect(word.alpha, `${vp.width}`).toBeCloseTo(1, 9);
+      expect(word.px, `${vp.width}`).toBeGreaterThan(8);
+      expect(word.px, `${vp.width}`).toBeLessThanOrEqual((s.end - s.start) * 0.88 * full.R - 2 * (FLOAT_INSET_SIDE_PX + OUTLINE_PX / 2 + OUTLINE_INNER_PX));
+      expect(word.length, `${vp.width}`).toBeLessThanOrEqual(0.24 * full.R - 2 * (FLOAT_INSET_RADIAL_PX + OUTLINE_INNER_PX + LABEL_PAD));
+      const long = 'whole-body/skin-crawling/physically-disgusted';
+      const { word: longWord, R } = spinOver(screen, long, over(long));
+      expect(longWord(long).length, `${vp.width}`).toBeLessThanOrEqual(0.24 * R - 2 * (FLOAT_INSET_RADIAL_PX + OUTLINE_INNER_PX + LABEL_PAD));
+      const half = spinOver(screen, down, between(down, next));
+      for (const p of [down, next]) expect(half.word(p).alpha, `${vp.width} ${p}, half`).toBeCloseTo(0.5, 6);
+    }
+  });
+
+  test('Review Focus: a long name slides clear of the feeling growing over it, and stays put from one to the next', () => {
+    const name = 'shoulders/weight-on-shoulders';
+    const at: number[] = [];
+    for (const p of [`${name}/helpless`, `${name}/pressured`]) {
+      const { l, rec, cam, R, at: idx } = spinOver(screens[0]!, p, over(p));
+      const text = wheelCellLabel(l.segments[idx(name)]!.node);
+      const middle = distance(rec, text, cam);
+      expect(middle + fakeWidth(text, rec.fonts[rec.texts.indexOf(text)]!) / 2, p).toBeLessThanOrEqual(0.76 * R);
+      at.push(middle);
+    }
+    const { rec, l, cam, at: idx } = spinOver(screens[0]!, `${name}/helpless`, between(`${name}/helpless`, `${name}/pressured`));
+    at.push(distance(rec, wheelCellLabel(l.segments[idx(name)]!.node), cam));
+    for (const x of at) expect(x).toBeCloseTo(at[0]!, 4);
+  });
+
+  test('Review Focus: a feeling a spin lands on stays at full depth', () => {
+    for (const { vp, o } of screens) {
+      const { l, unfold, rec, draw, at } = bodyOn(vp);
+      const s = l.segments[at(down)]!;
+      const text = wheelCellLabel(s.node);
+      const lit = litMask(l, s.index);
+      const cam = ringFocusCamera(l, 2, vp, -s.mid, o);
+      const R = vp.radius * cam.scale;
+      const opened = (landed: boolean) => {
+        draw(cam, { selected: s.index, opened: true, lit, prevLit: lit, landed });
+        const k = rec.texts.lastIndexOf(text);
+        return { inner: radii(rec.fillLog.at(-1)!)[0]!, px: Number(/([\d.]+)px/.exec(rec.fonts[k] ?? '')?.[1]), alpha: rec.alphaAt[k] };
+      };
+      expect(opened(false).inner, `${vp.width}`).toBeCloseTo(0.92 * R - LIFT_RADIAL_PX, 6);
+      const first = opened(true);
+      expect(first.inner, `${vp.width}`).toBeCloseTo(0.76 * R - LIFT_RADIAL_PX, 6);
+      expect(first.alpha, `${vp.width}`).toBe(1);
+      unfold.open(s.index, true);
+      let last = first.px;
+      while (unfold.moving) {
+        unfold.step(16, s.index);
+        // Straight from the rim, it fades in as it grows; landed on, it's there all along.
+        const faded = opened(false).alpha;
+        if (s.wordAlpha < 1) expect(faded, `${vp.width}`).toBeCloseTo(s.wordAlpha, 9);
+        const now = opened(true);
+        expect(now.alpha, `${vp.width}`).toBe(1);
+        expect(now.inner, `${vp.width}`).toBeCloseTo(0.76 * R - LIFT_RADIAL_PX, 6);
+        expect(now.px, `${vp.width}, never shrinks`).toBeGreaterThanOrEqual(last);
+        expect(now.px, `${vp.width}, no taller than its cell`).toBeLessThanOrEqual((s.end - s.start) * 0.88 * R);
+        last = now.px;
+      }
+      expect(last, `${vp.width}`).toBeGreaterThan(first.px);
+    }
+  });
+
+  test("Review Focus: landed on, its sensation's name is already clear of it", () => {
+    const { vp, o } = screens[0]!;
+    const { l, draw, at } = bodyOn(vp);
+    const s = l.segments[at(down)]!;
+    const lit = litMask(l, s.index);
+    const cam = ringFocusCamera(l, 2, vp, -s.mid, o);
+    const R = vp.radius * cam.scale;
+    const name = wheelCellLabel(l.segments[s.parent]!.node);
+    expect(distance(draw(cam, { selected: s.index, opened: true, lit, prevLit: lit, landed: true }), name, cam)).toBeCloseTo(0.59 * R, 6);
+    expect(distance(draw(cam, { selected: s.index, opened: true, lit, prevLit: lit }), name, cam)).toBeCloseTo(0.67 * R, 6);
+  });
+
+  test('Review Focus: the floating outline reaches out to a closed sensation', () => {
+    for (const { vp, o } of screens) {
+      const { l, unfold, draw, at } = bodyOn(vp);
+      const chills = l.segments[at('whole-body/chills')]!;
+      unfold.open(chills.index, true);
+      unfold.finish(null);
+      const ring = l.rings[1]!.segments;
+      const other = l.segments[ring[ring.indexOf(chills.index) + 1]!]!;
+      const lit = litMask(l, chills.index);
+      const cam = ringFocusCamera(l, 1, vp, -other.mid, o);
+      const R = vp.radius * cam.scale;
+      const outer = (a0: number, a1: number): number => {
+        const drawn = outlines(draw(cam, { selected: chills.index, opened: true, lit, prevLit: lit, flatT: 1, preview: { segment: other.index, edges: { a0, a1 } } }));
+        expect(drawn).toHaveLength(1);
+        const [r0, r1] = radii(drawn[0]!);
+        expect(r0).toBeCloseTo(0.42 * R + FLOAT_INSET_RADIAL_PX, 6);
+        return r1! + FLOAT_INSET_RADIAL_PX;
+      };
+      expect(outer(chills.start, chills.end), `${vp.width}`).toBeCloseTo(0.76 * R, 6);
+      expect(outer(other.start, other.end), `${vp.width}`).toBeCloseTo(0.92 * R, 6);
+      // As much on one as on the other.
+      expect(outer(chills.end - 0.02, other.start + 0.02), `${vp.width}`).toBeCloseTo(0.84 * R, 6);
     }
   });
 

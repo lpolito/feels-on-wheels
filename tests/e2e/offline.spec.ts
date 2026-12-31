@@ -119,8 +119,8 @@ test('the service worker registers even when the app waited for a late styleshee
 });
 
 test('the service worker registers even when the app had to wait for the load event', async ({ page }) => {
-  // Without the tokens stylesheet the app waits for load before starting (main.ts), the branch WebKit takes when it
-  // runs the module before the stylesheets apply. Registration must still happen after that.
+  // Without its stylesheet the app waits for load before starting (main.ts), the branch WebKit takes when it runs the
+  // module before the stylesheets apply. Registration must still happen after that.
   await page.addInitScript(() => {
     const w = window as unknown as { __swRegistered: boolean };
     w.__swRegistered = false;
@@ -130,7 +130,12 @@ test('the service worker registers even when the app had to wait for the load ev
       return register(...args);
     };
   });
-  await page.route(/\/assets\/tokens-[^/]*\.css$/, (route) => route.abort());
+  let blocked = 0;
+  await page.route('**/*.css', (route) => {
+    blocked += 1;
+    return route.abort();
+  });
   await page.goto('/');
   await page.waitForFunction(() => (window as unknown as { __swRegistered: boolean }).__swRegistered, null, { timeout: 5000 });
+  expect(blocked, 'stylesheets blocked').toBeGreaterThan(0);
 });

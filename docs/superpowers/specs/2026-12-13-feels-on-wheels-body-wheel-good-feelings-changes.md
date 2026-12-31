@@ -2,6 +2,10 @@
 
 What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) in these ways. It ships in two parts; so far, the first (how the outer ring looks and opens).
 
+## Replaced before it merged
+
+- **The faint lines, and opening a sensation's feelings when you pick it, are gone** (Lucas, 2026-12-31: the lines "look like a loading state"). A closed feeling is now a thin rim of color with nothing on it, and a sensation's feelings expand when you open it, or when you pick one of them. The center ring's outer edge also moved from 0.37 to 0.42. See the [rim's spec](2026-12-31-feels-on-wheels-body-wheel-rim-design.md) and its [changes](2026-12-31-feels-on-wheels-body-wheel-rim-changes.md). Where the notes below talk about picking a sensation or about a line, they describe the version before that; how far cells are pushed hasn't changed.
+
 ## Opening
 
 - **An opening sensation's push fades out 90° past its edges, not 60°.** The spec asked for it to widen as far as it takes to keep every name off its cell's line. Measured on the trial with the final list at five screen sizes, "Weight on shoulders" still touched its line at 60° and 75°, and just about cleared it at 90°. Picking sensations in order round the wheel now slides the tapped word about 3° on average and 6.4° at most, not 2° and 5°. Picking the first feeling of each in order slides it more, up to 7°, so from about the fourth, a slow second tap in the same spot can land on the feeling beside it. A double tap always opens the word you tapped.

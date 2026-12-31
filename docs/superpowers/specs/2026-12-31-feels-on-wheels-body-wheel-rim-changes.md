@@ -21,4 +21,5 @@ What shipped differs from the [spec](2026-12-31-feels-on-wheels-body-wheel-rim-d
 
 ## Opening
 
+- **An opened sensation is lifted toward the center, but not out over its feelings** (Lucas, 2026-12-31, after seeing it on an iPhone 15 Pro and comparing three fixes). Every other opened word is lifted 10 px both ways. With bigger names, that put its outline over the start of the longest feelings: 4 px of "Overwhelmed" there. Now its outline reaches 2 px past its edge, and a feeling's word keeps at least 6 px from that edge, so however long the word, there are at least 4 px between them. Its own name sits in the middle of the shorter cell, and the longest are a little smaller ("Tense shoulders" goes from 26.5 to 25 px).
 - **Feelings' words fade in where they end up,** in the middle of the ring's full depth, while their cells grow around them. The spec has the sensation's name slide and the words fade. Sliding the words too would push long ones past the wheel's edge.

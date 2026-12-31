@@ -7,7 +7,7 @@ import { overviewCamera, ringFocusCamera, sharedSizes, wheelCamera } from '../..
 import { buildFillTable, type Palette } from '../../src/render/colors';
 import { createWheelRenderer, EMOJI_DIM_ALPHA, EMOJI_GLOW, EMOJI_MAX_REM, emojiRise, LABEL_PAD, labelFont, type Frame } from '../../src/render/wheel';
 import { drawWidthOf, type Camera, type Viewport } from '../../src/model/geometry';
-import { FLOAT_INSET_RADIAL_PX, FLOAT_INSET_SIDE_PX, LIFT_RADIAL_PX, OUTLINE_INNER_PX, OUTLINE_PX } from '../../src/render/selection';
+import { FLOAT_INSET_RADIAL_PX, FLOAT_INSET_SIDE_PX, LIFT_RADIAL_PX, OUTLINE_INNER_PX, OUTLINE_OUTSIDE_PX, OUTLINE_PX } from '../../src/render/selection';
 
 const { wheel, locale } = loadData();
 const SHARED = sharedSizes(loadData().wheels);
@@ -113,8 +113,8 @@ describe('label sizes by ring', () => {
   const phone: Viewport = { width: 393, height: 851, radius: 188.5 };
   const pxOf = (font: string) => Number(/([\d.]+)px/.exec(font)![1]);
 
-  test('opened labels stay 6 px clear of their outline at bold, and never shrink (core and middle rings, both wheels)', () => {
-    const vp: Viewport = { width: 393, height: 600, radius: 188.5 };
+  test.each([320, 360, 375, 393, 412, 430])('opened labels stay 6 px clear of their outline at bold, and never shrink (core and middle rings, both wheels, %i px wide)', (width) => {
+    const vp: Viewport = { width, height: 600, radius: width / 2 - 8 };
     const o = { remPx: 16, portrait: true, rest: 'half' as const, openedY: null, sideCoreWidth: SHARED.coreWidth };
     const CLEAR = 6 + 2; // 6 px clear of the outline, whose inner half is 2 px inside the lifted cell
     for (const [l, tbl, pal] of [[layout, table, palette], [body, bodyTable, bodyPalette]] as const) {
@@ -140,9 +140,12 @@ describe('label sizes by ring', () => {
           const name = `${l.wheelId} ${s.path}`;
           expect(opened.length, name).toBeGreaterThan(0);
           for (const line of opened) expect(line.px, name).toBeGreaterThanOrEqual(unopened - 1e-9);
-          const box = (ring.outer - ring.inner) * R + 2 * LIFT_RADIAL_PX - 2 * CLEAR;
+          // An opened sensation isn't lifted out over its feelings.
+          const lift = l.opens && ringIndex === 1 ? LIFT_RADIAL_PX : 2 * LIFT_RADIAL_PX;
+          const box = (ring.outer - ring.inner) * R + lift - 2 * CLEAR;
           const fits = opened.every((x) => fakeWidth(x.text, `800 ${x.px}px`) <= box + 1e-6);
-          if (s.path === 'shoulders/weight-on-shoulders') expect(fits, 'Weight on shoulders fits its lifted cell').toBe(true);
+          // The longest name. Bold is wider here than in real fonts, where it fits at every width.
+          if (width === 393 && s.path === 'shoulders/weight-on-shoulders') expect(fits, 'Weight on shoulders fits its lifted cell').toBe(true);
           // It fits, unless it can't even at its unopened size: then it's drawn at exactly that size.
           if (!fits) for (const line of opened) expect(line.px, `${name} falls back to its unopened size`).toBeCloseTo(unopened, 9);
         }
@@ -1044,13 +1047,55 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
       while (unfold.moving) {
         unfold.step(16, chills.index);
         draw(cam, { selected: chills.index, opened: true, lit, prevLit: lit });
-        // Drawn last, lifted past its cell.
-        expect(radii(rec.fillLog.at(-1)!)[1], `${vp.width}`).toBeCloseTo(chills.outer * R + LIFT_RADIAL_PX, 6);
-        expect(distance(rec, 'Chills', cam), `${vp.width}`).toBeCloseTo(((chills.inner + chills.outer) / 2) * R, 6);
+        // Drawn last: lifted toward the center, but not out over its feelings, with its name in the middle.
+        const [r0, r1] = radii(rec.fillLog.at(-1)!);
+        expect(r0, `${vp.width}`).toBeCloseTo(chills.inner * R - LIFT_RADIAL_PX, 6);
+        expect(r1, `${vp.width}`).toBeCloseTo(chills.outer * R, 6);
+        expect(distance(rec, 'Chills', cam), `${vp.width}`).toBeCloseTo((r0! + r1!) / 2, 6);
         sizes.add(rec.fonts[rec.texts.indexOf('Chills')]!);
       }
       expect(chills.outer).toBeCloseTo(0.76, 12);
       expect(sizes.size, `${vp.width}: one size on every frame`).toBe(1);
+    }
+  });
+
+  test("an opened sensation's outline never reaches its feelings' names", () => {
+    for (const { vp, o } of screens) {
+      const { l, unfold, rec, draw } = bodyOn(vp);
+      for (const i of l.rings[1]!.segments) {
+        const s = l.segments[i]!;
+        unfold.open(i, true);
+        unfold.finish(null);
+        const lit = litMask(l, i);
+        const cam = ringFocusCamera(l, 1, vp, -s.mid, o);
+        draw(cam, { selected: i, opened: true, lit, prevLit: lit });
+        const drawn = outlines(rec);
+        expect(drawn, s.path).toHaveLength(1);
+        const reach = radii(drawn[0]!)[1]! + OUTLINE_OUTSIDE_PX;
+        for (const c of s.children) {
+          const text = wheelCellLabel(l.segments[c]!.node);
+          const start = distance(rec, text, cam) - fakeWidth(text, rec.fonts[rec.texts.indexOf(text)]!) / 2;
+          expect(start - reach, `${vp.width} ${l.segments[c]!.path}`).toBeGreaterThanOrEqual(LABEL_PAD - OUTLINE_OUTSIDE_PX - 1e-6);
+        }
+      }
+    }
+  });
+
+  test("an opened sensation's name stays in the middle of its cell as a spin flattens it", () => {
+    for (const { vp, o } of screens) {
+      const { l, unfold, rec, draw, at } = bodyOn(vp);
+      const chills = l.segments[at('whole-body/chills')]!;
+      const next = l.segments[at('whole-body/frozen')]!;
+      const lit = litMask(l, chills.index);
+      const cam = ringFocusCamera(l, 1, vp, -chills.mid, o);
+      unfold.open(chills.index, true);
+      unfold.finish(null);
+      for (const flatT of [0, 0.25, 0.5, 1]) {
+        draw(cam, { selected: chills.index, opened: true, lit, prevLit: lit, flatT, preview: { segment: next.index, edges: { a0: next.start, a1: next.end } } });
+        const [r0, r1] = radii(rec.fillLog.at(-1)!);
+        expect(r0, `${vp.width} at ${flatT}`).toBeCloseTo(chills.inner * vp.radius * cam.scale - LIFT_RADIAL_PX * (1 - flatT), 6);
+        expect(distance(rec, 'Chills', cam), `${vp.width} at ${flatT}`).toBeCloseTo((r0! + r1!) / 2, 6);
+      }
     }
   });
 

@@ -325,19 +325,18 @@ export function createWheelRenderer(
   }
 
   /**
-   * Known-issues spec §5: the opened label, at bold, inside the lifted cell's box, grown up to LIFT_LABEL× its unopened
-   * size `fit` and never below it. When even the unopened size doesn't fit, it's drawn at that size.
+   * Known-issues spec §5: the opened label, at bold, inside the lifted cell's box, grown up to LIFT_LABEL× `fit`, its
+   * regular size in its own cell, and never below `min`, its unopened size. When not even that fits, it's drawn at it.
    */
-  function openedLabel(i: number, w: number, h: number, fit: Fit): Fit {
-    const min = fit.px;
+  function openedLabel(i: number, w: number, h: number, fit: Fit, min: number): Fit {
     const max = fit.px * LIFT_LABEL;
     const c = openedFit;
     if (c && c.i === i && Math.abs(c.w - w) <= FIT_TOLERANCE && Math.abs(c.h - h) <= FIT_TOLERANCE && c.min === min && c.max === max) {
-      return c.result ?? fit;
+      return c.result!;
     }
-    const result = fitText(texts[i]!, measureBold, { width: w, height: h }, { min, max });
+    const result = fitText(texts[i]!, measureBold, { width: w, height: h }, { min, max }) ?? { text: fit.text, px: min };
     openedFit = { i, w, h, min, max, result };
-    return result ?? fit;
+    return result;
   }
 
   /**
@@ -581,7 +580,6 @@ export function createWheelRenderer(
       // Keyboard focus on the selected word: its outline takes the focus color, as the app's other controls' rings do.
       const ink = f.keyboardFocus ? palette.focus : palette.outline;
       const rMid = ((ring.inner + ring.outer) / 2) * R;
-      const at = wordAt(s) * R;
       const a0 = s.start + cam.rotation;
       const a1 = s.end + cam.rotation;
       const angle = s.mid + cam.rotation;
@@ -598,8 +596,12 @@ export function createWheelRenderer(
         // Opened: lifted past its ring, with one shadow, pulsing in about its center. Spin preview spec §2.1: while a
         // turn previews another word, all three ease away with flatT, so it lies flat in its ring.
         const u = 1 - flatT;
+        // On a wheel that opens, a middle word isn't lifted out over its own outer words, so its outline never reaches
+        // them. Its name moves in by half of that, to stay in the middle of its cell.
+        const liftOut = layout.opens && s.ring === outermost - 1 ? 0 : LIFT_RADIAL_PX;
         const r0 = Math.max(0, s.inner * R - LIFT_RADIAL_PX * u);
-        const r1 = s.outer * R + LIFT_RADIAL_PX * u;
+        const r1 = s.outer * R + liftOut * u;
+        const at = wordAt(s) * R - ((LIFT_RADIAL_PX - liftOut) / 2) * u;
         // How far it widens on each side, in radians, lifted by `u` and fully.
         const fullSide = LIFT_SIDE_PX / Math.max(rMid, 1);
         const side = fullSide * u;
@@ -630,8 +632,9 @@ export function createWheelRenderer(
         if (fit) {
           // Round two: as clear of the outline (its inner half is inside the cell) as an unopened label is of its cell.
           // Fitted to the fully lifted cell at its ring's depth, so neither easing the lift nor opening refits it.
-          const deep = ring.outer * R + LIFT_RADIAL_PX - Math.max(0, ring.inner * R - LIFT_RADIAL_PX);
-          let label = openedLabel(s.index, deep - 2 * (LABEL_PAD + OUTLINE_INNER_PX), (width + 2 * fullSide) * rMid, fit);
+          const deep = ring.outer * R + liftOut - Math.max(0, ring.inner * R - LIFT_RADIAL_PX);
+          const unopened = Math.min(fit.px, ringSize(s.ring, R, floor, maxPx));
+          let label = openedLabel(s.index, deep - 2 * (LABEL_PAD + OUTLINE_INNER_PX), (width + 2 * fullSide) * rMid, fit, unopened);
           if (flatT > 0) {
             // Flat, it's at its ring's size in bold, fitted to its own cell (spin preview spec §2.1).
             const flatH = labelHeight(s, rMid);

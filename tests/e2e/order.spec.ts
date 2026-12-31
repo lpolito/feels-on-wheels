@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { aboutLink, focused, hint, idle, open, selectedPath, state, tabStops, tapPath } from './helpers';
 
 const tabbableWord = (page: Page) => page.locator('#a11y-tree [role="treeitem"][tabindex="0"]');

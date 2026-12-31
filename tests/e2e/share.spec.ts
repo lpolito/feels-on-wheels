@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { idle, open } from './helpers';
 
 // Share spec 2026-11-15 §1-3: Share in the toolbar shares the site's home page; an opened word's card shares that

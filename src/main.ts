@@ -97,6 +97,8 @@ const hintFor = (text: ReturnType<typeof wheelText>): string => (coarse.matches 
 if (!getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() && document.readyState !== 'complete') {
   await new Promise((resolve) => addEventListener('load', resolve, { once: true }));
 }
+/** The canvas doesn't inherit the page's font, so the wheel is given it. Read once the stylesheets apply (above). */
+const fontFamily = getComputedStyle(document.body).fontFamily;
 
 // ── The mounted wheel ────────────────────────────────────────────────────
 // Only one wheel is live. mount() replaces all of these; everything else reaches them through these bindings, never
@@ -158,7 +160,7 @@ let opts!: CameraOpts;
 const makeCanvas = (w: number, h: number): HTMLCanvasElement | OffscreenCanvas =>
   typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
 /** Shared by every wheel: keyed on label, size and color (spec v1.2 §7). */
-const sprites = createSpriteCache(makeCanvas, 600, labelFont);
+const sprites = createSpriteCache(makeCanvas, 600, labelFont(fontFamily));
 /** The emoji font's rise (emoji wheel changes), read once, the first time the emoji wheel is drawn. */
 let rise: number | undefined;
 /** Spec §4.2: cells fade only while a word is opened. */
@@ -467,8 +469,8 @@ function mount(next: Layout, initial: State, intro: boolean): void {
     frame();
   });
   controller = createController(layout, store, camera, vp, opts);
-  if (layout.labels === 'emoji') rise ??= emojiRise(makeCanvas, labelFont);
-  renderer = createWheelRenderer(canvas, layout, undefined, sprites, rise);
+  if (layout.labels === 'emoji') rise ??= emojiRise(makeCanvas, labelFont(fontFamily));
+  renderer = createWheelRenderer(canvas, layout, undefined, sprites, rise, fontFamily);
   allLit = litMask(layout, null);
   lit = litFor(store.get());
   prevLit = lit;

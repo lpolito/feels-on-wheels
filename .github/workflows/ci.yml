@@ -31,8 +31,6 @@ jobs:
 
   e2e:
     name: e2e (${{ matrix.project }})
-    # The layout tests measure text, and Ubuntu's own system font (DejaVu Sans) is much wider than those on Apple,
-    # Android and Windows devices, so the tests run with Android's, Roboto. See the roadmap's known issues.
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -51,13 +49,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Make Roboto the system font
-        run: |
-          sudo apt-get install -y fonts-roboto
-          mkdir -p ~/.config/fontconfig
-          cp .github/fonts.conf ~/.config/fontconfig/fonts.conf
-          fc-cache -f
-          fc-match system-ui | tee /dev/stderr | grep -q Roboto
       - run: npx playwright test tests/e2e --project=${{ matrix.project }}
       - if: failure()
         uses: actions/upload-artifact@v7

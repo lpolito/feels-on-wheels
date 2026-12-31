@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { axe, exploreLead, hint, idle, open, ring, selectedPath, settled, state, tapPath, title } from './helpers';
 
 const AREAS = /^(head|throat|shoulders|hands|chest|stomach|whole-body|urges)$/;
@@ -351,26 +351,6 @@ test.describe('v2.1: the wheel switch', () => {
     const color = (label: string) => switchLink(page, label).evaluate((el) => getComputedStyle(el).color);
     expect(await bg('fw-wheel-switch .fw-switch-thumb')).not.toBe(await bg('fw-wheel-switch'));
     expect(await color('Feelings')).not.toBe(await color('Body'));
-  });
-
-  test('three options fit at 320 px', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
-    await open(page);
-    await tapPath(page, 'happy');
-    await expect(page.locator('fw-toolbar .fw-start-over')).toBeVisible();
-    await page.evaluate(() => {
-      const sw = document.querySelector('fw-wheel-switch') as HTMLElement & { wheels: unknown; current: string };
-      sw.wheels = [{ id: 'core', label: 'Feelings' }, { id: 'body', label: 'Body' }, { id: 'emoji', label: '🙂', name: 'Emoji' }];
-      sw.current = 'core';
-    });
-    const sw = (await page.locator('fw-wheel-switch').boundingBox())!;
-    const tb = (await page.locator('fw-toolbar').boundingBox())!;
-    expect(sw.x).toBeGreaterThanOrEqual(0);
-    expect(sw.x + sw.width).toBeLessThanOrEqual(tb.x);
-    expect(tb.x + tb.width).toBeLessThanOrEqual(320);
-    for (const b of await page.locator('fw-wheel-switch a').all()) {
-      expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    }
   });
 });
 

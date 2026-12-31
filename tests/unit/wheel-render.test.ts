@@ -914,11 +914,11 @@ describe('the emoji wheel (emoji wheel spec §1)', () => {
       }),
     }) as unknown as OffscreenCanvas;
     // Rows 48 to 140 (92 tall, as Apple's face at 100 px): its middle is at 94, 6 above the line's, so 6% of the size.
-    expect(emojiRise(drawn(48, 140), labelFont)).toBeCloseTo(0.06, 9);
-    expect(emojiRise(drawn(50, 150), labelFont)).toBe(0);
+    expect(emojiRise(drawn(48, 140), labelFont('sans-serif'))).toBeCloseTo(0.06, 9);
+    expect(emojiRise(drawn(50, 150), labelFont('sans-serif'))).toBe(0);
     // Nothing drawn, or no 2D context: no rise.
-    expect(emojiRise(drawn(0, 0), labelFont)).toBe(0);
-    expect(emojiRise((w, h) => ({ width: w, height: h, getContext: () => null }) as unknown as OffscreenCanvas, labelFont)).toBe(0);
+    expect(emojiRise(drawn(0, 0), labelFont('sans-serif'))).toBe(0);
+    expect(emojiRise((w, h) => ({ width: w, height: h, getContext: () => null }) as unknown as OffscreenCanvas, labelFont('sans-serif'))).toBe(0);
   });
 });
 

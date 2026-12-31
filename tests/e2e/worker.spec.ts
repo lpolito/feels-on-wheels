@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 
 // URL redesign spec §5, §10: the Worker, as Cloudflare runs it (`wrangler dev`), for first visits and crawlers.
 

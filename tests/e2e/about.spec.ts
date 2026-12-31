@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { axe, aboutHeading, aboutLink, backToWheel, focused, idle, open, ring, selectedPath, state } from './helpers';
 
 // Going-public spec §8 and URL redesign spec §3: About is a view in the one shell, with its theme and accessibility.

@@ -651,9 +651,9 @@ test.describe('the outer ring opens', () => {
   const off = (page: Page, path: string) => page.evaluate((p) => window.__fw.offCenter(p), path);
   const apart = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  test('at rest, names are the size they were before the rim', async ({ page, browserName, isMobile }) => {
+  test('at rest, names are as big as the longest sensation and the thinnest cell allow', async ({ page, browserName, isMobile }) => {
     test.skip(browserName !== 'chromium' || Boolean(isMobile), 'one engine, own viewports');
-    for (const [width, height, sizes] of [[390, 844, [10.5, 9.5]], [1440, 900, [13, 11.5]]] as const) {
+    for (const [width, height, sizes] of [[390, 844, [13, 11.5]], [1440, 900, [15.5, 13.5]]] as const) {
       await page.setViewportSize({ width, height });
       await open(page, '/body');
       expect(await page.evaluate(() => window.__fw.labelSizes().slice(0, 2)), `${width}×${height}`).toEqual(sizes);

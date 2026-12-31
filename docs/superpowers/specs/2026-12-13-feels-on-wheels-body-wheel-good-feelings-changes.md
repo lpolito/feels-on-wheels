@@ -14,7 +14,7 @@ What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-
 
 ## Sizes
 
-- **Sensations' names stay the size they were:** 9.5 px on an iPhone 13 and 11.5 px at 1440 × 900, not the 10 and 12 in the spec's table. They're sized by the cell they had before the ring got thinner, which also keeps them clear of their lines when the second part makes cells narrower. Places' names are at most 1.15 times as big, which gives the spec's 10.5 and 13 px.
+- **Names are as big as their ring's longest name and thinnest cell allow** (Lucas, 2026-12-31), not the sizes in the spec's table. The [rim's changes](2026-12-31-feels-on-wheels-body-wheel-rim-changes.md#sizes) have the sizes. Places' names are at most 1.15 times as big as sensations'.
 - **On upright phones, an opened sensation's lifted cell starts 1rem from the screen's edge,** rather than its resting edge, as every opened cell does.
 - **Until the second part ships,** the wheel has 124 feelings, not 158, so its cells are wider than the spec's table: on an iPhone 13 a sliver is 16.5 px and an open feeling 33 px, and at 1440 × 900, 20 px and 39 px.
 

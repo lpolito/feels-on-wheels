@@ -27,9 +27,9 @@ export interface WheelNode { feeling?: FeelingId; sensation?: SensationId; area?
 export interface Wheel { id: string; start: string; labels?: 'emoji'; opens?: Opens; rings: RingSpec[]; children: WheelNode[] }
 /**
  * Rim spec: the wheel's outer ring rests as a thin rim, from `rim` (a share of the wheel's radius) out to its edge, and
- * its cells grow to the ring's full depth when they open. Good feelings spec §1: word sizes and zooms are worked out as
- * if the wheel had these rings and this many even outer cells (`cells`), `coreCells` of them under a typical center
- * node, so they follow neither the rim's cells nor how many feelings the wheel has.
+ * its cells grow to the ring's full depth when they open. Good feelings spec §1: zooms are worked out as if the wheel
+ * had these rings and this many even outer cells (`cells`), `coreCells` of them under a typical center node, so they
+ * follow neither the rim's cells nor how many feelings the wheel has.
  */
 export interface Opens { cells: number; coreCells: number; rim: number; rings: RingSpec[] }
 

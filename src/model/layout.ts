@@ -25,7 +25,7 @@ export interface Segment {
   children: number[];
   hue: string;
   leafCount: number;
-  /** The width (radians) its word and its ring's zoom are sized by: its own, or on a wheel that opens, `Opens`' share. */
+  /** The width (radians) its ring's zoom and an opened name are sized by: its own, or on a wheel that opens, `Opens`' share. */
   sized: number;
   /** Its width once it's opened: on a wheel that opens, a middle or outer cell is then twice as wide as at rest. */
   openWidth: number;

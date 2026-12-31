@@ -175,10 +175,10 @@ export function createWheelRenderer(
   const squeezed = layout.opens && layout.rings.map((ring) =>
     Math.min(...ring.segments.map((i) => layout.segments[i]!.openWidth / (ring.index === 0 ? 1 : 2))) * narrowest(layout));
   /**
-   * The height (CSS px) a cell gives its word: its own. On a wheel that opens, cells grow and shrink, so words are sized
-   * apart from them: an outer word by `Segment.sized`, and the inner rings' names by `ringSize` alone.
+   * The height (CSS px) a cell gives its word: its own, once it's opened. On a wheel that opens, the inner rings' cells
+   * grow and shrink with their names on them, so `ringSize` alone sizes those.
    */
-  const labelHeight = (s: Segment, rMid: number): number => (layout.opens && s.ring < outermost ? TALL : s.sized * rMid);
+  const labelHeight = (s: Segment, rMid: number): number => (layout.opens && s.ring < outermost ? TALL : s.openWidth * rMid);
   const win: ViewWindow = { rMin: 0, rMax: 0, full: true, from: 0, to: 0 };
   let cssW = 0;
   let cssH = 0;
@@ -290,17 +290,14 @@ export function createWheelRenderer(
 
   /**
    * Good feelings spec §1: the most a ring's labels may be on a wheel that opens, besides what their box holds. An outer
-   * word is never bigger than a middle one. A middle word is the size its cell gave it before the ring opened (`Opens`),
-   * and a center node's name a little bigger. Every name fits its cell however squeezed.
+   * word is never bigger than a middle one, and a center node's name only a little bigger. Every name fits its cell
+   * however squeezed.
    */
   function opensSize(ringIndex: number, R: number, floor: number, max: number): number {
     if (ringIndex === outermost) return ringSize(ringIndex - 1, R, floor, max);
-    const { inner, outer, segments } = layout.rings[ringIndex]!;
+    const { inner, outer } = layout.rings[ringIndex]!;
     const fits = SQUEEZED_HEIGHT_RATIO * squeezed![ringIndex]! * ((inner + outer) / 2) * R;
-    if (ringIndex < outermost - 1) return Math.min(fits, CENTER_LABEL * ringSize(ringIndex + 1, R, floor, max));
-    const was = layout.opens!.rings[ringIndex]!;
-    const narrow = Math.min(...segments.map((i) => layout.segments[i]!.sized));
-    return Math.min(fits, HEIGHT_RATIO * narrow * ((was.inner + was.outer) / 2) * R);
+    return ringIndex === outermost - 1 ? fits : Math.min(fits, CENTER_LABEL * ringSize(ringIndex + 1, R, floor, max));
   }
 
   /**
@@ -627,13 +624,14 @@ export function createWheelRenderer(
         // The opened word is sized to its own cell, not its ring, so it stands out (Lucas, 2026-11-27): with an area
         // opened, the ring's size is set by its tightest label ("Throat/mouth"), far smaller than what "Chest" fits.
         const boxLen = (ring.outer - ring.inner) * R - 2 * LABEL_PAD;
-        const h = s.sized * rMid;
-        const fit = fitted(s.index, boxLen, h, floor, maxPx, ownCache);
+        // An outer cell's word grows as it widens (`growing`); any other is on it from the start, so it has to fit it then.
+        const width = s.ring === outermost ? s.openWidth : s.sized;
+        const fit = fitted(s.index, boxLen, width * rMid, floor, maxPx, ownCache);
         if (fit) {
           // Round two: as clear of the outline (its inner half is inside the cell) as an unopened label is of its cell.
           // Fitted to the fully lifted cell at its ring's depth, so neither easing the lift nor opening refits it.
           const deep = ring.outer * R + LIFT_RADIAL_PX - Math.max(0, ring.inner * R - LIFT_RADIAL_PX);
-          let label = openedLabel(s.index, deep - 2 * (LABEL_PAD + OUTLINE_INNER_PX), (s.sized + 2 * fullSide) * rMid, fit);
+          let label = openedLabel(s.index, deep - 2 * (LABEL_PAD + OUTLINE_INNER_PX), (width + 2 * fullSide) * rMid, fit);
           if (flatT > 0) {
             // Flat, it's at its ring's size in bold, fitted to its own cell (spin preview spec §2.1).
             const flatH = labelHeight(s, rMid);

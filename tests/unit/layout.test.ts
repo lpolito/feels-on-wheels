@@ -196,7 +196,7 @@ describe('a ring with gaps', () => {
 describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
   const widthOf = (s: { start: number; end: number }): number => s.end - s.start;
 
-  test('it rests as even cells in a thinner ring, with words sized as if it had 124 feelings', () => {
+  test('it rests as even cells in a thinner ring, and zooms as if it had 124 feelings', () => {
     expect(bodyLayout.rings.map((r) => r.inner).concat(1)).toEqual([0.12, 0.42, 0.76, 1]);
     const outer = bodyLayout.rings[2]!.segments.map((i) => bodyLayout.segments[i]!);
     for (const s of outer) {

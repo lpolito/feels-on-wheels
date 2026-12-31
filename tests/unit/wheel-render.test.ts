@@ -947,6 +947,7 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
     o: { remPx: 16, portrait: rest === 'half', rest, openedY: null, sideCoreWidth: SHARED.coreWidth },
   }));
   const whole = screens[4]!.vp;
+  const pxOf = (font: string): number => Number(/([\d.]+)px/.exec(font)![1]);
 
   function bodyOn(vp: Viewport, pal = bodyPalette) {
     const l = buildLayout(bodyWheel, homes(layout));
@@ -1248,17 +1249,51 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
     }
   });
 
-  // The fake font's letters are wider than Inter's, so its longest name can fit a size smaller than the real one, which
-  // body.spec.ts pins.
-  test("sensations' names stay about the size they were before the ring opened, and places' are a little bigger", () => {
-    for (const [k, size] of [[0, 9], [1, 9], [4, 11]] as const) {
-      const { vp, o } = screens[k]!;
-      const { l, r, draw } = bodyOn(vp);
-      draw(wheelCamera(l, vp, 0, o));
-      const [place, sensation] = r.stats.sizes;
-      expect(sensation, `${vp.width}`).toBe(size);
-      expect(place, `${vp.width}`).toBeGreaterThan(size);
-      expect(place, `${vp.width}`).toBeLessThanOrEqual(1.15 * size);
+  test('names are as big as the wheel they are on allows: half a pixel more, and one would not fit', () => {
+    for (const { vp, o } of screens) {
+      for (const ring of [null, 0, 1, 2]) {
+        const { l, r, draw } = bodyOn(vp);
+        const cam = ring === null ? wheelCamera(l, vp, 0, o) : ringFocusCamera(l, ring, vp, 0, o);
+        draw(cam);
+        const R = vp.radius * cam.scale;
+        const [place, sensation, feeling] = r.stats.sizes as [number, number, number];
+        const most = Math.floor(Math.min(16 * Math.max(cam.scale, 1), 24) * 2) / 2;
+        /** Whether ring `k`'s longest word fits its depth at `px`, and its thinnest cell, `width` wide, holds it at `share` of its height. */
+        const fits = (k: number, px: number, width: number, share: number): boolean => {
+          const { inner, outer, segments } = l.rings[k]!;
+          const long = Math.max(...segments.map((i) => fakeWidth(wheelCellLabel(l.segments[i]!.node), `600 ${px}px x`)));
+          return px <= most && long <= (outer - inner) * R - 2 * LABEL_PAD && px <= share * width * ((inner + outer) / 2) * R + 1e-9;
+        };
+        const thinnest = (k: number): number => Math.min(...l.rings[k]!.segments.map((i) => l.segments[i]!.end - l.segments[i]!.start)) * narrowest(l);
+        const at = `${vp.width} ring ${ring}`;
+        expect([fits(1, sensation, thinnest(1), 0.71), fits(1, sensation + 0.5, thinnest(1), 0.71)], `${at} sensations`).toEqual([true, false]);
+        // A place's name is at most 1.15 times a sensation's, and a feeling's word at most as big as one.
+        const placed = (px: number): boolean => px <= 1.15 * sensation && fits(0, px, thinnest(0), 0.71);
+        // Off screen with a feeling opened on a phone.
+        if (place > 0) expect([placed(place), placed(place + 0.5)], `${at} places`).toEqual([true, false]);
+        const open = l.segments[l.rings[2]!.segments[0]!]!.openWidth;
+        const felt = (px: number): boolean => px <= sensation && fits(2, px, open, 0.55);
+        expect([felt(feeling), felt(feeling + 0.5)], `${at} feelings`).toEqual([true, false]);
+      }
     }
   });
+
+  test('an opened word is never smaller than the others in its ring, and a short feeling stands out from them', () => {
+    const small = { vp: { width: 320, height: 568, radius: 152 }, o: screens[0]!.o };
+    for (const { vp, o } of [small, ...screens]) {
+      for (const k of [1, 2]) {
+        const { l, unfold, r, rec, draw } = bodyOn(vp);
+        for (const i of l.rings[k]!.segments) {
+          const s = l.segments[i]!;
+          unfold.open(i, true);
+          unfold.finish(null);
+          const lit = litMask(l, i);
+          draw(ringFocusCamera(l, k, vp, -s.mid, o), { selected: i, opened: true, lit, prevLit: lit });
+          const px = pxOf(rec.fonts.find((f) => f.startsWith('800 '))!);
+          expect(px, `${vp.width} ${s.path}`).toBeGreaterThanOrEqual(r.stats.sizes[k]!);
+          if (s.path === 'whole-body/chills/awe') expect(px, `${vp.width} ${s.path}`).toBeGreaterThan(1.1 * r.stats.sizes[k]!);
+        }
+      }
+    }
+  }, 20_000);
 });

@@ -656,7 +656,9 @@ test.describe('the outer ring opens', () => {
     for (const [width, height, sizes] of [[390, 844, [13, 11.5]], [1440, 900, [15.5, 13.5]]] as const) {
       await page.setViewportSize({ width, height });
       await open(page, '/body');
-      expect(await page.evaluate(() => window.__fw.labelSizes().slice(0, 2)), `${width}×${height}`).toEqual(sizes);
+      const drawn = await page.evaluate(() => window.__fw.labelSizes().slice(0, 2));
+      // Linux measures text a little wider than macOS, which can take a name down one step, half a pixel.
+      for (const [i, size] of sizes.entries()) expect(Math.abs(drawn[i]! - size), `${width}×${height}: ${drawn}`).toBeLessThanOrEqual(0.5);
     }
   });
 
@@ -806,6 +808,7 @@ test.describe('the outer ring opens', () => {
       await expect.poll(grown).toEqual([true]);
       expect(await page.evaluate(() => window.__fw.floatingOutline())).toBe(true);
       await page.mouse.up();
+      await idle(page);
       // With reduced motion the wheel jumps to where it will stop, and the word there opens on the next frame.
       await expect.poll(() => selectedPath(page)).not.toMatch(/^whole-body\/frozen\//);
       await idle(page);
@@ -845,9 +848,9 @@ test.describe('the outer ring opens', () => {
     await page.mouse.down();
     await page.mouse.move(p.x, p.y - 220, { steps: 30 });
     await page.mouse.up();
-    await expect.poll(() => selectedPath(page)).not.toMatch(/^whole-body\/frozen\//);
     await idle(page);
     const landed = (await selectedPath(page))!;
+    expect(landed).not.toMatch(/^whole-body\/frozen\//);
     const sensation = landed.split('/').slice(0, 2).join('/');
     const log = await page.evaluate(() => (window as unknown as { __log: { opened: string | null; at: Record<string, number> }[] }).__log);
     const landing = log.findIndex((f) => f.opened === landed);

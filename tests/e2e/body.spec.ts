@@ -653,12 +653,13 @@ test.describe('the outer ring opens', () => {
 
   test('at rest, names are as big as the longest sensation and the thinnest cell allow', async ({ page, browserName, isMobile }) => {
     test.skip(browserName !== 'chromium' || Boolean(isMobile), 'one engine, own viewports');
-    for (const [width, height, sizes] of [[390, 844, [13, 11.5]], [1440, 900, [15.5, 13.5]]] as const) {
+    for (const [width, height, size] of [[390, 844, 11.5], [1440, 900, 13.5]] as const) {
       await page.setViewportSize({ width, height });
       await open(page, '/body');
-      const drawn = await page.evaluate(() => window.__fw.labelSizes().slice(0, 2));
-      // Linux measures text a little wider than macOS, which can take a name down one step, half a pixel.
-      for (const [i, size] of sizes.entries()) expect(Math.abs(drawn[i]! - size), `${width}×${height}: ${drawn}`).toBeLessThanOrEqual(0.5);
+      const [places, sensations] = await page.evaluate(() => window.__fw.labelSizes()) as [number, number];
+      // The longest name sets the size, and Linux draws text about 4% wider than macOS: up to half a pixel smaller.
+      expect(Math.abs(sensations - size), `${width}×${height}: ${sensations}`).toBeLessThanOrEqual(0.5);
+      expect(places, `places at ${width}×${height}`).toBe(Math.floor(sensations * 1.15 * 2) / 2);
     }
   });
 

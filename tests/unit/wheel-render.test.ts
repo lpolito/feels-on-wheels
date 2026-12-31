@@ -1179,11 +1179,11 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
 
   test('a spin shows one closed feeling, at full depth with its word', () => {
     for (const screen of screens) {
-      const { R, cell, word, r } = spinOver(screen, next);
+      const { R, cell, word, r, l, at } = spinOver(screen, next);
       expect(cell(next).inner, `${screen.vp.width}`).toBeCloseTo(0.76 * R, 6);
       expect(word(next).alpha, `${screen.vp.width}`).toBe(1);
       expect(cell(down).inner, `${screen.vp.width}`).toBeCloseTo(0.92 * R, 6);
-      expect(r.stats.labelsByRing[2], `${screen.vp.width}, with the open sensation's`).toBeLessThanOrEqual(4);
+      expect(r.stats.labelsByRing[2], `${screen.vp.width}, with the open sensation's`).toBeLessThanOrEqual(l.segments[at('whole-body/chills')]!.children.length + 1);
     }
   });
 

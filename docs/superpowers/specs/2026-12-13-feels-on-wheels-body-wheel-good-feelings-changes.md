@@ -20,7 +20,7 @@ What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-
 
 ## The app's size
 
-- **The app JS budget is 30 KB gzipped, up from 25** (Lucas, 2026-12-13). The opening ring took it from 24.4 to 25.8 KB. The whole first load is about 46 KB, under its own 60 KB budget, which stays.
+- **The app JS budget is 30 KB gzipped, up from 25** (Lucas, 2026-12-13). The opening ring and its rim took it from 24.4 to 26.2 KB. The whole first load is about 46.5 KB, under its own 60 KB budget, which stays.
 
 ## The words
 

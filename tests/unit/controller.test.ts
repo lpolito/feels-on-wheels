@@ -1289,8 +1289,10 @@ describe('the body wheel opens (good feelings spec §1)', () => {
   });
 
   test("in a spin, a tap on the grown feeling at 3 o'clock opens it, not the sensation under it", () => {
-    setupBody(openedAt('whole-body/chills/awe'));
-    const p = pointOf(at('whole-body/chills/awe'));
+    // From its last feeling, so the spin is soon past its sensation.
+    const last = body.segments[at('whole-body/chills')]!.children.at(-1)!;
+    setupBody(openedAt(body.segments[last]!.path));
+    const p = pointOf(last);
     ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 260, dx: 0, dy: -260 }, { type: 'dragEnd', vx: 0, vy: -200 }]);
     frames(2);
     const shown = ctl.preview()!;

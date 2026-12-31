@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from './test';
 
 /**
  * axe with WCAG 2.2 AA's target size (2.5.8, 24 px) turned on: axe 4.14 ships that rule off (Lucas, 2026-11-18). It

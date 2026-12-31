@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { axe, exploreLead, hint, idle, open, selectedPath, settled, state, tapPath, title } from './helpers';
 
 // Emoji wheel spec: a third wheel, the device's own emoji in place of words.

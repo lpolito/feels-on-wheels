@@ -40,9 +40,8 @@ export interface WheelRenderer {
   stats: { segmentsDrawn: number; labelsDrawn: number; labelFits: number; /** Labels drawn per ring this frame. */ labelsByRing: number[]; /** Whether the focus ring was drawn this frame. */ focusRing: boolean; /** Whether the selection's outline was drawn in the focus color this frame. */ focusOutline: boolean; /** Whether the floating outline was drawn this frame. */ floatingOutline: boolean; /** The opened word's flatness this frame, 0..1. */ flatT: number };
 }
 
-const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-/** The regular label font, shared with the sprite cache. */
-export const labelFont = (px: number): string => `600 ${px}px ${FONT_STACK}`;
+/** The regular label font in `family` (the page's, read in main.ts), shared with the sprite cache. */
+export const labelFont = (family: string) => (px: number): string => `600 ${px}px ${family}`;
 /** A label's clearance from its cell's inner and outer edges. */
 export const LABEL_PAD = 6;
 const MEASURE_PX = 100;
@@ -120,10 +119,11 @@ export function emojiRise(make: (w: number, h: number) => HTMLCanvasElement | Of
 
 /**
  * `sprites`: optional label bitmap cache (spec §7); every label but the opened one is blitted from it. `rise`: the
- * emoji font's, from emojiRise; the emoji wheel moves every emoji down by it.
+ * emoji font's, from emojiRise; the emoji wheel moves every emoji down by it. `family`: the labels' font family.
  */
 export function createWheelRenderer(
   canvas: HTMLCanvasElement, layout: Layout, ctx?: CanvasRenderingContext2D, sprites?: SpriteCache, rise = 0,
+  family = 'sans-serif',
 ): WheelRenderer {
   const g = ctx ?? canvas.getContext('2d', { alpha: false })!;
   const texts = layout.segments.map((s) => wheelCellLabel(s.node, layout.labels));
@@ -162,12 +162,13 @@ export function createWheelRenderer(
   let palette: Palette | null = null;
   const stats = { segmentsDrawn: 0, labelsDrawn: 0, labelFits: 0, labelsByRing: layout.rings.map(() => 0), focusRing: false, focusOutline: false, floatingOutline: false, flatT: 0 };
   const boldFonts = new Map<number, string>();
+  const regular = labelFont(family);
 
   const font = (px: number, bold = false): string => {
     const cache = bold ? boldFonts : fonts;
     let f = cache.get(px);
     if (f === undefined) {
-      f = bold ? `800 ${px}px ${FONT_STACK}` : labelFont(px);
+      f = bold ? `800 ${px}px ${family}` : regular(px);
       cache.set(px, f);
     }
     return f;

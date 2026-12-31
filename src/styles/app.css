@@ -154,8 +154,16 @@ fw-wheel-switch a[data-label]::after {
 /*
  * Emoji wheel changes: the emoji wheel's 😀 stands for the wheel by itself, so it's drawn larger than the words. It's
  * never bold: an emoji has no bold, and Firefox draws a bold one wider, which would resize the switch.
+ * Its space is as wide as its font size, since emoji fonts differ: a wider emoji spreads evenly into the padding.
  */
-fw-wheel-switch a.fw-switch-symbol { font-size: 1.5rem; line-height: 1; font-weight: normal; }
+fw-wheel-switch a.fw-switch-symbol {
+  box-sizing: content-box;
+  justify-content: center;
+  width: 1em;
+  font-size: 1.5rem;
+  line-height: 1;
+  font-weight: normal;
+}
 /* Spec v2.1 §4.1: the current wheel's fill is one highlight that slides to its link (wheel-switch.ts measures it). */
 .fw-switch-thumb {
   position: absolute;

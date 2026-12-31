@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { axe, exploreLead, expectTitle, head, hint, idle, open, selectedPath, settled, state, tapPath, title } from './helpers';
 
 const TAU = Math.PI * 2;
@@ -899,23 +899,41 @@ test('resizing never paints a cleared (black) canvas frame', async ({ page }) =>
   expect(corner).not.toEqual([0, 0, 0]);
 });
 
-test('a late stylesheet still gives the themed palette and the right start layout', async ({ page, isMobile }) => {
-  // WebKit can run the module before the stylesheets apply when the machine is busy; force that order.
-  await page.route('**/*.css', async (route) => {
-    await new Promise((r) => setTimeout(r, 600));
-    await route.continue();
+test.describe('a late stylesheet', () => {
+  // The device's font, so the wheel's font can only come from the late stylesheet.
+  test.use({ inter: false });
+
+  test('still gives the themed palette, the font, and the right start layout', async ({ page, isMobile }) => {
+    // The fonts the wheel measures its words in.
+    await page.addInitScript(() => {
+      const fonts: string[] = [];
+      Object.assign(window, { __fonts: fonts });
+      const measureText = CanvasRenderingContext2D.prototype.measureText;
+      CanvasRenderingContext2D.prototype.measureText = function (text) {
+        fonts.push(this.font);
+        return measureText.call(this, text);
+      };
+    });
+    // WebKit can run the module before the stylesheets apply when the machine is busy; force that order.
+    await page.route('**/*.css', async (route) => {
+      await new Promise((r) => setTimeout(r, 600));
+      await route.continue();
+    });
+    await open(page);
+    const corner = await page.evaluate(() => {
+      const px = document.querySelector('canvas')!.getContext('2d')!.getImageData(2, 2, 1, 1).data;
+      return [px[0], px[1], px[2]];
+    });
+    expect(corner).not.toEqual([0, 0, 0]);
+    expect(await state(page)).toMatchObject({ selected: null, view: { mode: 'wheel' } });
+    // Phones measure the stage once the styles apply, so they still get the half-wheel.
+    const cx = (await page.evaluate(() => window.__fw.camera())).cx;
+    if (isMobile) expect(Math.abs(cx)).toBeLessThanOrEqual(2);
+    else expect(cx).toBeGreaterThan(100);
+    const fonts = await page.evaluate(() => (window as unknown as { __fonts: string[] }).__fonts);
+    expect(fonts.length).toBeGreaterThan(0);
+    expect(fonts.filter((f) => !f.includes('system-ui'))).toEqual([]);
   });
-  await open(page);
-  const corner = await page.evaluate(() => {
-    const px = document.querySelector('canvas')!.getContext('2d')!.getImageData(2, 2, 1, 1).data;
-    return [px[0], px[1], px[2]];
-  });
-  expect(corner).not.toEqual([0, 0, 0]);
-  expect(await state(page)).toMatchObject({ selected: null, view: { mode: 'wheel' } });
-  // Phones measure the stage once the styles apply, so they still get the half-wheel.
-  const cx = (await page.evaluate(() => window.__fw.camera())).cx;
-  if (isMobile) expect(Math.abs(cx)).toBeLessThanOrEqual(2);
-  else expect(cx).toBeGreaterThan(100);
 });
 
 test.describe('v2.1: phones turned sideways', () => {

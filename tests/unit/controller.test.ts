@@ -5,7 +5,7 @@ import { TAU, hitTest, normAngle, rotationToCenter, segmentAt, type Camera, type
 import { createCameraController, restRotation, ringFocusCamera, sharedSizes, type CameraController } from '../../src/camera';
 import { createStore, initialState, type Action, type State, type Store } from '../../src/state/store';
 import { createController, type Controller } from '../../src/controller';
-import { createUnfold, type Unfold } from '../../src/model/unfold';
+import { createUnfold, SLACK, type Unfold } from '../../src/model/unfold';
 
 const layout = buildLayout(loadData().wheel);
 const SHARED = sharedSizes(loadData().wheels);
@@ -1202,7 +1202,7 @@ describe('the body wheel opens (good feelings spec §1)', () => {
     now = 0; queue = new Map(); nextId = 1;
     body = buildLayout(bodyWheel);
     unfold = createUnfold(body);
-    unfold.open(initial.selected);
+    unfold.open(initial.selected, initial.opened);
     unfold.finish(null);
     store = createStore(body, initial);
     camera = createCameraController({
@@ -1212,18 +1212,19 @@ describe('the body wheel opens (good feelings spec §1)', () => {
       reducedMotion: () => false,
     });
     ctl = createController(body, store, camera, desk, opts);
-    store.subscribe((s) => unfold.open(s.selected));
+    store.subscribe((s) => unfold.open(s.selected, s.opened));
     frames(3);
   }
   const angle = (i: number): number => body.segments[i]!.mid + camera.current.rotation;
   const off = (i: number): number => sameAngle(angle(i), 0);
   const pointOf = (i: number): { x: number; y: number } => {
     const s = body.segments[i]!;
-    const r = body.rings[s.ring]!;
-    const d = ((r.inner + r.outer) / 2) * desk.radius * camera.current.scale;
+    const d = ((s.inner + s.outer) / 2) * desk.radius * camera.current.scale;
     return { x: camera.current.cx + d * Math.cos(angle(i)), y: camera.current.cy + d * Math.sin(angle(i)) };
   };
   const tap = (i: number): void => ctl.handle([{ type: 'tap', ...pointOf(i) }]);
+  /** The feelings whose words show at all. */
+  const expanded = (): number[] => body.rings[2]!.segments.filter((i) => body.segments[i]!.wordAlpha > 0);
   const openedAt = (p: string): State => ({ selected: at(p), opened: true, view: { mode: 'ring', ring: body.segments[at(p)]!.ring } });
 
   test('picking sensations never turns the wheel: a place far from them all stays put', () => {
@@ -1237,7 +1238,33 @@ describe('the body wheel opens (good feelings spec §1)', () => {
         frames(1);
         expect(sameAngle(angle(far), before), p).toBeLessThan(1e-9);
       }
+      expect(expanded(), p).toEqual([]);
     }
+  });
+
+  test('picking feelings expands their sensation, and never turns the wheel', () => {
+    setupBody();
+    const far = at('head/lightheaded');
+    const before = angle(far);
+    for (const p of ['stomach/butterflies/excited', 'stomach/queasy/anxious', 'whole-body/chills/awe', 'whole-body/frozen/shocked']) {
+      tap(at(p));
+      expect(store.get().selected, p).toBe(at(p));
+      for (let k = 0; k < 60; k++) {
+        frames(1);
+        expect(sameAngle(angle(far), before), p).toBeLessThan(1e-9);
+      }
+      expect(expanded(), p).toEqual(body.segments[body.segments[at(p)]!.parent]!.children);
+    }
+  });
+
+  test('closing a sensation folds its feelings, and the wheel stays put', () => {
+    setupBody(openedAt('whole-body/chills'));
+    expect(expanded()).toEqual(body.segments[at('whole-body/chills')]!.children);
+    store.dispatch({ type: 'close' });
+    frames(120);
+    expect(store.get()).toMatchObject({ selected: at('whole-body/chills'), opened: false });
+    expect(expanded()).toEqual([]);
+    expect(off(at('whole-body/chills'))).toBeLessThan(SLACK);
   });
 
   test("opening a feeling lands it at 3 o'clock: from nothing, from a picked word, and from an opened one", () => {
@@ -1249,7 +1276,7 @@ describe('the body wheel opens (good feelings spec §1)', () => {
     frames(120);
     expect(off(i)).toBeLessThan(1e-4);
     setupBody();
-    tap(at('stomach/queasy'));
+    tap(at('stomach/queasy/anxious'));
     frames(4);
     store.dispatch({ type: 'open', segment: i });
     frames(120);
@@ -1265,7 +1292,7 @@ describe('the body wheel opens (good feelings spec §1)', () => {
     store.dispatch({ type: 'open', segment: at('whole-body/drained') });
     frames(3);
     const p = pointOf(store.get().selected!);
-    ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 260, dx: 0, dy: -260 }, { type: 'dragEnd', vx: 0, vy: 0 }]);
+    ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 320, dx: 0, dy: -320 }, { type: 'dragEnd', vx: 0, vy: 0 }]);
     frames(180);
     expect(store.get().selected).not.toBe(at('whole-body/drained'));
     expect(off(store.get().selected!)).toBeLessThan(1e-4);
@@ -1308,14 +1335,15 @@ describe('the body wheel opens (good feelings spec §1)', () => {
   test('Review Focus: a tap catches a spinning wheel while a sensation is still opening', () => {
     setupBody();
     // Beside the wheel's zero angle, so its opening does turn the camera.
-    tap(at('head/headache'));
+    tap(at('head/headache/frustrated'));
     frames(2);
+    expect(unfold.moving).toBe(true);
     const top = { x: desk.width / 2, y: desk.height / 2 - 300 };
     ctl.handle([{ type: 'dragStart', ...top, axis: 'x' }, { type: 'dragEnd', vx: 800, vy: 0 }]);
     frames(2);
     expect(camera.moving).toBe(true);
     const before = store.get();
-    tap(at('head/headache'));
+    tap(at('head/headache/frustrated'));
     expect(store.get()).toBe(before);
     expect(camera.moving).toBe(false);
   });

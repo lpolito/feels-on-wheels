@@ -431,7 +431,7 @@ function onState(s: State, prev: State, a: Action): void {
     liftStart = -Infinity;
     lastFlat = 0;
   }
-  unfold.open(s.selected);
+  unfold.open(s.selected, s.opened);
   if (reducedMotion.matches) controller.shift(unfold.finish(controller.held()));
   const message = announceFor(layout, prev, s);
   if (message) announce(message);
@@ -466,7 +466,7 @@ function mount(next: Layout, initial: State, intro: boolean): void {
   layout = next;
   // Opened before the camera is made, so a link's word is centered where it will stay.
   unfold = createUnfold(layout);
-  unfold.open(initial.selected);
+  unfold.open(initial.selected, initial.opened);
   unfold.finish(null);
   unfoldedAt = 0;
   mountedHidden = onAbout;

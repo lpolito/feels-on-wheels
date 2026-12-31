@@ -27,25 +27,29 @@ const onScreen = (i: number): number => body.segments[i]!.mid + rotation;
 const apart = (a: number, b: number): number => Math.abs(angleDiff(a, b));
 const step = (held: number | null = null): void => { rotation += unfold.step(16, held); };
 const finish = (held: number | null = null): void => { rotation += unfold.finish(held); };
-/** Opens for `i` and finishes; returns how far that cell's middle moved on screen. */
+/** Opens `i` and finishes; returns how far that cell's middle moved on screen. */
 const pick = (i: number): number => {
   const before = onScreen(i);
-  unfold.open(i);
+  unfold.open(i, true);
   finish();
   return apart(onScreen(i), before);
 };
 
 describe('openFor', () => {
-  test('a sensation opens itself, a feeling its sensation, and a place or nothing opens nothing', () => {
-    expect(openFor(rest, idx('whole-body/chills'))).toBe(idx('whole-body/chills'));
-    expect(openFor(rest, idx('whole-body/chills/awe'))).toBe(idx('whole-body/chills'));
-    expect(openFor(rest, idx('whole-body'))).toBeNull();
-    expect(openFor(rest, null)).toBeNull();
+  test('an opened sensation expands, and so does that of a picked or opened feeling; nothing else does', () => {
+    const chills = idx('whole-body/chills');
+    const awe = idx('whole-body/chills/awe');
+    expect(openFor(rest, chills, false), 'picked').toBeNull();
+    expect(openFor(rest, chills, true)).toBe(chills);
+    expect(openFor(rest, awe, false)).toBe(chills);
+    expect(openFor(rest, awe, true)).toBe(chills);
+    expect(openFor(rest, idx('whole-body'), true)).toBeNull();
+    expect(openFor(rest, null, false)).toBeNull();
   });
 
   test('nothing opens on the other wheels', () => {
     const core = buildLayout(wheels[0]!);
-    for (const s of core.segments) expect(openFor(core, s.index), s.path).toBeNull();
+    for (const s of core.segments) expect(openFor(core, s.index, true), s.path).toBeNull();
     expect(narrowest(core)).toBe(1);
   });
 });
@@ -91,7 +95,7 @@ describe('opening a sensation', () => {
         if (s !== chills) expect(s.outer, s.path).toBe(0.92);
       }
     };
-    unfold.open(chills.index);
+    unfold.open(chills.index, true);
     let last = chills.outer;
     expect(last).toBe(0.92);
     while (unfold.moving) {
@@ -101,7 +105,7 @@ describe('opening a sensation', () => {
       last = chills.outer;
     }
     expect(last).toBeCloseTo(0.76, 12);
-    unfold.open(null);
+    unfold.open(null, false);
     finish();
     meet();
     expect(chills.outer).toBe(0.92);
@@ -121,13 +125,13 @@ describe('opening a sensation', () => {
     for (const path of ['chest/racing-heart', 'chest/racing-heart/angry', 'chest/racing-heart/excited']) {
       const i = idx(path);
       const before = onScreen(i);
-      unfold.open(i);
+      unfold.open(i, true);
       expect(unfold.moving).toBe(true);
       while (unfold.moving) {
         step();
         expect(apart(onScreen(i), before), path).toBeLessThan(1e-9);
       }
-      unfold.open(null);
+      unfold.open(null, false);
       finish();
     }
   });
@@ -136,11 +140,11 @@ describe('opening a sensation', () => {
     let seed = 7;
     const random = (): number => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let n = 0; n < 300; n++) {
-      unfold.open(Math.floor(random() * rest.segments.length));
+      unfold.open(Math.floor(random() * rest.segments.length), random() < 0.5);
       if (random() < 0.3) for (let k = 0; k < 3; k++) step();
       else finish();
     }
-    unfold.open(null);
+    unfold.open(null, false);
     finish();
     expect(Math.abs(rotation)).toBeLessThan(1e-9);
     for (const s of rest.segments) {
@@ -167,18 +171,32 @@ describe('opening a sensation', () => {
   test('another feeling in the open sensation moves nothing', () => {
     pick(idx('whole-body/chills/scared'));
     const before = body.segments.map((s) => [s.start, s.end]);
-    unfold.open(idx('whole-body/chills/inspired'));
+    unfold.open(idx('whole-body/chills/inspired'), true);
     expect(unfold.moving).toBe(false);
     finish();
     expect(body.segments.map((s) => [s.start, s.end])).toEqual(before);
   });
 
+  test('picking the sensation of a picked feeling folds its feelings', () => {
+    const chills = idx('whole-body/chills');
+    unfold.open(idx('whole-body/chills/awe'), false);
+    finish();
+    expect(width(body.segments[chills]!)).toBeCloseTo(body.segments[chills]!.openWidth, 9);
+    unfold.open(chills, false);
+    finish();
+    for (const s of body.segments) {
+      expect(s.wordAlpha, s.path).toBe(s.ring === 2 ? 0 : 1);
+      expect(s.start, s.path).toBeCloseTo(rest.segments[s.index]!.start, 9);
+      expect(s.end, s.path).toBeCloseTo(rest.segments[s.index]!.end, 9);
+    }
+  });
+
   test('Review Focus: reopening a sensation that is still closing carries on from where it is', () => {
     pick(idx('whole-body/chills'));
-    unfold.open(idx('whole-body/drained'));
+    unfold.open(idx('whole-body/drained'), true);
     for (let k = 0; k < 5; k++) step();
     const before = body.segments.map((s) => onScreen(s.index));
-    unfold.open(idx('whole-body/chills/awe'));
+    unfold.open(idx('whole-body/chills/awe'), true);
     step();
     for (const s of body.segments) expect(apart(onScreen(s.index), before[s.index]!), s.path).toBeLessThan(2 * DEG);
     finish();
@@ -191,7 +209,7 @@ describe('opening a sensation', () => {
     pick(idx('whole-body/chills'));
     const i = idx('whole-body/frozen/shocked');
     const before = onScreen(i);
-    unfold.open(i);
+    unfold.open(i, true);
     while (unfold.moving) {
       step(i);
       expect(apart(onScreen(i), before)).toBeLessThan(1e-9);
@@ -202,7 +220,7 @@ describe('opening a sensation', () => {
     const core = buildLayout(wheels[0]!);
     const before = structuredClone(core.segments);
     const u = createUnfold(core);
-    u.open(20);
+    u.open(20, true);
     expect(u.moving).toBe(false);
     expect(u.step(16, null)).toBe(0);
     expect(u.finish(20)).toBe(0);

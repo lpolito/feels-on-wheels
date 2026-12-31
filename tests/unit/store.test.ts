@@ -149,7 +149,7 @@ describe('a wheel that opens (good feelings spec §1)', () => {
         const body = buildLayout(bodyWheel);
         const unfold = createUnfold(body);
         expect(centerChild(body, index), path).toBe(children[1]);
-        unfold.open(tapped);
+        unfold.open(tapped, true);
         while (unfold.moving) {
           unfold.step(16, tapped);
           expect(centerChild(body, index), path).toBe(children[1]);
@@ -168,9 +168,9 @@ describe('outward while another sensation closes (review, 2026-12-13)', () => {
       for (const b of sensations.filter((s) => s !== a && s.children.length === 2)) {
         const body = buildLayout(bodyWheel);
         const unfold = createUnfold(body);
-        unfold.open(a.index);
+        unfold.open(a.index, true);
         unfold.finish(null);
-        unfold.open(b.index);
+        unfold.open(b.index, true);
         for (let k = 0; k < 12; k++) {
           if (centerChild(body, b.index) !== b.children[1]) throw new Error(`${a.path}, then ${b.path}, frame ${k}`);
           unfold.step(32, b.index);

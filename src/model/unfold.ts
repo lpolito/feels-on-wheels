@@ -4,9 +4,9 @@ import type { Layout } from './layout';
 
 /**
  * Good feelings spec §1 and rim spec: on a wheel that opens (`Layout.opens`), the outer cells rest on a thin rim, and a
- * middle cell's own grow inward and widen to twice that while it, or one of them, is picked or opened. The room comes from
- * the cells near it, never the whole wheel, and every cell goes back to its resting place when it closes, so picking never
- * turns the wheel.
+ * middle cell's own grow inward and widen to twice that while it's opened, or one of them is picked or opened. The room
+ * comes from the cells near it, never the whole wheel, and every cell goes back to its resting place when it closes, so
+ * picking never turns the wheel.
  */
 
 /** How far past an open cell's edges it pushes its neighbors, in radians: fully at the edge, fading evenly to nothing. */
@@ -16,13 +16,16 @@ export const SLACK = (7 * Math.PI) / 180;
 /** An opening this close to done is done. */
 const DONE = 0.002;
 
-/** The middle cell that's open for a selection: itself, or the picked outer cell's. Null for anything else. */
-export function openFor(layout: Layout, selected: number | null): number | null {
+/**
+ * The middle cell that's open for a selection: an outer cell's, picked or opened, or itself once it's opened. Picking a
+ * middle cell opens nothing (rim spec), and neither does anything else.
+ */
+export function openFor(layout: Layout, selected: number | null, opened: boolean): number | null {
   if (!layout.opens || selected === null) return null;
   const s = layout.segments[selected]!;
   const middle = layout.rings.length - 2;
-  if (s.ring === middle) return selected;
-  return s.ring > middle ? s.parent : null;
+  if (s.ring > middle) return s.parent;
+  return opened && s.ring === middle ? selected : null;
 }
 
 /** The least share of its resting width any closed cell is ever squeezed to. */
@@ -35,8 +38,8 @@ export function narrowest(layout: Layout): number {
 
 export interface Unfold {
   readonly moving: boolean;
-  /** Heads for `openFor(selected)` being open, and everything else closed. */
-  open(selected: number | null): void;
+  /** Heads for `openFor(selected, opened)` being open, and everything else closed. */
+  open(selected: number | null, opened: boolean): void;
   /**
    * One frame on. Writes the live angles, edges, and words' opacity into the layout, and returns how far the camera must turn
    * (radians, added to its rotation): to keep the cell `held` where it is on screen, or with null, to keep every resting
@@ -119,8 +122,8 @@ export function createUnfold(layout: Layout): Unfold {
     get moving() {
       return moving();
     },
-    open(selected) {
-      const opening = openFor(layout, selected);
+    open(selected, opened) {
+      const opening = openFor(layout, selected, opened);
       for (const g of groups) {
         g.to = g.index === opening ? 1 : 0;
         if (g.to === 0 || g.at !== 0) continue;

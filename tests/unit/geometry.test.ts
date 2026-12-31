@@ -172,7 +172,7 @@ describe("the body wheel's rim (rim spec)", () => {
     const [chills, awe, frozen, shocked] = ['whole-body/chills', 'whole-body/chills/awe', 'whole-body/frozen', 'whole-body/frozen/shocked'].map(at) as [number, number, number, number];
     for (const r of [0.43, 0.8, 0.919]) expect(hit(awe, r), `closed, ${r}`).toBe(chills);
     for (const r of [0.921, 0.99]) expect(hit(awe, r), `closed, ${r}`).toBe(awe);
-    unfold.open(chills);
+    unfold.open(chills, true);
     unfold.finish(null);
     expect(hit(awe, 0.75)).toBe(chills);
     expect(hit(awe, 0.8)).toBe(awe);
@@ -181,9 +181,9 @@ describe("the body wheel's rim (rim spec)", () => {
 
   test('Review Focus: a tap while feelings fold picks what is drawn there', () => {
     const [chills, awe] = ['whole-body/chills', 'whole-body/chills/awe'].map(at) as [number, number];
-    unfold.open(chills);
+    unfold.open(chills, true);
     unfold.finish(null);
-    unfold.open(null);
+    unfold.open(null, false);
     for (let k = 0; k < 5; k++) unfold.step(16, null);
     const { inner } = body.segments[awe]!;
     expect(inner).toBeGreaterThan(0.77);
@@ -196,7 +196,7 @@ describe("the body wheel's rim (rim spec)", () => {
     const chills = body.segments[at('whole-body/chills')]!;
     const w = { rMin: 0.8, rMax: 1.2, full: true, from: 0, to: 0 };
     expect(inWindow(chills, w)).toBe(true);
-    unfold.open(chills.index);
+    unfold.open(chills.index, true);
     unfold.finish(null);
     expect(inWindow(chills, w)).toBe(false);
   });

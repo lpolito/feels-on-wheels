@@ -1004,7 +1004,7 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
     const R = whole.radius * cam.scale;
     const chills = l.segments[at('whole-body/chills')]!;
     const words = chills.children.map((i) => wheelCellLabel(l.segments[i]!.node));
-    unfold.open(chills.index);
+    unfold.open(chills.index, true);
     for (let k = 0; k < 8; k++) unfold.step(16, null);
     const { wordAlpha } = l.segments[chills.children[0]!]!;
     expect(wordAlpha).toBeGreaterThan(0.2);
@@ -1039,7 +1039,7 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
       const cam = ringFocusCamera(l, 1, vp, -chills.mid, o);
       const R = vp.radius * cam.scale;
       const sizes = new Set<string>();
-      unfold.open(chills.index);
+      unfold.open(chills.index, true);
       while (unfold.moving) {
         unfold.step(16, chills.index);
         draw(cam, { selected: chills.index, opened: true, lit, prevLit: lit });
@@ -1061,7 +1061,7 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
         draw(cam(l));
         const sizes = [...r.stats.sizes];
         for (const p of ['head/headache', 'whole-body/chills', 'urges/cry/frustrated']) {
-          unfold.open(at(p));
+          unfold.open(at(p), true);
           while (unfold.moving) {
             unfold.step(16, null);
             draw(cam(l));
@@ -1075,7 +1075,7 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
   test('opening a sensation never fits a label again', () => {
     const { unfold, r, draw, at } = bodyOn(whole);
     draw();
-    unfold.open(at('whole-body/chills'));
+    unfold.open(at('whole-body/chills'), true);
     while (unfold.moving) {
       unfold.step(16, null);
       draw();

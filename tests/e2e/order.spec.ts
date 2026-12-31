@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './test';
-import { aboutLink, focused, hint, idle, open, selectedPath, state, tabStops, tapPath } from './helpers';
+import { aboutLink, focused, hint, idle, open, resize, selectedPath, state, tabStops, tapPath } from './helpers';
 
 const tabbableWord = (page: Page) => page.locator('#a11y-tree [role="treeitem"][tabindex="0"]');
 /** The path of the tree's focused word, or null when focus is elsewhere. */
@@ -53,8 +53,7 @@ test('the message sits where the card does', async ({ page }) => {
   await tapPath(page, 'angry');
   near(hintBox, await box('fw-card'));
   // Resized with the page loaded and a word selected: the card follows the new layout, and so does the hint after it.
-  await page.setViewportSize({ width: 390, height: 844 });
-  await idle(page);
+  await resize(page, 390, 844);
   const cardBox = await box('fw-card');
   await page.getByRole('button', { name: 'Start over' }).click();
   await idle(page);

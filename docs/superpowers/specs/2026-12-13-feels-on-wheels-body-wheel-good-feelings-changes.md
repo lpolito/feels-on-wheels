@@ -16,7 +16,7 @@ What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-
 
 - **Names are as big as their ring's longest name and thinnest cell allow** (Lucas, 2026-12-31), not the sizes in the spec's table. The [rim's changes](2026-12-31-feels-on-wheels-body-wheel-rim-changes.md#sizes) have the sizes. Places' names are at most 1.15 times as big as sensations'.
 - **On upright phones, an opened sensation's lifted cell starts 1rem from the screen's edge,** rather than its resting edge, as every opened cell does.
-- **Every name stays off its cell's line,** checked with the final list by walking the wheel in order both ways at seven screen sizes. The tightest is "Weight on shoulders", which clears its line by a fraction of a pixel on phones and tablets held sideways.
+- **Every name stays off its cell's line,** checked with the final list by walking the wheel in order both ways at seven screen sizes. The rim gives names more room: the tightest is now "Shoulders", whose letters stay at least 1.5 px off their line, on a tablet held sideways while Tight throat opens beside it.
 
 ## The app's size
 

@@ -7,7 +7,7 @@ import { parsePath, routeTable } from '../../src/state/url';
 const { wheels, locale } = loadData();
 const table = routeTable(wheels);
 const route = (p: string) => parsePath(table, p).route;
-const ALT = 'The {wheel} with its {wedge} wedges in front, beside the words "Feels on Wheels: Find the word for what you feel".';
+const ALT = 'The {wheel} with its "{wedge}" wedges in front, beside the words "Feels on Wheels: Find the word for what you feel".';
 
 describe('preview image per route (share and preview spec §5)', () => {
   test('every body area has its image on disk, and no other body image is left', () => {
@@ -62,8 +62,8 @@ describe('preview image per route (share and preview spec §5)', () => {
   });
 
   test('alt text names the wheel and the wedge', () => {
-    expect(ogImage(route('/sad'), table, locale, ALT).alt).toBe('The feelings wheel with its Sad wedges in front, beside the words "Feels on Wheels: Find the word for what you feel".');
-    expect(ogImage(route('/body/chest'), table, locale, ALT).alt.startsWith('The body sensations wheel with its Chest wedges in front')).toBe(true);
+    expect(ogImage(route('/sad'), table, locale, ALT).alt).toBe('The feelings wheel with its "Sad" wedges in front, beside the words "Feels on Wheels: Find the word for what you feel".');
+    expect(ogImage(route('/body/chest'), table, locale, ALT).alt.startsWith('The body sensations wheel with its "Chest" wedges in front')).toBe(true);
     expect(ogImage(route('/emoji/happy/amazed'), table, locale, ALT).alt).toBe('The emojis wheel with its Happy emoji in front, beside the words "Feels on Wheels: Find the word for what you feel".');
   });
 });

@@ -207,18 +207,18 @@ test.describe('body wheel cards (desktop)', () => {
     await tapPath(page, 'chest');
     await expect(title(page)).toHaveText('Chest');
     await expect(headings(page)).toHaveText(['Narrow it down']);
-    expect(await rowsText(page)).toEqual(['Racing heart\u00A0›', 'Tight chest\u00A0›', 'Short breath\u00A0›', 'Hollow chest\u00A0›', 'Heavy heart\u00A0›']);
+    expect(await rowsText(page)).toEqual(['Racing heart\u00A0›', 'Tight chest\u00A0›', 'Aching chest\u00A0›', 'Short of breath\u00A0›', 'Hollow feeling\u00A0›', 'Warm / full chest\u00A0›', 'Heavy heart\u00A0›']);
 
     await tapPath(page, 'chest/racing-heart');
     await expect(title(page)).toHaveText('Racing heart');
     await expect(headings(page)).toHaveText(['Could be feeling']);
-    expect(await rowsText(page)).toEqual(['Angry\u00A0›', 'Scared\u00A0›', 'Excited\u00A0›']);
+    expect(await rowsText(page)).toEqual(['Angry\u00A0›', 'Attracted\u00A0›', 'Scared\u00A0›', 'Excited\u00A0›']);
 
     await tapPath(page, 'chest/racing-heart/scared');
     await expect(title(page)).toHaveText('Scared');
     await expect(page.locator('fw-card .fw-definition')).not.toBeEmpty();
     await expect(headings(page)).toHaveText(['You might notice', 'Could also be feeling']);
-    await expect(page.locator('fw-card .fw-close-to a')).toHaveText(['Angry', 'Excited']);
+    await expect(page.locator('fw-card .fw-close-to a')).toHaveText(['Angry', 'Attracted', 'Excited']);
     await expect(page.locator('fw-card .fw-jump')).toHaveText('See Scared on the feelings wheel\u00A0›');
     // Keys and focus spec: the jump is a link to the word on the feelings wheel, and centers its text like a button did.
     await expect(page.locator('fw-card .fw-jump')).toHaveAttribute('href', '/scared');
@@ -653,13 +653,11 @@ test.describe('the outer ring opens', () => {
 
   test('at rest, names are as big as the longest sensation and the thinnest cell allow', async ({ page, browserName, isMobile }) => {
     test.skip(browserName !== 'chromium' || Boolean(isMobile), 'one engine, own viewports');
-    for (const [width, height, size] of [[390, 844, 11.5], [1440, 900, 13.5]] as const) {
+    // The thinnest cells set these sizes, so they're the same on every machine.
+    for (const [width, height, sizes] of [[390, 844, [11.5, 10]], [1440, 900, [13.5, 12]]] as const) {
       await page.setViewportSize({ width, height });
       await open(page, '/body');
-      const [places, sensations] = await page.evaluate(() => window.__fw.labelSizes()) as [number, number];
-      // The longest name sets the size, and Linux draws text about 4% wider than macOS: up to half a pixel smaller.
-      expect(Math.abs(sensations - size), `${width}×${height}: ${sensations}`).toBeLessThanOrEqual(0.5);
-      expect(places, `places at ${width}×${height}`).toBe(Math.floor(sensations * 1.15 * 2) / 2);
+      expect(await page.evaluate(() => window.__fw.labelSizes().slice(0, 2)), `${width}×${height}`).toEqual(sizes);
     }
   });
 
@@ -678,7 +676,7 @@ test.describe('the outer ring opens', () => {
     const far = 'throat/dry-mouth';
     const before = await point(page, far);
     await tapPath(page, 'whole-body/chills/awe');
-    expect(await words(page)).toBe(3);
+    expect(await words(page)).toBe(4);
     expect(apart(await point(page, far), before), far).toBeLessThan(0.5);
     await page.getByRole('button', { name: 'Start over' }).click();
     await idle(page);
@@ -707,7 +705,7 @@ test.describe('the outer ring opens', () => {
     expect(await words(page)).toBe(0);
     await tapPath(page, 'whole-body/chills');
     expect((await state(page)).opened).toBe(true);
-    expect(await words(page)).toBe(3);
+    expect(await words(page)).toBe(4);
     if (isMobile) return; // Escape is a key.
     await page.keyboard.press('Escape');
     await idle(page);
@@ -733,14 +731,15 @@ test.describe('the outer ring opens', () => {
     expect(await words(page)).toBe(0);
     await page.keyboard.press('ArrowRight');
     await idle(page);
-    expect(await selectedPath(page)).toBe('whole-body/chills/awe');
+    // The later of its two middle ones.
+    expect(await selectedPath(page)).toBe('whole-body/chills/moved');
     expect((await state(page)).opened).toBe(false);
-    expect(await words(page)).toBe(3);
+    expect(await words(page)).toBe(4);
   });
 
   test('a link loads already expanded: a sensation\'s own feelings, and none for a place', async ({ page }) => {
     await open(page, '/body/whole-body/chills');
-    expect(await words(page)).toBe(3);
+    expect(await words(page)).toBe(4);
     await open(page, '/body/whole-body');
     expect(await words(page)).toBe(0);
   });
@@ -775,7 +774,7 @@ test.describe('the outer ring opens', () => {
     const at = await off(page, 'whole-body/chills/awe');
     const awe = await point(page, 'whole-body/chills/awe');
     await page.mouse.click(awe.x, awe.y);
-    expect(await twoFramesOn()).toEqual([false, 3]);
+    expect(await twoFramesOn()).toEqual([false, 4]);
     expect(Math.abs((await off(page, 'whole-body/chills/awe')) - at)).toBeLessThan(1e-3);
     // Past a double tap's time, so this is a tap of its own.
     await page.waitForTimeout(320);
@@ -883,7 +882,7 @@ test.describe('the outer ring opens', () => {
     await expect(page.locator('#about')).toBeHidden();
     await idle(page);
     expect(await selectedPath(page)).toBe('whole-body/chills/awe');
-    expect(await words(page)).toBe(3);
+    expect(await words(page)).toBe(4);
     // Mid-zoom, it lands where it was headed rather than stopping part-way.
     const open2 = await point(page, 'whole-body/chills/awe');
     await page.waitForTimeout(320);

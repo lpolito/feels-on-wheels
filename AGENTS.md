@@ -12,7 +12,7 @@
 
 ## Wheel content
 
-The rules for what the wheels say live in `src/data/README.md`. They cover `src/data/wheels/*.json`, `src/data/feelings.json`, and the `feelings`, `sensations`, `sensationPhrases`, `areas`, and `areaWheelLabels` in `src/data/locales/*.json`. `src/data/AGENTS.md` lists the steps to follow when you change any of them, and imports the README so Claude Code loads it whenever a file under `src/data/` is read. When a spec and the README disagree, the README wins.
+The rules for what the wheels say live in `src/data/README.md`. They cover `src/data/wheels/*.json`, `src/data/feelings.json`, and the `feelings`, `sensations`, `sensationPhrases`, and `areas` in `src/data/locales/*.json`. `src/data/AGENTS.md` lists the steps to follow when you change any of them, and imports the README so Claude Code loads it whenever a file under `src/data/` is read. When a spec and the README disagree, the README wins.
 
 ## Accessibility
 

@@ -370,7 +370,7 @@
     },
     "moved": {
       "label": "Moved",
-      "definition": "Deeply affected, maybe to tears, by someone's suffering or their courage through it."
+      "definition": "Deeply touched, maybe to tears, by someone's kindness or courage, or by suddenly feeling close."
     },
     "sympathy": {
       "label": "Sympathy",
@@ -701,8 +701,9 @@
     "cold-hands": "Cold hands",
     "racing-heart": "Racing heart",
     "tight-chest": "Tight chest",
-    "short-breath": "Short breath",
-    "hollow-chest": "Hollow chest",
+    "aching-chest": "Aching chest",
+    "short-of-breath": "Short of breath",
+    "hollow-feeling": "Hollow feeling",
     "heavy-heart": "Heavy heart",
     "knot-in-stomach": "Knot in stomach",
     "sinking-feeling": "Sinking feeling",
@@ -731,7 +732,7 @@
     "cry": "Cry",
     "control-things": "Control things",
     "warm-chest": "Warm / full chest",
-    "light-body": "Light body",
+    "light-body": "Lightness",
     "relaxed": "Relaxed",
     "feeling-tall": "Feeling tall"
   },
@@ -753,8 +754,9 @@
     "cold-hands": "Cold hands",
     "racing-heart": "A racing heart",
     "tight-chest": "A tight chest",
-    "short-breath": "Short, shallow breaths",
-    "hollow-chest": "A hollow feeling in your chest",
+    "aching-chest": "An ache in your chest",
+    "short-of-breath": "Short, shallow breaths",
+    "hollow-feeling": "A hollow feeling in your chest",
     "heavy-heart": "A heavy heart",
     "knot-in-stomach": "A knot in your stomach",
     "sinking-feeling": "A sinking feeling",
@@ -770,20 +772,20 @@
     "numb-empty": "Feeling numb or empty",
     "nothing-much": "Not feeling much",
     "weak-knees": "Weak knees",
-    "run": "Wanting to run",
-    "hide": "Wanting to hide",
-    "lash-out": "Wanting to lash out",
-    "back-away": "Wanting to back away",
-    "fix-things": "Wanting to fix things",
-    "be-close": "Wanting to be close",
-    "be-alone": "Wanting to be alone",
-    "give-up": "Wanting to give up",
-    "numb-out": "Wanting to numb out",
-    "sleep": "Wanting to sleep",
-    "cry": "Wanting to cry",
-    "control-things": "Wanting to control things",
+    "run": "The urge to run",
+    "hide": "The urge to hide",
+    "lash-out": "The urge to lash out",
+    "back-away": "The urge to back away",
+    "fix-things": "The urge to fix things",
+    "be-close": "The urge to be close",
+    "be-alone": "The urge to be alone",
+    "give-up": "The urge to give up",
+    "numb-out": "The urge to numb out",
+    "sleep": "The urge to sleep",
+    "cry": "The urge to cry",
+    "control-things": "The urge to control things",
     "warm-chest": "Warmth or fullness in your chest",
-    "light-body": "Feeling light",
+    "light-body": "A feeling of lightness",
     "relaxed": "Feeling relaxed",
     "feeling-tall": "Feeling tall"
   },
@@ -795,9 +797,6 @@
     "chest": "Chest",
     "stomach": "Stomach",
     "whole-body": "Whole body",
-    "urges": "Urges"
-  },
-  "areaWheelLabels": {
     "urges": "The urge to…"
   },
   "wheels": {
@@ -840,6 +839,9 @@
     "notFound": "Not found",
     "sensationDescription": "{sensation}: the feelings it can come with, on the body sensations wheel.",
     "areaDescription": "{area}: what you might notice, and the feelings it can come with.",
+    "areaDescriptions": {
+      "urges": "What you feel pulled to do, and the feelings it can come with."
+    },
     "wheelDescriptions": {
       "body": "Start from what you notice in your body to find the word for what you feel.",
       "emoji": "The feelings wheel in emoji: find the face for what you feel."
@@ -848,7 +850,7 @@
   "page": {
     "name": "Feels on Wheels",
     "shortName": "Feels on Wheels",
-    "imageAlt": "The {wheel} with its {wedge} wedges in front, beside the words \"Feels on Wheels: Find the word for what you feel\".",
+    "imageAlt": "The {wheel} with its \"{wedge}\" wedges in front, beside the words \"Feels on Wheels: Find the word for what you feel\".",
     "noscript": "Feels on Wheels needs JavaScript to draw the wheel. [About Feels on Wheels]({about})",
     "about": {
       "heading": "Feels on Wheels",

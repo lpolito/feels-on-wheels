@@ -1,6 +1,6 @@
 # Good feelings on the body wheel, and an outer ring that opens: what changed
 
-What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) in these ways. It ships in two parts; so far, the first (how the outer ring looks and opens).
+What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md) in these ways. It shipped in two parts: how the outer ring looks and opens, then the new sensations and feelings.
 
 ## Replaced before it merged
 
@@ -16,8 +16,29 @@ What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-
 
 - **Names are as big as their ring's longest name and thinnest cell allow** (Lucas, 2026-12-31), not the sizes in the spec's table. The [rim's changes](2026-12-31-feels-on-wheels-body-wheel-rim-changes.md#sizes) have the sizes. Places' names are at most 1.15 times as big as sensations'.
 - **On upright phones, an opened sensation's lifted cell starts 1rem from the screen's edge,** rather than its resting edge, as every opened cell does.
-- **Until the second part ships,** the wheel has 124 feelings, not 158, so its cells are wider than the spec's table: on an iPhone 13 a sliver is 16.5 px and an open feeling 33 px, and at 1440 × 900, 20 px and 39 px.
+- **Every name stays off its cell's line,** checked with the final list by walking the wheel in order both ways at seven screen sizes. The rim gives names more room: the tightest is now "Shoulders", whose letters stay at least 1.2 px off their line, on a tablet held sideways while Tight throat opens beside it.
 
 ## The app's size
 
-- **The app JS budget is 30 KB gzipped, up from 25** (Lucas, 2026-12-13). The opening ring took it from 24.4 to 25.8 KB. The whole first load is about 46 KB, under its own 60 KB budget, which stays.
+- **The app JS budget is 30 KB gzipped, up from 25** (Lucas, 2026-12-13). The opening ring and its rim took it from 24.4 to 26.2 KB. The whole first load is about 46.5 KB, under its own 60 KB budget, which stays.
+
+## The words
+
+Two sensations have new labels, from a cold read of the whole wheel that Lucas asked for and agreed with (2026-12-31). The feelings under them are the spec's, and so is the rest of the list:
+
+- **Hollow feeling,** not Hollow chest (`hollow-feeling`). "Hollow chest" reads as the shape of a chest more than how one feels right now. The new label matches Sinking feeling.
+- **Short of breath,** not Short breath (`short-of-breath`): the words people use.
+
+Warm / full chest stays, after a check. "Full" had rested only on idioms, and a [study of gratitude](../../reference/hlava-elfers-gratitude.md) has people describing warmth and fullness in the chest together.
+
+Urges has one name, and its urges no longer read as orders (Lucas, 2026-12-31):
+
+- **The area is "The urge to…" everywhere people see or hear it,** not only on the wheel: its own card and page title, breadcrumbs ("The urge to… › Be close"), and the screen reader's tree. "Urges" is only its address. `areaWheelLabels`, which held its second name, is gone.
+- **Its description is its own,** "What you feel pulled to do, and the feelings it can come with", and the link previews' alt text puts a word in quotes ("with its "Chest" wedges in front"), since the name didn't read in either.
+- **Cards say "The urge to hide",** not "Wanting to hide", so an urge has the same words everywhere. People often have an urge they don't want to act on, and noticing it is what the area is for.
+- **An urge's page title and description use its card phrase:** "The urge to give up", not "Give up".
+
+Two things the spec left open:
+
+- **"You might notice" changed on 12 cards.** Where the wheel now offers more than 4 sensations for a feeling, its card keeps the best backed. Grateful's card loses "The urge to cry" and Worried's loses "A sinking feeling", to match the two swaps.
+- **The README names every path that rests on our own reasoning,** one by one.

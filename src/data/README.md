@@ -8,7 +8,7 @@ The rules came out of specs, which record why they were chosen: the [opinionated
 
 - `src/data/wheels/*.json`: the wheels' shapes.
 - `src/data/feelings.json`: each feeling's "You might notice", and its `emoji` on the emoji wheel.
-- In `src/data/locales/*.json`: `feelings`, `sensations`, `sensationPhrases`, `areas`, and `areaWheelLabels`.
+- In `src/data/locales/*.json`: `feelings`, `sensations`, `sensationPhrases`, and `areas`.
 
 ## Both wheels
 
@@ -145,7 +145,7 @@ Someone asking "I have this sensation, or this urge: what could it be?" Use the 
 - An area is a place you could point to, in a body scan's order, head to toe: Head/face, Throat/mouth, Shoulders, Hands, Chest, Stomach, then Whole body. **Urges** comes last: the one area that isn't a place.
 - An area's label is one word, or "A/B" for two neighboring places you'd point at together ("Head/face"). Not a place with a process ("Breath/throat").
 - **Whole body** holds what you feel all over or can't place, and the parts of a body scan with no area of their own, such as the legs (weak knees) and the skin (chills). Every part of a body scan (head, face, throat, shoulders, chest, stomach, arms and hands, legs and feet, skin) is either an area or has its sensations under Whole body.
-- An area can be named differently on the drawn wheel only (`areaWheelLabels`). Urges is "The urge to…" on the wheel, so the ring reads "The urge to… Run". Everywhere else, including breadcrumbs, cards, titles, link previews, and the screen reader's tree, it's "Urges".
+- Urges is "The urge to…" everywhere people see or hear it, so its sensations read on from it: "The urge to… Run" on the wheel, "The urge to… › Be close" in breadcrumbs. "Urges" is only its address (`/body/urges`) and what the docs call it. Where the name doesn't read in a sentence, write the sentence for it, as its description does (`titles.areaDescriptions`).
 
 ### What counts as a sensation
 
@@ -159,14 +159,14 @@ Someone asking "I have this sensation, or this urge: what could it be?" Use the 
 
 - Urges hold what you feel pulled to do. In the end, every urge is a pull to get away from something, whether or not you realize it: a threat, a person, a mistake, or the feeling itself ([experiential avoidance](../../docs/reference/hayes-experiential-avoidance.md)). The area is there to help people catch those moments ([urge surfing](../../docs/reference/marlatt-urge-surfing.md)).
 - Each core feeling's typical urges are on the wheel, checked against [Frijda's](../../docs/reference/frijda-action-tendencies.md) and [DBT's](../../docs/reference/linehan-dbt-model-of-emotions.md) pairings of emotions with urges. Two are left out on purpose, both Happy's: the urge to laugh, and the urge to look closer that comes with interest and amazement.
-- Urges are bare verbs on the wheel ("Hide", "Fix things"), since the area gives the context. Avoid labels that read as a noun ("Control things", not "Control").
+- Urges are bare verbs on the wheel ("Hide", "Fix things"), since the area gives the context. Avoid labels that read as a noun ("Control things", not "Control"). Where the area isn't beside it, a bare verb reads as an order ("Give up"), so an urge's page title and description use its card phrase ("The urge to give up").
 
 ### Labels: two strings per sensation
 
 Every sensation has one id and two strings, one for each place it appears:
 
 - **`sensations`:** the wheel's label. Short, and readable with its area: "Racing heart", "Queasy", "Hide". "A / B" works for two ways people describe the same sensation ("Numb / empty").
-- **`sensationPhrases`:** how a feeling's card lists it after "You might notice": "A racing heart", "Feeling queasy", "Wanting to hide". The loader refuses any sensation a card lists without one.
+- **`sensationPhrases`:** how a feeling's card lists it after "You might notice": "A racing heart", "Feeling queasy", "The urge to hide". The loader refuses any sensation a card lists without one.
 
 Don't reuse one string where the grammar differs; give each context its own.
 
@@ -174,10 +174,10 @@ Don't reuse one string where the grammar differs; give each context its own.
 
 ### Feelings under a sensation
 
-- **2 or 3 per sensation, each a word on the feelings wheel,** from whichever ring fits best: usually the middle ring, an outer word where it's more exact, a core word where it really is the best fit.
+- **2 to 4 per sensation, each a word on the feelings wheel,** from whichever ring fits best: usually the middle ring, an outer word where it's more exact, a core word where it really is the best fit.
 - **Every common path is on the wheel.** If a sensation commonly comes with a feeling, the wheel offers that path, so it can be found and followed. Feelings repeating across sensations is fine. Don't make room by cutting a path because its feeling appears elsewhere.
 - **Offer the other reading where a sensation honestly splits.** The same body signal reads as different feelings in different contexts (a racing heart can be scared or excited).
-- **Pleasant feelings (under Happy or Love) come in only as the other reading of a sensation,** where the same signal could be a hard feeling. People rarely need help knowing they feel good, so a sensation whose only reading is pleasant doesn't earn a place on the wheel. It can still appear on cards (Feeling light, Feeling relaxed, Feeling tall, Warmth or fullness in your chest).
+- **Good feelings (under Happy or Love) follow the same rules as the rest,** and a sensation may lead only to good ones (Relaxed: Calm, Relieved, Content).
 - **Obvious paths stay.** People follow the obvious ones first, and what's useful is often the less obvious feelings at their end, so an obvious urge or sensation can leave out its most obvious feeling (Cry leaves out Sad).
 - **Feelings under one sensation must be different enough that someone would choose between them.** So no two come from the same line on the feelings wheel: a word with its parent, child, or grandparent (Overwhelmed and Pressured, Scared and Startled). A core word counts, so a core fits where a sensation splits across families (a racing heart: Scared, Angry, Excited), and a word that's on the feelings wheel twice is in both its lines. Feelings that all come from one core feeling are fine when each is a real choice (your heart in your throat: Terrified, Nervous, Startled).
 - **Two sensations in one area must feel different, or lead to different feelings.** If they don't, merge them (Want to get even became part of Lash out).
@@ -185,11 +185,11 @@ Don't reuse one string where the grammar differs; give each context its own.
 
 ### Every word says what backs it
 
-Each sensation and urge rests on a source with a note in [docs/reference/](../../docs/reference/README.md), on physiology (what the body measurably does), on an idiom that names something people actually feel, or on someone's own experience. Experience and common speech are fine, but say so. The current record of what backs each word is the rework spec's §3 **Backed by** column, with the changes file for words added or changed since.
+Each sensation and urge rests on a source with a note in [docs/reference/](../../docs/reference/README.md), on physiology (what the body measurably does), on an idiom that names something people actually feel, or on someone's own experience. Experience and common speech are fine, but say so. The current record of what backs each word is the rework spec's §3 **Backed by** column, with its changes file, and §2 of the [good feelings spec](../../docs/superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md#2-whats-added) for what was added or changed in December 2026.
 
 ### Ids
 
-An id follows the wheel's label (`hollow-chest`, `hide`). A sensation that stays the same and only gets a shorter label keeps its old id: "Warm / full chest" is still `warm-chest`. A renamed or merged sensation gets an id from its new label. Old addresses aren't forwarded.
+An id follows the wheel's label (`hollow-feeling`, `hide`). A sensation that stays the same and only gets a shorter label keeps its old id: "Warm / full chest" is still `warm-chest`. A renamed or merged sensation gets an id from its new label. Old addresses aren't forwarded.
 
 ### "You might notice"
 
@@ -218,8 +218,8 @@ Lucas, 2026-12-03: "Because it's fun." The device's own emoji in place of words,
 
 ## How to check a change
 
-- Every feeling on the body wheel is a word on the feelings wheel, and each sensation has 2 or 3 feelings. The data tests check both.
-- Each core feeling stays reachable from at least 2 areas, and the hard-to-tell ones from several. The pleasant ones, Happy and Love, have the fewest on purpose.
+- Every feeling on the body wheel is a word on the feelings wheel, and each sensation has 2 to 4 feelings. The data tests check both.
+- Each core feeling stays reachable from at least 2 areas, and the hard-to-tell ones from several.
 - Every new or changed word says what backs it.
 - `docs/content-review.md` is rebuilt to match, with `node scripts/make-content-review.mjs`: each feeling's card and the Body wheel section.
 - The data tests pass (`npx vitest run tests/unit/data.test.ts`), and when feelings wheel words are added, moved, or renamed, so does `check.py` in the [feels-on-wheels-data](https://github.com/lpolito/feels-on-wheels-data) repo, with every flag answered.

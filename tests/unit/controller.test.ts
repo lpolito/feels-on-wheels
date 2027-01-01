@@ -1289,8 +1289,10 @@ describe('the body wheel opens (good feelings spec §1)', () => {
   });
 
   test("in a spin, a tap on the grown feeling at 3 o'clock opens it, not the sensation under it", () => {
-    setupBody(openedAt('whole-body/chills/awe'));
-    const p = pointOf(at('whole-body/chills/awe'));
+    // From its last feeling, so the spin is soon past its sensation.
+    const last = body.segments[at('whole-body/chills')]!.children.at(-1)!;
+    setupBody(openedAt(body.segments[last]!.path));
+    const p = pointOf(last);
     ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 260, dx: 0, dy: -260 }, { type: 'dragEnd', vx: 0, vy: -200 }]);
     frames(2);
     const shown = ctl.preview()!;
@@ -1323,7 +1325,7 @@ describe('the body wheel opens (good feelings spec §1)', () => {
     store.dispatch({ type: 'open', segment: at('whole-body/drained') });
     frames(3);
     const p = pointOf(store.get().selected!);
-    ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 320, dx: 0, dy: -320 }, { type: 'dragEnd', vx: 0, vy: 0 }]);
+    ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 480, dx: 0, dy: -480 }, { type: 'dragEnd', vx: 0, vy: 0 }]);
     frames(180);
     expect(store.get().selected).not.toBe(at('whole-body/drained'));
     expect(off(store.get().selected!)).toBeLessThan(1e-4);

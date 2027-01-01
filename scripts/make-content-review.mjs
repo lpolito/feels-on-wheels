@@ -49,8 +49,7 @@ out.push(
 const onWheel = new Set();
 for (const area of body.children) {
   const aid = nodeRef(area).id;
-  const drawn = locale.areaWheelLabels[aid];
-  out.push('', `### ${locale.areas[aid]}${drawn ? ` (on the wheel: "${drawn}")` : ''}`, '');
+  out.push('', `### ${locale.areas[aid]}`, '');
   for (const s of area.children ?? []) {
     const id = nodeRef(s).id;
     onWheel.add(id);

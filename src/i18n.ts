@@ -47,7 +47,7 @@ export function sensationLabel(id: SensationId): string {
   return active?.sensations[id] ?? missing(`sensations.${id}`);
 }
 
-/** How a feeling's card lists a sensation ("Wanting to hide"), where the wheel says "Hide". */
+/** How a feeling's card lists a sensation ("The urge to hide"), where the wheel says "Hide". */
 export function sensationPhrase(id: SensationId): string {
   return active?.sensationPhrases[id] ?? missing(`sensationPhrases.${id}`);
 }
@@ -60,15 +60,14 @@ export function nodeLabel(n: NodeRef): string {
 }
 
 /**
- * What the drawn wheel writes in a cell: its label, except where an area has a wheel-only one ("The urge to…"), and on
- * the emoji wheel, a feeling's emoji (emoji wheel spec §1).
+ * What the drawn wheel writes in a cell: its label, or on the emoji wheel, a feeling's emoji (emoji wheel spec §1).
  */
 export function wheelCellLabel(n: NodeRef, labels: 'words' | 'emoji' = 'words'): string {
   if (labels === 'emoji' && n.kind === 'feeling') {
     const e = emojiOf(n.id);
     if (e) return e;
   }
-  return (n.kind === 'area' ? active?.areaWheelLabels[n.id] : undefined) ?? nodeLabel(n);
+  return nodeLabel(n);
 }
 
 /** A wheel's switch label, name and start message (spec v2 §4.1). */

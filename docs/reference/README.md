@@ -28,6 +28,7 @@ Notes on the outside sources this project draws on: what each one is, who made i
 | Hartmann and others, lightness and heaviness | Body wheel good feelings: Lightness | [hartmann-lightness.md](hartmann-lightness.md) |
 | Teigen, Vlemincx, and others, sighs | Body wheel good feelings: Relieved under Relaxed | [teigen-vlemincx-sighs.md](teigen-vlemincx-sighs.md) |
 | Hughes and others, attraction | Body wheel good feelings: Attracted | [hughes-attraction.md](hughes-attraction.md) |
+| Hlava and Elfers, what gratitude feels like | Body wheel good feelings: Warm / full chest | [hlava-elfers-gratitude.md](hlava-elfers-gratitude.md) |
 | Behnke and others, good feelings and the body | Body wheel good feelings: how far measured body signals go | [behnke-positive-emotions-body.md](behnke-positive-emotions-body.md) |
 | Stress and a dry mouth | Body wheel good feelings: Dry mouth, checked again | [stress-dry-mouth.md](stress-dry-mouth.md) |
 | Shaver and others, how people sort feeling words (with Parrott, and replications) | Opinionated feelings wheel: its families and cores | [shaver-emotion-prototypes.md](shaver-emotion-prototypes.md) |
@@ -126,6 +127,7 @@ Every source the app's content draws on, credited here and in the root README's 
 - **Hartmann and others**, "Happiness feels light and sadness feels heavy", *Psychological Research*, 2022 ([note](hartmann-lightness.md)): where people feel light and heavy.
 - **Karl Halvor Teigen**, "Is a sigh 'just a sigh'?", *Scandinavian Journal of Psychology*, 2008, and **Vlemincx and others**, *Psychophysiology*, 2009, and *Physiology & Behavior*, 2010 ([note](teigen-vlemincx-sighs.md)): sighs of relief and of giving up.
 - **Hughes, Harrison, and de Haan**, "Perceived nervous reactions during initial attraction", *Adaptive Human Behavior and Physiology*, 2020 ([note](hughes-attraction.md)): what attraction feels like.
+- **Hlava and Elfers**, "The Lived Experience of Gratitude", *Journal of Humanistic Psychology*, 2014 ([note](hlava-elfers-gratitude.md)): gratitude as warmth and fullness in the chest.
 - **Behnke, Kreibig, and others**, "Autonomic nervous system activity during positive emotions", *Emotion Review*, 2022 ([note](behnke-positive-emotions-body.md)): good feelings barely differ in measured body signals.
 - **Three studies of stress and saliva** ([note](stress-dry-mouth.md)): mixed evidence on a dry mouth.
 - **Goetz, Keltner and Simon-Thomas**, "Compassion", *Psychological Bulletin*, 2010 ([note](goetz-compassion.md)): the urge to help.

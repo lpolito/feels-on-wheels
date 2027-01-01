@@ -8,6 +8,8 @@ export default defineConfig({
   reporter: 'list',
   // On CI, retry a failed test once; Playwright then reports it as flaky rather than hiding it.
   retries: process.env['CI'] ? 1 : 0,
+  // CI has no graphics card, so WebKit draws about four frames a second there and its longest tests take 30 s.
+  timeout: process.env['CI'] ? 60_000 : 30_000,
   use: { baseURL: 'http://localhost:4173' },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

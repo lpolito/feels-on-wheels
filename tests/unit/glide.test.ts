@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { loadData } from '../../src/data/load';
-import { angleDiff } from '../../src/model/geometry';
-import { GLIDE, glideDone, glideStep, type Edges } from '../../src/model/glide';
+import { angleDiff, TAU } from '../../src/model/geometry';
+import { GLIDE, glideDone, glideStep, overlap, type Edges } from '../../src/model/glide';
 import { buildLayout } from '../../src/model/layout';
 
 const layout = buildLayout(loadData().wheel);
@@ -72,5 +72,22 @@ describe('glideStep', () => {
       expect(angleDiff(b.a0, r.a0)).toBeGreaterThanOrEqual(0);
       expect(angleDiff(b.a0, r.a0)).toBeLessThanOrEqual(GLIDE.maxLag * w(b) + 1e-9);
     }
+  });
+});
+
+describe('overlap', () => {
+  test('is how much of a cell the outline covers, in radians', () => {
+    const [a, b, c] = [ring[2]!, ring[3]!, ring[4]!];
+    expect(overlap(edges(2), a)).toBeCloseTo(w(edges(2)), 9);
+    // Half-way on to the next cell: half of each.
+    const between = { a0: (a.start + a.end) / 2, a1: (b.start + b.end) / 2 };
+    expect(overlap(between, a)).toBeCloseTo((a.end - a.start) / 2, 9);
+    expect(overlap(between, b)).toBeCloseTo((b.end - b.start) / 2, 9);
+    expect(overlap(edges(2), c)).toBe(0);
+  });
+
+  test('works across the wheel\'s zero angle', () => {
+    expect(overlap({ a0: -0.1, a1: 0.1 }, { start: TAU - 0.1, end: TAU })).toBeCloseTo(0.1, 9);
+    expect(overlap({ a0: -0.1, a1: 0.1 }, { start: 0, end: 0.05 })).toBeCloseTo(0.05, 9);
   });
 });

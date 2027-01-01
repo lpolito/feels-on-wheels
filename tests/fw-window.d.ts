@@ -23,6 +23,8 @@ declare global {
       liveWheels(): number;
       /** v2.1: labels drawn per ring in the last frame. */
       labelsByRing(): number[];
+      /** Good feelings spec §1: the label size of each ring in the last frame. */
+      labelSizes(): number[];
       /** Question-first spec §4: whether the focus ring was drawn in the last frame. */
       focusRing(): boolean;
       focusOutline(): boolean;

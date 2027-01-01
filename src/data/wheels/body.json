@@ -1,17 +1,36 @@
 {
   "id": "body",
   "start": "whole-body",
+  "opens": {
+    "cells": 124,
+    "coreCells": 13,
+    "rim": 0.92,
+    "rings": [
+      {
+        "inner": 0.12,
+        "outer": 0.32
+      },
+      {
+        "inner": 0.32,
+        "outer": 0.62
+      },
+      {
+        "inner": 0.62,
+        "outer": 1
+      }
+    ]
+  },
   "rings": [
     {
       "inner": 0.12,
-      "outer": 0.32
+      "outer": 0.42
     },
     {
-      "inner": 0.32,
-      "outer": 0.62
+      "inner": 0.42,
+      "outer": 0.76
     },
     {
-      "inner": 0.62,
+      "inner": 0.76,
       "outer": 1
     }
   ],

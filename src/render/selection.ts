@@ -9,7 +9,10 @@ export const OUTLINE_PX = 4;
 export const OUTLINE_INNER_PX = 2;
 /** The outline's reach past the cell's edge. */
 export const OUTLINE_OUTSIDE_PX = OUTLINE_PX / 2;
-/** How far the opened cell is lifted past its ring, inward and outward. */
+/**
+ * How far the opened cell is lifted past its ring, inward and outward. On a wheel that opens, a middle word is only
+ * lifted inward, clear of its outer words.
+ */
 export const LIFT_RADIAL_PX = 10;
 /** How far the opened cell is widened on each side. */
 export const LIFT_SIDE_PX = 2;

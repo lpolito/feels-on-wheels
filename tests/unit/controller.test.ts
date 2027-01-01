@@ -5,6 +5,7 @@ import { TAU, hitTest, normAngle, rotationToCenter, segmentAt, type Camera, type
 import { createCameraController, restRotation, ringFocusCamera, sharedSizes, type CameraController } from '../../src/camera';
 import { createStore, initialState, type Action, type State, type Store } from '../../src/state/store';
 import { createController, type Controller } from '../../src/controller';
+import { createUnfold, SLACK, type Unfold } from '../../src/model/unfold';
 
 const layout = buildLayout(loadData().wheel);
 const SHARED = sharedSizes(loadData().wheels);
@@ -1181,5 +1182,200 @@ describe('spin preview (spin preview spec)', () => {
     expect(ctl.preview()).not.toBeNull();
     ctl.setViewport(phoneVp, phoneOpts);
     expect(ctl.preview()).toBeNull();
+  });
+});
+
+describe('the body wheel opens (good feelings spec §1)', () => {
+  const bodyWheel = loadData().wheels.find((w) => w.id === 'body')!;
+  let body = buildLayout(bodyWheel);
+  let unfold: Unfold;
+  const at = (p: string): number => body.byPath.get(p)!;
+
+  /** The app's loop (main.ts): the camera's frame, then the opening's, whose turn goes to the camera. */
+  const frames = (n: number): void => {
+    for (let k = 0; k < n; k++) {
+      step(1000 / 60);
+      unfold.show(ctl.preview());
+      ctl.shift(unfold.step(1000 / 60, ctl.held()));
+    }
+  };
+  function setupBody(initial = initialState): void {
+    now = 0; queue = new Map(); nextId = 1;
+    body = buildLayout(bodyWheel);
+    unfold = createUnfold(body);
+    unfold.open(initial.selected, initial.opened);
+    unfold.finish(null);
+    store = createStore(body, initial);
+    camera = createCameraController({
+      now: () => now,
+      raf: (cb) => { const id = nextId++; queue.set(id, cb); return id; },
+      caf: (id) => { queue.delete(id); },
+      reducedMotion: () => false,
+    });
+    ctl = createController(body, store, camera, desk, opts);
+    store.subscribe((s) => unfold.open(s.selected, s.opened));
+    frames(3);
+  }
+  const angle = (i: number): number => body.segments[i]!.mid + camera.current.rotation;
+  const off = (i: number): number => sameAngle(angle(i), 0);
+  const pointOf = (i: number): { x: number; y: number } => {
+    const s = body.segments[i]!;
+    const d = ((s.inner + s.outer) / 2) * desk.radius * camera.current.scale;
+    return { x: camera.current.cx + d * Math.cos(angle(i)), y: camera.current.cy + d * Math.sin(angle(i)) };
+  };
+  const tap = (i: number): void => ctl.handle([{ type: 'tap', ...pointOf(i) }]);
+  /** The feelings whose words show at all. */
+  const expanded = (): number[] => body.rings[2]!.segments.filter((i) => body.segments[i]!.wordAlpha > 0);
+  const openedAt = (p: string): State => ({ selected: at(p), opened: true, view: { mode: 'ring', ring: body.segments[at(p)]!.ring } });
+
+  test('picking sensations never turns the wheel: a place far from them all stays put', () => {
+    setupBody();
+    const far = at('head/lightheaded');
+    const before = angle(far);
+    for (const p of ['stomach/butterflies', 'stomach/queasy', 'whole-body/chills', 'whole-body/frozen', 'stomach/sinking-feeling']) {
+      tap(at(p));
+      expect(store.get().selected, p).toBe(at(p));
+      for (let k = 0; k < 60; k++) {
+        frames(1);
+        expect(sameAngle(angle(far), before), p).toBeLessThan(1e-9);
+      }
+      expect(expanded(), p).toEqual([]);
+    }
+  });
+
+  test('picking feelings expands their sensation, and never turns the wheel', () => {
+    setupBody();
+    const far = at('head/lightheaded');
+    const before = angle(far);
+    for (const p of ['stomach/butterflies/excited', 'stomach/queasy/anxious', 'whole-body/chills/awe', 'whole-body/frozen/shocked']) {
+      tap(at(p));
+      expect(store.get().selected, p).toBe(at(p));
+      for (let k = 0; k < 60; k++) {
+        frames(1);
+        expect(sameAngle(angle(far), before), p).toBeLessThan(1e-9);
+      }
+      expect(expanded(), p).toEqual(body.segments[body.segments[at(p)]!.parent]!.children);
+    }
+  });
+
+  test('closing a sensation folds its feelings, and the wheel stays put', () => {
+    setupBody(openedAt('whole-body/chills'));
+    expect(expanded()).toEqual(body.segments[at('whole-body/chills')]!.children);
+    store.dispatch({ type: 'close' });
+    frames(120);
+    expect(store.get()).toMatchObject({ selected: at('whole-body/chills'), opened: false });
+    expect(expanded()).toEqual([]);
+    expect(off(at('whole-body/chills'))).toBeLessThan(SLACK);
+  });
+
+  test("opening a feeling lands it at 3 o'clock: from nothing, from a picked word, and from an opened one", () => {
+    const i = at('whole-body/frozen/shocked');
+    setupBody();
+    expect(ctl.held()).toBeNull();
+    store.dispatch({ type: 'open', segment: i });
+    expect(ctl.held()).toBe(i);
+    frames(120);
+    expect(off(i)).toBeLessThan(1e-4);
+    setupBody();
+    tap(at('stomach/queasy/anxious'));
+    frames(4);
+    store.dispatch({ type: 'open', segment: i });
+    frames(120);
+    expect(off(i)).toBeLessThan(1e-4);
+    setupBody(openedAt('chest/racing-heart/scared'));
+    store.dispatch({ type: 'open', segment: i });
+    frames(120);
+    expect(off(i)).toBeLessThan(1e-4);
+  });
+
+  test("in a spin, a tap on the grown feeling at 3 o'clock opens it, not the sensation under it", () => {
+    setupBody(openedAt('whole-body/chills/awe'));
+    const p = pointOf(at('whole-body/chills/awe'));
+    ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 260, dx: 0, dy: -260 }, { type: 'dragEnd', vx: 0, vy: -200 }]);
+    frames(2);
+    const shown = ctl.preview()!;
+    expect(body.segments[shown]!.widened, 'closed').toBe(0);
+    expect(camera.moving).toBe(true);
+    ctl.handle([{ type: 'tap', x: camera.current.cx + 0.8 * desk.radius * camera.current.scale, y: camera.current.cy }]);
+    expect(store.get()).toMatchObject({ selected: shown, opened: true });
+    // It keeps its depth while its sensation opens, so tapping it again there closes it.
+    frames(2);
+    expect(body.segments[body.segments[shown]!.parent]!.outer).toBeGreaterThan(0.81);
+    ctl.handle([{ type: 'tap', x: camera.current.cx + 0.8 * desk.radius * camera.current.scale, y: camera.current.cy }]);
+    expect(store.get()).toMatchObject({ selected: shown, opened: false });
+  });
+
+  test('a tap where a feeling opened from the rim has yet to grow opens its sensation, as drawn', () => {
+    setupBody();
+    const i = at('whole-body/frozen/shocked');
+    store.dispatch({ type: 'open', segment: i });
+    frames(5);
+    const s = body.segments[i]!;
+    expect(s.inner).toBeGreaterThan(0.8);
+    const { cx, cy, rotation, scale } = camera.current;
+    const r = 0.78 * desk.radius * scale;
+    ctl.handle([{ type: 'tap', x: cx + r * Math.cos(s.mid + rotation), y: cy + r * Math.sin(s.mid + rotation) }]);
+    expect(store.get()).toMatchObject({ selected: s.parent, opened: true });
+  });
+
+  test('Review Focus: dragging while a sensation is still opening lands the next word centered', () => {
+    setupBody(openedAt('whole-body/chills'));
+    store.dispatch({ type: 'open', segment: at('whole-body/drained') });
+    frames(3);
+    const p = pointOf(store.get().selected!);
+    ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y - 320, dx: 0, dy: -320 }, { type: 'dragEnd', vx: 0, vy: 0 }]);
+    frames(180);
+    expect(store.get().selected).not.toBe(at('whole-body/drained'));
+    expect(off(store.get().selected!)).toBeLessThan(1e-4);
+  });
+
+  test('dragging while a sensation is still opening, and landing on the same word, leaves it centered (review)', () => {
+    // The store changes nothing then, so it can't be what re-centers the word.
+    const bad: string[] = [];
+    for (const [from, to] of [['whole-body/chills', 'whole-body/drained'], ['urges/cry', 'head/headache'], ['chest/racing-heart', 'stomach/queasy'], ['whole-body/drained', 'whole-body/heaviness']] as const) {
+      for (const n of [1, 3, 5]) {
+        for (let dy = -300; dy <= 300; dy += 20) {
+          setupBody(openedAt(from));
+          store.dispatch({ type: 'open', segment: at(to) });
+          frames(n);
+          const p = pointOf(at(to));
+          ctl.handle([{ type: 'dragStart', ...p, axis: 'y' }, { type: 'drag', x: p.x, y: p.y + dy, dx: 0, dy }, { type: 'dragEnd', vx: 0, vy: 0 }]);
+          frames(120);
+          const i = store.get().selected!;
+          if (off(i) > 1e-4) bad.push(`${from} > ${to}, ${n} frames, ${dy} px, on ${body.segments[i]!.path}: ${off(i).toFixed(3)}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  }, 20_000);
+
+  test('land ends a move at once where it was headed (leaving for About mid-zoom)', () => {
+    setupBody();
+    const i = at('whole-body/frozen');
+    store.dispatch({ type: 'open', segment: i });
+    frames(3);
+    const { scale } = camera.target;
+    expect(camera.current.scale).not.toBeCloseTo(scale, 2);
+    ctl.shift(unfold.finish(ctl.held()));
+    ctl.land();
+    expect(camera.moving).toBe(false);
+    expect(camera.current.scale).toBeCloseTo(scale, 9);
+    expect(off(i)).toBeLessThan(1e-9);
+  });
+
+  test('Review Focus: a tap catches a spinning wheel while a sensation is still opening', () => {
+    setupBody();
+    // Beside the wheel's zero angle, so its opening does turn the camera.
+    tap(at('head/headache/frustrated'));
+    frames(2);
+    expect(unfold.moving).toBe(true);
+    const top = { x: desk.width / 2, y: desk.height / 2 - 300 };
+    ctl.handle([{ type: 'dragStart', ...top, axis: 'x' }, { type: 'dragEnd', vx: 800, vy: 0 }]);
+    frames(2);
+    expect(camera.moving).toBe(true);
+    const before = store.get();
+    tap(at('head/headache/frustrated'));
+    expect(store.get()).toBe(before);
+    expect(camera.moving).toBe(false);
   });
 });

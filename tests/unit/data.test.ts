@@ -72,6 +72,17 @@ describe('validation', () => {
     expect(wheels.map((w) => [w.id, w.start])).toEqual([['core', 'happy'], ['body', 'whole-body'], ['emoji', 'happy']]);
   });
 
+  test('validateWheel refuses a bad opens (good feelings spec §1)', () => {
+    const { rings } = body.opens!;
+    const good = { cells: 124, coreCells: 13, rim: 0.92, rings };
+    expect(() => validateWheel({ ...structuredClone(body), opens: good }, feelings, ids())).not.toThrow();
+    // The rim starts inside the outer ring, 0.76 to 1.
+    for (const opens of [{ ...good, cells: 0 }, { ...good, coreCells: 1.5 }, { ...good, rings: rings.slice(1) }, { ...good, rim: undefined }, { ...good, rim: 0.76 }, { ...good, rim: 1 }, 'yes']) {
+      const bad = { ...structuredClone(body), opens };
+      expect(() => validateWheel(bad, feelings, ids()), JSON.stringify(opens)).toThrow(DataError);
+    }
+  });
+
   test('validateWheel throws DataError on unknown feeling id', () => {
     const bad = structuredClone(wheel);
     bad.children[0]!.feeling = 'nope';

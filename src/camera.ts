@@ -1,4 +1,4 @@
-import type { Wheel } from './data/types';
+import type { RingSpec, Wheel } from './data/types';
 import { leaves, type Layout } from './model/layout';
 import { TAU, normAngle, snapRotation, type Camera, type Viewport } from './model/geometry';
 import { LIFT_RADIAL_PX, LIFT_SIDE_PX, OUTLINE_OUTSIDE_PX } from './render/selection';
@@ -37,6 +37,11 @@ export interface SharedSizes {
  */
 export function sharedSizes(wheels: readonly Wheel[]): SharedSizes {
   const per = wheels.map((w) => {
+    if (w.opens) {
+      const { cells, coreCells, rings } = w.opens;
+      const last = rings[rings.length - 1]!;
+      return { outerArc: (TAU / cells) * ((last.inner + last.outer) / 2), coreWidth: (coreCells / cells) * TAU };
+    }
     const count = w.children.reduce((sum, n) => sum + leaves(n), 0);
     const outer = w.rings[w.rings.length - 1]!;
     const cores = w.children.map((n) => (leaves(n) / count) * TAU).sort((a, b) => a - b);
@@ -55,18 +60,29 @@ const MIN_CELL_PX = 24;
 const START_ZOOMED_BELOW_PX = 12;
 const LABEL_HEIGHT_RATIO = 0.55;
 /** Spring stiffness (spec v1.2 §3.5): about 90% of a move done in 270ms. */
-const OMEGA = 14;
+export const OMEGA = 14;
 const FLING_TAU = 0.325;
-const MAX_DT = 1 / 30;
+export const MAX_DT = 1 / 30;
 
 function typicalWidth(layout: Layout, ring: number): number {
+  if (layout.opens && ring === 0) return (layout.opens.coreCells / layout.opens.cells) * TAU;
   const widths = layout.rings[ring]!.segments
-    .map((i) => layout.segments[i]!.end - layout.segments[i]!.start)
+    .map((i) => layout.segments[i]!.sized)
     .sort((a, b) => a - b);
   return widths[Math.floor(widths.length / 2)]!;
 }
 
 const ringMid = (layout: Layout, ring: number): number => (layout.rings[ring]!.inner + layout.rings[ring]!.outer) / 2;
+
+/** On a wheel that opens, its middle ring: opening one of its words opens the word's own outer cells. */
+const opensCells = (layout: Layout, ring: number): boolean => layout.opens !== undefined && ring === layout.rings.length - 2;
+
+/**
+ * The ring a zoom is worked out from. A wheel that opens takes `Opens`' ring, so it zooms as it did before its outer ring
+ * got thinner, except on its middle ring, which is framed as it's drawn.
+ */
+const zoomRing = (layout: Layout, ring: number): RingSpec =>
+  layout.opens && !opensCells(layout, ring) ? layout.opens.rings[ring]! : layout.rings[ring]!;
 
 /** Spec 2026-12-10: every camera here works inside the wheel's space and is shifted by its `left` once, on return. */
 const shifted = (cam: Camera, vp: Viewport): Camera => ({ ...cam, cx: cam.cx + (vp.left ?? 0) });
@@ -121,8 +137,9 @@ export function restRotation(layout: Layout): number {
 
 /** A ring view's zoom before the sideways rules: its target fitted to the screen (`fitted`) and its floors. */
 function ownScale(layout: Layout, ring: number, vp: Viewport, o: CameraOpts): { fitted: number; floor: number } {
-  const r = layout.rings[ring]!;
-  const rMid = ringMid(layout, ring);
+  const r = zoomRing(layout, ring);
+  const drawn = layout.rings[ring]!;
+  const rMid = (r.inner + r.outer) / 2;
   const width = ring === 0 && o.rest === 'side' ? o.sideCoreWidth : typicalWidth(layout, ring);
   const arcAtScale1 = width * rMid * vp.radius;
   // The band's share of the screen left of the card, counted from the canvas's left edge: the notch strip and the side
@@ -136,8 +153,11 @@ function ownScale(layout: Layout, ring: number, vp: Viewport, o: CameraOpts): { 
   // Known-issues spec §4: the opened ring, with the opened cell's lift and outline, fits on screen: upright, across the
   // stage with 1rem clear on each side; sideways, from 1rem after the notch to the aim width (left of the card). The
   // 24 px floor beats the fit.
-  const band = (r.outer - r.inner) * vp.radius;
-  const fit = o.portrait
+  const band = Math.max(r.outer - r.inner, drawn.outer - drawn.inner) * vp.radius;
+  // Good feelings spec §1: upright, an opened sensation is framed with its feelings, out to the wheel's edge.
+  const fit = o.portrait && opensCells(layout, ring)
+    ? (vp.width - 2 * o.remPx - LIFT_RADIAL_PX - OUTLINE_OUTSIDE_PX) / ((1 - r.inner) * vp.radius)
+    : o.portrait
     ? (vp.width - 2 * o.remPx - 2 * (LIFT_RADIAL_PX + OUTLINE_OUTSIDE_PX)) / band
     : (vp.width - o.remPx - 2 * LIFT_RADIAL_PX - OUTLINE_OUTSIDE_PX) / band;
   // Known issues, round two: on the portrait half-wheel, the core view is the rest view moved up, so it never zooms
@@ -158,8 +178,8 @@ function ringScale(layout: Layout, ring: number, vp: Viewport, o: CameraOpts): n
   // its middle ones). The feelings and body wheels' deeper outer rings keep their own view, which on phones zooms out
   // to fit across the screen.
   if (ring > 1) {
-    const r = layout.rings[ring]!;
-    const m = layout.rings[ring - 1]!;
+    const r = (layout.opens ?? layout).rings[ring]!;
+    const m = (layout.opens ?? layout).rings[ring - 1]!;
     return r.outer - r.inner <= m.outer - m.inner ? Math.max(plain, ringScale(layout, ring - 1, vp, o)) : plain;
   }
   if (o.portrait || o.rest !== 'whole') return plain;
@@ -190,7 +210,9 @@ export function ringFocusCamera(layout: Layout, ring: number, vp: Viewport, rota
   // Known issues, round two (Lucas, 2026-11-18): on the portrait half-wheel, a core word keeps the rest view's
   // horizontal position (the wheel's center on the left edge), so the whole wedge stays in view.
   const leftClear = o.remPx - (r.inner * R - LIFT_RADIAL_PX);
-  const cx = o.portrait
+  const cx = o.portrait && opensCells(layout, ring)
+    ? (vp.width + LIFT_RADIAL_PX + OUTLINE_OUTSIDE_PX - (r.inner + 1) * R) / 2
+    : o.portrait
     ? ring === 0 && o.rest === 'half' ? Math.max(0, leftClear) : 0.5 * vp.width - rMid * R
     : Math.max(vp.width - (R + LIFT_RADIAL_PX + OUTLINE_OUTSIDE_PX), leftClear);
   const cy = o.portrait && o.openedY !== null ? o.openedY : vp.height / 2;
@@ -207,7 +229,7 @@ export function openedHalfHeight(layout: Layout, index: number, vp: Viewport, o:
   const R = vp.radius * ringFocusCamera(layout, seg.ring, vp, 0, o).scale;
   const rOut = r.outer * R + LIFT_RADIAL_PX;
   const side = LIFT_SIDE_PX / (ringMid(layout, seg.ring) * R);
-  const half = Math.min((seg.end - seg.start) / 2 + side, Math.PI / 2);
+  const half = Math.min(seg.openWidth / 2 + side, Math.PI / 2);
   return rOut * Math.sin(half) + OUTLINE_OUTSIDE_PX;
 }
 
@@ -229,6 +251,8 @@ export interface CameraController {
   jump(c: Camera): void;
   animateTo(c: Partial<Camera>, velocity?: Partial<Camera>): void;
   fling(rotationVelocity: number, snapRing: number | null, layout: Layout): void;
+  /** Turns where it is and where it's headed alike, for cells whose angles changed. A move under way carries on. */
+  shift(rotation: number): void;
   stop(): void;
   onFrame(fn: () => void): void;
   onSettle(fn: () => void): void;
@@ -349,6 +373,10 @@ export function createCameraController(deps: {
       target.rotation = snapRing === null ? projected : snapRotation(layout, snapRing, projected).rotation;
       vel.rotation = rotationVelocity;
       startSpring();
+    },
+    shift(rotation) {
+      current.rotation += rotation;
+      target.rotation += rotation;
     },
     stop() {
       for (const k of KEYS) {

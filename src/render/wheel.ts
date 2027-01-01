@@ -1,6 +1,7 @@
 import { wheelCellLabel } from '../i18n';
-import type { Edges } from '../model/glide';
-import type { Layout } from '../model/layout';
+import { overlap, type Edges } from '../model/glide';
+import type { Layout, Ring, Segment } from '../model/layout';
+import { narrowest } from '../model/unfold';
 import { inWindow, TAU, viewWindow, type Camera, type Viewport, type ViewWindow } from '../model/geometry';
 import type { FillTable, Palette } from './colors';
 import { fitLabel, HEIGHT_RATIO, labelRotation, type Measure } from './labels';
@@ -37,7 +38,7 @@ export interface WheelRenderer {
   resize(cssW: number, cssH: number, dpr: number): void;
   setColors(t: FillTable, p: Palette): void;
   draw(f: Frame): void;
-  stats: { segmentsDrawn: number; labelsDrawn: number; labelFits: number; /** Labels drawn per ring this frame. */ labelsByRing: number[]; /** Whether the focus ring was drawn this frame. */ focusRing: boolean; /** Whether the selection's outline was drawn in the focus color this frame. */ focusOutline: boolean; /** Whether the floating outline was drawn this frame. */ floatingOutline: boolean; /** The opened word's flatness this frame, 0..1. */ flatT: number };
+  stats: { segmentsDrawn: number; labelsDrawn: number; labelFits: number; /** Labels drawn per ring this frame. */ labelsByRing: number[]; /** Whether the focus ring was drawn this frame. */ focusRing: boolean; /** Whether the selection's outline was drawn in the focus color this frame. */ focusOutline: boolean; /** Whether the floating outline was drawn this frame. */ floatingOutline: boolean; /** The opened word's flatness this frame, 0..1. */ flatT: number; /** The label size each ring was drawn at this frame; 0 for a ring off screen. */ sizes: number[] };
 }
 
 /** The regular label font in `family` (the page's, read in main.ts), shared with the sprite cache. */
@@ -58,6 +59,21 @@ const SHADOW = { blur: 12, color: 'rgba(0,0,0,.35)', offsetY: 3 } as const;
 const FOCUS_RING_PX = 3;
 const FOCUS_GAP_PX = 2;
 const PULSE_FROM = 0.96;
+/**
+ * On a wheel that opens, the names on the inner rings take up to this share of their narrowest cell's height when it's
+ * squeezed the most, so no name ever touches its cell's line. More than HEIGHT_RATIO, since it's the worst case.
+ */
+const SQUEEZED_HEIGHT_RATIO = 0.71;
+/** On a wheel that opens, a center node's name is at most this much bigger than a middle word's. */
+const CENTER_LABEL = 1.15;
+/**
+ * Rim spec, "Spinning": how far a closed feeling's word keeps from its cell's sides and ends, so it's clear of the floating
+ * outline: of its inner line, and at the ends, by as much as any label is of its cell.
+ */
+const CLEAR_SIDE_PX = FLOAT_INSET_SIDE_PX + OUTLINE_PX / 2 + OUTLINE_INNER_PX;
+const CLEAR_END_PX = FLOAT_INSET_RADIAL_PX + OUTLINE_INNER_PX + LABEL_PAD;
+/** A height that never limits a label. */
+const TALL = 1e6;
 /**
  * Emoji wheel spec §1: a soft dark glow behind every emoji, so it stands off its cell (its blur a fraction of the
  * emoji's size), the same in both themes, and how far a dimmed emoji fades with its cell.
@@ -154,13 +170,22 @@ export function createWheelRenderer(
     layout.segments.map(() => null);
   const ringCache: ({ R: number; floor: number; max: number; px: number } | null)[] =
     layout.rings.map(() => null);
+  const outermost = layout.rings.length - 1;
+  /** Good feelings spec §1: on a wheel that opens, the narrowest each ring's cells are ever drawn, in radians. */
+  const squeezed = layout.opens && layout.rings.map((ring) =>
+    Math.min(...ring.segments.map((i) => layout.segments[i]!.openWidth / (ring.index === 0 ? 1 : 2))) * narrowest(layout));
+  /**
+   * The height (CSS px) a cell gives its word: its own, once it's opened. On a wheel that opens, the inner rings' cells
+   * grow and shrink with their names on them, so `ringSize` alone sizes those.
+   */
+  const labelHeight = (s: Segment, rMid: number): number => (layout.opens && s.ring < outermost ? TALL : s.openWidth * rMid);
   const win: ViewWindow = { rMin: 0, rMax: 0, full: true, from: 0, to: 0 };
   let cssW = 0;
   let cssH = 0;
   let dpr = 1;
   let table: FillTable | null = null;
   let palette: Palette | null = null;
-  const stats = { segmentsDrawn: 0, labelsDrawn: 0, labelFits: 0, labelsByRing: layout.rings.map(() => 0), focusRing: false, focusOutline: false, floatingOutline: false, flatT: 0 };
+  const stats = { segmentsDrawn: 0, labelsDrawn: 0, labelFits: 0, labelsByRing: layout.rings.map(() => 0), focusRing: false, focusOutline: false, floatingOutline: false, flatT: 0, sizes: layout.rings.map(() => 0) };
   const boldFonts = new Map<number, string>();
   const regular = labelFont(family);
 
@@ -219,6 +244,15 @@ export function createWheelRenderer(
   };
   let openedFit: (LabelCache & { i: number }) | null = null;
 
+  /**
+   * How far from the center a cell's word goes, as a share of the wheel's radius: the middle of the cell. On a wheel that
+   * opens, an outer word stays in the middle of its ring while its cell opens around it.
+   */
+  const wordAt = (s: Segment): number => {
+    const { inner, outer } = layout.opens && s.ring === outermost - 1 ? s : layout.rings[s.ring]!;
+    return (inner + outer) / 2;
+  };
+
   function sector(cx: number, cy: number, r0: number, r1: number, a0: number, a1: number): void {
     g.beginPath();
     g.arc(cx, cy, r1, a0, a1);
@@ -255,6 +289,18 @@ export function createWheelRenderer(
   }
 
   /**
+   * Good feelings spec §1: the most a ring's labels may be on a wheel that opens, besides what their box holds. An outer
+   * word is never bigger than a middle one, and a center node's name only a little bigger. Every name fits its cell
+   * however squeezed.
+   */
+  function opensSize(ringIndex: number, R: number, floor: number, max: number): number {
+    if (ringIndex === outermost) return ringSize(ringIndex - 1, R, floor, max);
+    const { inner, outer } = layout.rings[ringIndex]!;
+    const fits = SQUEEZED_HEIGHT_RATIO * squeezed![ringIndex]! * ((inner + outer) / 2) * R;
+    return ringIndex === outermost - 1 ? fits : Math.min(fits, CENTER_LABEL * ringSize(ringIndex + 1, R, floor, max));
+  }
+
+  /**
    * Even labels spec §1 (Lucas, 2026-11-27): every label in a ring is drawn at one size, the biggest that every label
    * in the ring fits at, so no cell's text looks emphasized. Worked out over the whole ring, not just what's on screen,
    * so turning the wheel never changes it; on the 0.5 px grid, so each label fits at exactly that size.
@@ -267,9 +313,10 @@ export function createWheelRenderer(
     const rMid = ((ring.inner + ring.outer) / 2) * R;
     const boxLen = (ring.outer - ring.inner) * R - 2 * LABEL_PAD;
     let px = max;
+    if (layout.opens) px = Math.min(px, opensSize(ringIndex, R, floor, max));
     for (const i of ring.segments) {
       const s = layout.segments[i]!;
-      const fit = fitText(texts[i]!, measure, { width: boxLen, height: (s.end - s.start) * rMid }, { min: floor, max });
+      const fit = fitText(texts[i]!, measure, { width: boxLen, height: labelHeight(s, rMid) }, { min: floor, max });
       if (fit) px = Math.min(px, fit.px);
     }
     px = Math.max(Math.floor(px * 2) / 2, floor);
@@ -278,19 +325,32 @@ export function createWheelRenderer(
   }
 
   /**
-   * Known-issues spec §5: the opened label, at bold, inside the lifted cell's box, grown up to LIFT_LABEL× its unopened
-   * size `fit` and never below it. When even the unopened size doesn't fit, it's drawn at that size.
+   * Known-issues spec §5: the opened label, at bold, inside the lifted cell's box, grown up to LIFT_LABEL× `fit`, its
+   * regular size in its own cell, and never below `min`, its unopened size. When not even that fits, it's drawn at it.
    */
-  function openedLabel(i: number, w: number, h: number, fit: Fit): Fit {
-    const min = fit.px;
+  function openedLabel(i: number, w: number, h: number, fit: Fit, min: number): Fit {
     const max = fit.px * LIFT_LABEL;
     const c = openedFit;
     if (c && c.i === i && Math.abs(c.w - w) <= FIT_TOLERANCE && Math.abs(c.h - h) <= FIT_TOLERANCE && c.min === min && c.max === max) {
-      return c.result ?? fit;
+      return c.result!;
     }
-    const result = fitText(texts[i]!, measureBold, { width: w, height: h }, { min, max });
+    const result = fitText(texts[i]!, measureBold, { width: w, height: h }, { min, max }) ?? { text: fit.text, px: min };
     openedFit = { i, w, h, min, max, result };
-    return result ?? fit;
+    return result;
+  }
+
+  /**
+   * Rim spec, "Spinning": an outer word on a wheel that opens, as big as fits inside the outline while its cell is closed,
+   * and growing to its own size, `own`, as the cell widens.
+   */
+  function growing(s: Segment, own: Fit, R: number, floor: number): Fit {
+    if (s.widened === 1) return own;
+    const { inner, outer } = layout.rings[s.ring]!;
+    // Its cell doubles as it opens, so this is the height it had closed.
+    const closed = ((s.end - s.start) / (1 + s.widened)) * ((inner + outer) / 2) * R;
+    const max = Math.max(Math.floor(Math.min(own.px, closed - 2 * CLEAR_SIDE_PX) * 2) / 2, floor);
+    const from = fitText(own.text, measureBold, { width: (outer - inner) * R - 2 * CLEAR_END_PX, height: TALL }, { min: floor, max }) ?? own;
+    return { text: own.text, px: Math.floor((from.px + (own.px - from.px) * s.widened) * 4) / 4 };
   }
 
   /** `alpha`: an emoji's fade (emoji wheel spec §1); words fade by their color instead. */
@@ -327,6 +387,23 @@ export function createWheelRenderer(
     if (glow) clearShadow();
     g.globalAlpha = 1;
     stats.labelsDrawn++;
+  }
+
+  /**
+   * The outer edge of the cells the floating outline is over. On a wheel that opens, closed sensations are longer than an
+   * open one, so between the two it's part of the way, by how much it covers of each.
+   */
+  function outlineEnd(ring: Ring, e: Edges): number {
+    if (!layout.opens || ring.index !== outermost - 1) return ring.outer;
+    let covered = 0;
+    let sum = 0;
+    for (const i of ring.segments) {
+      const s = layout.segments[i]!;
+      const by = overlap(e, s);
+      covered += by;
+      sum += by * s.outer;
+    }
+    return covered > 0 ? sum / covered : ring.outer;
   }
 
   /** The one drop shadow, at `scale` of its blur and offset. */
@@ -394,6 +471,7 @@ export function createWheelRenderer(
       stats.focusOutline = false;
       stats.floatingOutline = false;
       stats.flatT = 0;
+      stats.sizes.fill(0);
       if (!table || !palette) return;
       const { cam, vp } = f;
       const R = vp.radius * cam.scale;
@@ -413,7 +491,7 @@ export function createWheelRenderer(
       const previewSeg = preview && preview.segment !== lifted ? preview.segment : null;
       const flatT = lifted !== null ? Math.min(Math.max(f.flatT ?? 0, 0), 1) : 0;
       stats.flatT = flatT;
-      let bold: { text: string; px: number; x: number; y: number; angle: number; color: string; ring: number; alpha: number } | null = null;
+      const bold: { text: string; px: number; x: number; y: number; angle: number; color: string; ring: number; alpha: number }[] = [];
       viewWindow(cam, vp, win);
 
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -424,56 +502,77 @@ export function createWheelRenderer(
       g.strokeStyle = palette.gap;
       g.lineJoin = 'round';
 
-      for (const s of layout.segments) {
-        const ring = layout.rings[s.ring]!;
-        if (s.index === lifted || !inWindow(s, ring, win)) continue;
+      const colors = table;
+      const paint = (s: Segment): void => {
         const a0 = s.start + cam.rotation;
         const a1 = s.end + cam.rotation;
-        sector(cam.cx, cam.cy, ring.inner * R, ring.outer * R, a0, a1);
+        sector(cam.cx, cam.cy, s.inner * R, s.outer * R, a0, a1);
         const now = f.lit[s.index] === 1;
         const before = f.prevLit[s.index] === 1;
         if (now === before || f.fadeT >= 1) {
-          g.fillStyle = table.fill(s.hue, s.ring, now);
+          g.fillStyle = colors.fill(s.hue, s.ring, now);
           g.fill();
         } else {
-          g.fillStyle = table.fill(s.hue, s.ring, before);
+          g.fillStyle = colors.fill(s.hue, s.ring, before);
           g.fill();
           g.globalAlpha = f.fadeT;
-          g.fillStyle = table.fill(s.hue, s.ring, now);
+          g.fillStyle = colors.fill(s.hue, s.ring, now);
           g.fill();
           g.globalAlpha = 1;
         }
         g.stroke();
         stats.segmentsDrawn++;
+      };
+      // Rim spec, "Spinning": a closed feeling a spin shows lies over its sensation, so over its name too.
+      const above: Segment[] = [];
+      for (const s of layout.segments) {
+        if (s.index === lifted || !inWindow(s, win)) continue;
+        if (s.wordAlpha > s.widened) above.push(s);
+        else paint(s);
       }
 
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       for (const s of layout.segments) {
         const ring = layout.rings[s.ring]!;
-        if (s.index === lifted || !inWindow(s, ring, win)) continue;
+        if (s.index === lifted || !inWindow(s, win)) continue;
+        // Sized by its ring, not its cell as it's drawn, so nothing is fitted again as cells open and close.
         const rMid = ((ring.inner + ring.outer) / 2) * R;
+        const at = wordAt(s) * R;
         const angle = s.mid + cam.rotation;
-        const x = cam.cx + rMid * Math.cos(angle);
-        const y = cam.cy + rMid * Math.sin(angle);
+        const x = cam.cx + at * Math.cos(angle);
+        const y = cam.cy + at * Math.sin(angle);
         if (x < -rMid || y < -rMid || x > cssW + rMid || y > cssH + rMid) continue;
         const boxLen = (ring.outer - ring.inner) * R - 2 * LABEL_PAD;
         const size = ringSize(s.ring, R, floor, maxPx);
-        const fit = fitted(s.index, boxLen, (s.end - s.start) * rMid, floor, size);
+        stats.sizes[s.ring] = size;
+        const fit = fitted(s.index, boxLen, labelHeight(s, rMid), floor, size);
         if (!fit) continue;
         const lit = f.fadeT >= 0.5 ? f.lit[s.index] === 1 : f.prevLit[s.index] === 1;
         // An emoji fades across the fade, as its cell's fill does.
         const alpha = emoji ? emojiAlpha(f.prevLit[s.index] === 1) + (emojiAlpha(f.lit[s.index] === 1) - emojiAlpha(f.prevLit[s.index] === 1)) * Math.min(Math.max(f.fadeT, 0), 1) : 1;
-        if (s.index === previewSeg) {
+        // A closed feeling has no word. It's fitted all the same, so opening its sensation fits nothing.
+        if (s.wordAlpha === 0) continue;
+        if (s.index === previewSeg || s.wordAlpha > s.widened) {
           // Drawn after the opened word, so nothing covers it.
-          const b = flatBold(s.index, boxLen, (s.end - s.start) * rMid, fit, floor);
-          bold = { text: b.text, px: b.px, x, y, angle, color: table.label(s.hue, s.ring, lit), ring: s.ring, alpha };
+          const b = growing(s, flatBold(s.index, boxLen, labelHeight(s, rMid), fit, floor), R, floor);
+          bold.push({ text: b.text, px: b.px, x, y, angle, color: table.label(s.hue, s.ring, lit), ring: s.ring, alpha: alpha * s.wordAlpha });
           continue;
         }
-        drawLabel(fit.text, fit.px, false, x, y, angle, 1, table.label(s.hue, s.ring, lit), alpha);
+        // Part-way open, a feeling's word shows only inside its cell, so its sensation slides off it and back over it.
+        const partly = s.wordAlpha < 1;
+        if (partly) {
+          g.save();
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          sector(cam.cx, cam.cy, s.inner * R, s.outer * R, s.start + cam.rotation, s.end + cam.rotation);
+          g.clip();
+        }
+        drawLabel(fit.text, fit.px, false, x, y, angle, 1, table.label(s.hue, s.ring, lit), alpha * s.wordAlpha);
+        if (partly) g.restore();
         stats.labelsByRing[s.ring]!++;
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      above.forEach(paint);
 
       if (f.keyboardFocus && f.selected === null) {
         g.beginPath();
@@ -493,12 +592,12 @@ export function createWheelRenderer(
       const a0 = s.start + cam.rotation;
       const a1 = s.end + cam.rotation;
       const angle = s.mid + cam.rotation;
-      const shown = inWindow(s, ring, win);
+      const shown = inWindow(s, win);
       if (shown || preview) stats.focusOutline = f.keyboardFocus;
 
       if (shown && !f.opened) {
         // Spec v2.2 §6: a selected word is outlined, with no chevron.
-        outline(cam.cx, cam.cy, ring.inner * R, ring.outer * R, a0, a1, ink, palette.gap);
+        outline(cam.cx, cam.cy, s.inner * R, s.outer * R, a0, a1, ink, palette.gap);
         return;
       }
 
@@ -506,18 +605,19 @@ export function createWheelRenderer(
         // Opened: lifted past its ring, with one shadow, pulsing in about its center. Spin preview spec §2.1: while a
         // turn previews another word, all three ease away with flatT, so it lies flat in its ring.
         const u = 1 - flatT;
-        // The cell lifted by `by` (1 = fully): its radii and how far it widens on each side, in radians.
-        const liftedBy = (by: number) => ({
-          r0: Math.max(0, ring.inner * R - LIFT_RADIAL_PX * by),
-          r1: ring.outer * R + LIFT_RADIAL_PX * by,
-          side: (LIFT_SIDE_PX * by) / Math.max(rMid, 1),
-        });
-        const full = liftedBy(1);
-        const { r0, r1, side } = u === 1 ? full : liftedBy(u);
+        // On a wheel that opens, a middle word isn't lifted out over its own outer words, so its outline never reaches
+        // them. Its name moves in by half of that, to stay in the middle of its cell.
+        const liftOut = layout.opens && s.ring === outermost - 1 ? 0 : LIFT_RADIAL_PX;
+        const r0 = Math.max(0, s.inner * R - LIFT_RADIAL_PX * u);
+        const r1 = s.outer * R + liftOut * u;
+        const at = wordAt(s) * R - ((LIFT_RADIAL_PX - liftOut) / 2) * u;
+        // How far it widens on each side, in radians, lifted by `u` and fully.
+        const fullSide = LIFT_SIDE_PX / Math.max(rMid, 1);
+        const side = fullSide * u;
         const pulse = PULSE_FROM + (1 - PULSE_FROM) * easeOut(Math.min(Math.max(f.pulseT, 0), 1));
         const p = flatT === 0 ? pulse : 1 + (pulse - 1) * u;
-        const x = cam.cx + rMid * Math.cos(angle);
-        const y = cam.cy + rMid * Math.sin(angle);
+        const x = cam.cx + at * Math.cos(angle);
+        const y = cam.cy + at * Math.sin(angle);
         g.setTransform(dpr * p, 0, 0, dpr * p, dpr * (x - p * x), dpr * (y - p * y));
         sector(cam.cx, cam.cy, r0, r1, a0 - side, a1 + side);
         setShadow(u);
@@ -535,17 +635,21 @@ export function createWheelRenderer(
         // The opened word is sized to its own cell, not its ring, so it stands out (Lucas, 2026-11-27): with an area
         // opened, the ring's size is set by its tightest label ("Throat/mouth"), far smaller than what "Chest" fits.
         const boxLen = (ring.outer - ring.inner) * R - 2 * LABEL_PAD;
-        const h = (s.end - s.start) * rMid;
-        const fit = fitted(s.index, boxLen, h, floor, maxPx, ownCache);
+        // An outer cell's word grows as it widens (`growing`); any other is on it from the start, so it has to fit it then.
+        const width = s.ring === outermost ? s.openWidth : s.sized;
+        const fit = fitted(s.index, boxLen, width * rMid, floor, maxPx, ownCache);
         if (fit) {
           // Round two: as clear of the outline (its inner half is inside the cell) as an unopened label is of its cell.
-          // Fitted to the fully lifted cell, so easing the lift never refits it.
-          let label = openedLabel(s.index, full.r1 - full.r0 - 2 * (LABEL_PAD + OUTLINE_INNER_PX), (s.end - s.start + 2 * full.side) * rMid, fit);
+          // Fitted to the fully lifted cell at its ring's depth, so neither easing the lift nor opening refits it.
+          const deep = ring.outer * R + liftOut - Math.max(0, ring.inner * R - LIFT_RADIAL_PX);
+          const unopened = Math.min(fit.px, ringSize(s.ring, R, floor, maxPx));
+          let label = openedLabel(s.index, deep - 2 * (LABEL_PAD + OUTLINE_INNER_PX), (width + 2 * fullSide) * rMid, fit, unopened);
           if (flatT > 0) {
             // Flat, it's at its ring's size in bold, fitted to its own cell (spin preview spec §2.1).
-            const ringFit = fitted(s.index, boxLen, h, floor, ringSize(s.ring, R, floor, maxPx));
+            const flatH = labelHeight(s, rMid);
+            const ringFit = fitted(s.index, boxLen, flatH, floor, ringSize(s.ring, R, floor, maxPx));
             if (ringFit) {
-              const flat = flatBold(s.index, boxLen, h, ringFit, floor);
+              const flat = flatBold(s.index, boxLen, flatH, ringFit, floor);
               // A label is never drawn larger than it was fitted at: the opened label shrinks to the flat size over the
               // first half of the ease, then the flat fit takes over at its own size. Quantized, so the font cache stays
               // small.
@@ -554,23 +658,34 @@ export function createWheelRenderer(
                 : { text: label.text, px: Math.min(label.px, Math.round((label.px + (flat.px - label.px) * flatT * 2) * 4) / 4) };
             }
           }
-          drawLabel(label.text, label.px, true, x, y, angle, p, table.label(s.hue, s.ring, true));
-          stats.labelsByRing[s.ring]!++;
+          label = growing(s, label, R, floor);
+          if (s.wordAlpha > 0) {
+            // Inside its lifted cell, as any other word is while it's part-way open.
+            const partly = s.wordAlpha < 1;
+            if (partly) {
+              g.save();
+              sector(cam.cx, cam.cy, r0, r1, a0 - side, a1 + side);
+              g.clip();
+            }
+            drawLabel(label.text, label.px, true, x, y, angle, p, table.label(s.hue, s.ring, true), s.wordAlpha);
+            if (partly) g.restore();
+            stats.labelsByRing[s.ring]!++;
+          }
         }
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      if (bold) {
-        drawLabel(bold.text, bold.px, true, bold.x, bold.y, bold.angle, 1, bold.color, bold.alpha);
-        stats.labelsByRing[bold.ring]!++;
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const b of bold) {
+        drawLabel(b.text, b.px, true, b.x, b.y, b.angle, 1, b.color, b.alpha);
+        stats.labelsByRing[b.ring]!++;
       }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       if (preview) {
         // Spin preview spec §2.2: today's outline, a little inside the cell's edges, with a shadow so it reads as
         // floating; none in forced colors (spec §3), where a gray shadow isn't a system color.
         const inset = FLOAT_INSET_SIDE_PX / Math.max(rMid, 1);
-        outline(cam.cx, cam.cy, ring.inner * R + FLOAT_INSET_RADIAL_PX, ring.outer * R - FLOAT_INSET_RADIAL_PX,
+        outline(cam.cx, cam.cy, ring.inner * R + FLOAT_INSET_RADIAL_PX, outlineEnd(ring, preview.edges) * R - FLOAT_INSET_RADIAL_PX,
           preview.edges.a0 + cam.rotation + inset, preview.edges.a1 + cam.rotation - inset, ink, palette.gap, !palette.forced);
         stats.floatingOutline = true;
       }

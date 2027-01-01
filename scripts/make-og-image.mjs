@@ -101,11 +101,11 @@ function segmentAt(layout, ring, a) {
 }
 
 /** SVG paths for a wheel turned so `featured`'s middle points at 3 o'clock. */
-function wheelSvg(wheel, layout, featured) {
+function wheelSvg(layout, featured) {
   const turn = -featured.mid;
-  const radii = wheel.rings.map((r) => [r.inner * R, r.outer * R]);
+  // Its own edges, not its ring's: on the body wheel, closed feelings are a rim and sensations reach out to it.
   const cell = (ring, a0, a1, seg) =>
-    `<path d="${cellPath(radii[ring][0], radii[ring][1], a0 + turn, a1 + turn)}" fill="${fills.fill(seg.hue, ring, true)}"/>`;
+    `<path d="${cellPath(seg.inner * R, seg.outer * R, a0 + turn, a1 + turn)}" fill="${fills.fill(seg.hue, ring, true)}"/>`;
   let out = '';
   for (const i of layout.rings[0].segments) {
     const wedge = layout.segments[i];
@@ -265,7 +265,7 @@ for (const { wheel, layout } of layouts) {
     const featured = layout.segments[i];
     const { svg, faces } = wheel.labels === 'emoji'
       ? emojiWheel(wheel, layout, featured, emojiFont.width, emojiFont.rise)
-      : { svg: wheelSvg(wheel, layout, featured), faces: [] };
+      : { svg: wheelSvg(layout, featured), faces: [] };
     await tab.evaluate(({ svg, faces, glow }) => {
       document.querySelector('svg').innerHTML = svg;
       const g = document.querySelector('canvas').getContext('2d');

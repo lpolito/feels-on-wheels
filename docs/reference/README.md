@@ -25,6 +25,11 @@ Notes on the outside sources this project draws on: what each one is, who made i
 | Leslie Greenberg, emotion-focused therapy | Body wheel rework: Hurt under Lash out | [greenberg-emotion-focused-therapy.md](greenberg-emotion-focused-therapy.md) |
 | James Russell, the circumplex model of affect | Body wheel rework: Nothing much | [russell-circumplex.md](russell-circumplex.md) |
 | Desbordes and others, equanimity | Body wheel rework: Nothing much | [desbordes-equanimity.md](desbordes-equanimity.md) |
+| Hartmann and others, lightness and heaviness | Body wheel good feelings: Lightness | [hartmann-lightness.md](hartmann-lightness.md) |
+| Teigen, Vlemincx, and others, sighs | Body wheel good feelings: Relieved under Relaxed | [teigen-vlemincx-sighs.md](teigen-vlemincx-sighs.md) |
+| Hughes and others, attraction | Body wheel good feelings: Attracted | [hughes-attraction.md](hughes-attraction.md) |
+| Behnke and others, good feelings and the body | Body wheel good feelings: how far measured body signals go | [behnke-positive-emotions-body.md](behnke-positive-emotions-body.md) |
+| Stress and a dry mouth | Body wheel good feelings: Dry mouth, checked again | [stress-dry-mouth.md](stress-dry-mouth.md) |
 | Shaver and others, how people sort feeling words (with Parrott, and replications) | Opinionated feelings wheel: its families and cores | [shaver-emotion-prototypes.md](shaver-emotion-prototypes.md) |
 | Russell and Fehr, fuzzy categories | Opinionated feelings wheel: a word fits its parent by degree | [russell-fehr-fuzzy-categories.md](russell-fehr-fuzzy-categories.md) |
 | Cowen and Keltner, 27 categories joined by gradients | Opinionated feelings wheel: feelings shade into each other | [cowen-keltner-emotion-categories.md](cowen-keltner-emotion-categories.md) |
@@ -118,6 +123,11 @@ Every source the app's content draws on, credited here and in the root README's 
 - **Ad Vingerhoets**, *Why Only Humans Weep*, 2013 ([note](vingerhoets-crying.md)): why people cry.
 - **Eisenberger, Lieberman and Williams**, "Does rejection hurt?", *Science*, 2003 ([note](eisenberger-social-pain.md)): rejection as pain.
 - **Duguid and Goncalo**, "Living large", *Psychological Science*, 2012 ([note](duguid-goncalo-power-height.md)): feeling powerful makes you feel taller.
+- **Hartmann and others**, "Happiness feels light and sadness feels heavy", *Psychological Research*, 2022 ([note](hartmann-lightness.md)): where people feel light and heavy.
+- **Karl Halvor Teigen**, "Is a sigh 'just a sigh'?", *Scandinavian Journal of Psychology*, 2008, and **Vlemincx and others**, *Psychophysiology*, 2009, and *Physiology & Behavior*, 2010 ([note](teigen-vlemincx-sighs.md)): sighs of relief and of giving up.
+- **Hughes, Harrison, and de Haan**, "Perceived nervous reactions during initial attraction", *Adaptive Human Behavior and Physiology*, 2020 ([note](hughes-attraction.md)): what attraction feels like.
+- **Behnke, Kreibig, and others**, "Autonomic nervous system activity during positive emotions", *Emotion Review*, 2022 ([note](behnke-positive-emotions-body.md)): good feelings barely differ in measured body signals.
+- **Three studies of stress and saliva** ([note](stress-dry-mouth.md)): mixed evidence on a dry mouth.
 - **Goetz, Keltner and Simon-Thomas**, "Compassion", *Psychological Bulletin*, 2010 ([note](goetz-compassion.md)): the urge to help.
 - **Mikulincer and Shaver**, *Attachment in Adulthood*, 2007 ([note](mikulincer-shaver-attachment.md)): insecurity and wanting closeness.
 - **Maier and Seligman**, "Learned helplessness at fifty", *Psychological Review*, 2016 ([note](maier-seligman-learned-helplessness.md)): giving up after what you can't control.

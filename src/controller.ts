@@ -2,7 +2,7 @@ import { restRotation, ringFocusCamera, wheelCamera, type CameraController, type
 import type { Intent } from './input/gestures';
 import type { Layout } from './model/layout';
 import {
-  TAU, drawWidthOf, hitTest, normAngle, rotationToCenter, segmentAt, snapRotation, type Camera, type Viewport,
+  TAU, angleDiff, drawWidthOf, hitTest, normAngle, rotationToCenter, segmentAt, snapRotation, type Camera, type Viewport,
 } from './model/geometry';
 import { resolvePinch } from './model/pinch';
 import type { Action, State, Store } from './state/store';
@@ -11,6 +11,8 @@ export interface Controller {
   handle(intents: Intent[]): void;
   /** Re-targets the current resting state for a new viewport, keeping the intended word centered. */
   setViewport(vp: Viewport, o: CameraOpts): void;
+  /** Ends any move at once, where it was headed. */
+  land(): void;
   /**
    * Spec v1.3 §4.2: the stage y for the opened word on phones. Springs cy (joining any rotation in flight); outside
    * ring views it is only recorded.
@@ -25,6 +27,10 @@ export interface Controller {
    * stops), else null. Spin preview spec §2.4, §3.
    */
   preview(): number | null;
+  /** The selected word when the camera is headed for it at 3 o'clock, where it stays as cells open; else null. */
+  held(): number | null;
+  /** Turns the camera to make up for cells whose angles changed (`Unfold.step`), without touching the move under way. */
+  shift(rotation: number): void;
   readonly camera: CameraController;
 }
 
@@ -41,6 +47,8 @@ const KEY_MOVES = new Set<Action['type']>(['step', 'toChild', 'toParent', 'activ
 const INTRO_SEGMENTS = 1.5;
 /** A spin opens its word once the ring's outer edge is this close (CSS px) to where it stops. */
 const OPEN_WITHIN_PX = 1;
+/** The camera is headed for a word at 3 o'clock when its target is this close (radians); the rest is rounding. */
+const HELD_WITHIN = 1e-6;
 
 export function createController(
   layout: Layout, store: Store, camera: CameraController, initialVp: Viewport, initialOpts: CameraOpts,
@@ -106,6 +114,11 @@ export function createController(
   const goToRest = (): void => {
     turning = false;
     camera.animateTo(restingCamera(store.get()));
+  };
+
+  const held = (): number | null => {
+    const { selected } = store.get();
+    return selected !== null && Math.abs(angleDiff(-seg(selected).mid, camera.target.rotation)) < HELD_WITHIN ? selected : null;
   };
 
   /** The user is about to rotate the camera directly. */
@@ -188,6 +201,17 @@ export function createController(
     }
   });
 
+  /** A spin has stopped, or all but: opens the word at 3 o'clock. */
+  function settleOn(ring: number): void {
+    userSpin = false;
+    previewing = false;
+    store.dispatch({ type: 'settled', segment: centered(ring) });
+    // The spin chose where to stop before the last of an opening moved its cells, so turn the rest of the way. Even on
+    // the word that was already open, for which the store changes nothing.
+    const { selected } = store.get();
+    if (selected !== null && held() === null) camera.animateTo({ rotation: rotationToCenter(seg(selected), camera.target.rotation) });
+  }
+
   // A spin opens its word once the wheel looks stopped, rather than at the spring's exact rest, whose last pixel
   // crawls for about a third of the wait (Lucas, 2026-12-02). The spring is critically damped, so it never passes the
   // word it is heading to; it keeps easing the last pixel in after the word opens.
@@ -196,9 +220,7 @@ export function createController(
     if (!userSpin || !camera.moving || ring === null) return;
     const outerPx = layout.rings[ring]!.outer * vp.radius * cam.scale;
     if (Math.abs(cam.rotation - camera.target.rotation) * outerPx > OPEN_WITHIN_PX) return;
-    userSpin = false;
-    previewing = false;
-    store.dispatch({ type: 'settled', segment: centered(ring) });
+    settleOn(ring);
   });
 
   camera.onSettle(() => {
@@ -210,8 +232,7 @@ export function createController(
     }
     const ring = ringOf(store.get());
     if (ring === null || !userSpin) return;
-    userSpin = false;
-    store.dispatch({ type: 'settled', segment: centered(ring) });
+    settleOn(ring);
   });
 
   function handleOne(i: Intent): void {
@@ -345,11 +366,15 @@ export function createController(
       && o.remPx === opts.remPx && o.portrait === opts.portrait && o.rest === opts.rest
       && o.openedY === opts.openedY && (next.left ?? 0) === (vp.left ?? 0);
     if (unchanged) return;
+    vp = next;
+    opts = o;
+    land();
+  }
+
+  function land(): void {
     // Every path below jumps, which ends any move without a settle.
     turning = false;
     previewing = false;
-    vp = next;
-    opts = o;
     const s = store.get();
     const ring = ringOf(s);
     if (ring === null) {
@@ -390,11 +415,18 @@ export function createController(
       const ring = ringOf(store.get());
       return previewing && ring !== null ? centered(ring) : null;
     },
+    held,
+    shift(rotation) {
+      camera.shift(rotation);
+      // The same sum as the camera's target, so the spin is still recognized as this one.
+      if (spinTarget !== null) spinTarget += rotation;
+    },
     coreAtThree: () => segmentAt(layout, 0, normAngle(-camera.target.rotation)),
     handle(intents) {
       for (const i of intents) handleOne(i);
     },
     setViewport,
+    land,
     setOpenedY,
     playIntro,
   };

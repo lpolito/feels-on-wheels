@@ -50,8 +50,9 @@ test.describe('viewport sweep', () => {
         await controls(page, w, h);
         expect(inside(await box(hint(page)), w, h), 'message inside viewport').toBe(true);
         // Known issues, round two: labels never disappear, so every ring in view draws its labels at any size.
+        // The body wheel's outer ring rests as a rim, with no words (rim spec).
         const labels = await page.evaluate(() => window.__fw.labelsByRing());
-        expect(labels.every((n) => n > 0), `labels on every ring: ${JSON.stringify(labels)}`).toBe(true);
+        expect(labels.map((n) => n > 0), `labels on every ring: ${JSON.stringify(labels)}`).toEqual([true, true, url !== '/body']);
         expect((await state(page)).view.mode).toBe('wheel');
         const app = await box(page.locator('#app'));
         const stage = await box(page.locator('#stage'));

@@ -51,7 +51,7 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Open questions in the feelings wheel](#open-questions-in-the-feelings-wheel) | [The wheels' content](#the-wheels-content) | Idea |
 | [Narrower feelings on the body wheel's card](#narrower-feelings-on-the-body-wheels-card) | The wheels' content | Idea |
 | [An emoji wheel for kids](#an-emoji-wheel-for-kids) | The wheels' content | Idea |
-| [The body wheel's colors](#the-body-wheels-colors) | [How the wheels look](#how-the-wheels-look) | Idea |
+| [The body wheel's colors](#the-body-wheels-colors) | [How the wheels look](#how-the-wheels-look) | Planned |
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
@@ -101,6 +101,8 @@ Left open when the [opinionated feelings wheel](superpowers/specs/2026-11-26-fee
 ### How the wheels look
 
 #### The body wheel's colors
+
+Design approved 2027-01-01: [spec](superpowers/specs/2027-01-01-feels-on-wheels-body-wheel-colors-design.md).
 
 - Lucas, 2026-12-31: "I really hate the body sensation colors. I think we should figure that back out at some point."
 - Where they come from: each of the eight places has a color of its own, which its sensations share, and each feeling on the rim has its core feeling's color. The places' colors date from [v2](superpowers/specs/2026-11-08-feelings-wheel-v2-body-wheel-design.md) (§5), and [v2.1](superpowers/specs/2026-11-08-feelings-wheel-v2.1-design.md) (§7.2) made them stronger. The [rework](superpowers/specs/2026-11-15-feels-on-wheels-body-wheel-rework-design.md) (§6) and later changes kept nearly all of them.

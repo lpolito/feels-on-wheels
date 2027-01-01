@@ -36,6 +36,8 @@ interface Rec {
   /** globalAlpha and the shadow at each fillText. */
   alphaAt: number[];
   shadowAt: { blur: number; color: string }[];
+  /** What each word's drawing was kept inside (clip), or null. */
+  clipAt: (Arc[] | null)[];
 }
 
 /**
@@ -48,7 +50,7 @@ function fakeWidth(text: string, font: string): number {
 }
 
 function fakeCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; rec: Rec } {
-  const rec: Rec = { fills: [], strokes: [], texts: [], fonts: [], shadowSets: 0, strokeLog: [], lines: [], fillLog: [], textAt: [], alphaAt: [], shadowAt: [] };
+  const rec: Rec = { fills: [], strokes: [], texts: [], fonts: [], shadowSets: 0, strokeLog: [], lines: [], fillLog: [], textAt: [], alphaAt: [], shadowAt: [], clipAt: [] };
   const state = {
     fillStyle: '', strokeStyle: '', font: '10px sans-serif', globalAlpha: 1, lineWidth: 1, textAlign: 'start', textBaseline: 'alphabetic',
     lineJoin: 'miter', lineCap: 'butt', shadowBlur: 0, shadowColor: 'transparent', shadowOffsetX: 0, shadowOffsetY: 0,
@@ -57,6 +59,8 @@ function fakeCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2
   let path: Arc[] = [];
   let points: [number, number][] = [];
   let tf = { e: 0, f: 0 };
+  let clip: Arc[] | null = null;
+  const clips: (Arc[] | null)[] = [];
   const ctx = {
     ...Object.fromEntries(['closePath', 'clearRect', 'fillRect'].map((k) => [k, noop])),
     beginPath: () => { path = []; points = []; },
@@ -64,6 +68,9 @@ function fakeCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2
     lineTo: (x: number, y: number) => { points.push([x, y]); },
     arc: (_x: number, _y: number, r: number, a0: number, a1: number) => { path.push({ r, a0, a1 }); },
     setTransform: (_a: number, _b: number, _c: number, _d: number, e: number, f: number) => { tf = { e, f }; },
+    save: () => { clips.push(clip); },
+    restore: () => { clip = clips.pop()!; },
+    clip: () => { clip = path.slice(); },
     fill: () => {
       rec.fills.push(state.fillStyle);
       rec.fillLog.push({ style: state.fillStyle, arcs: path.slice(), texts: rec.texts.length });
@@ -76,6 +83,7 @@ function fakeCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2
     fillText: (t: string) => {
       rec.texts.push(t); rec.fonts.push(state.font); rec.textAt.push({ text: t, ...tf });
       rec.alphaAt.push(state.globalAlpha); rec.shadowAt.push({ blur: state.shadowBlur, color: state.shadowColor });
+      rec.clipAt.push(clip);
     },
     measureText: (t: string) => ({ width: fakeWidth(t, state.font) }),
   } as Record<string, unknown>;
@@ -1024,6 +1032,45 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
     expect(distance(done, 'Chills', cam)).toBeCloseTo(0.59 * R, 6);
   });
 
+  /** The arcs a word's drawing was kept inside, or null for none. */
+  const clipOf = (rec: Rec, text: string): Arc[] | null => rec.clipAt[rec.texts.lastIndexOf(text)]!;
+
+  test('while feelings open or close, each word stays inside its cell, so no word lies over the sensation', () => {
+    for (const { vp, o } of screens) {
+      const { l, unfold, draw, at } = bodyOn(vp);
+      const chills = l.segments[at('whole-body/chills')]!;
+      const cam = ringFocusCamera(l, 1, vp, -chills.mid, o);
+      const R = vp.radius * cam.scale;
+      const words = chills.children.map((i) => l.segments[i]!);
+      const look = (selected: number | null, when: string) => {
+        const rec = draw(cam, { selected });
+        expect(clipOf(rec, 'Chills'), when).toBeNull();
+        for (const s of words) {
+          const arcs = clipOf(rec, wheelCellLabel(s.node));
+          if (s.wordAlpha === 1) {
+            expect(arcs, `${when} ${s.path}`).toBeNull();
+            continue;
+          }
+          const [r0, r1] = radii({ arcs: arcs! });
+          expect(r0, `${when} ${s.path}`).toBeCloseTo(s.inner * R, 6);
+          expect(r1, `${when} ${s.path}`).toBeCloseTo(s.outer * R, 6);
+          expect(Math.min(arcs![0]!.a0, arcs![0]!.a1), `${when} ${s.path}`).toBeCloseTo(s.start + cam.rotation, 9);
+          expect(Math.max(arcs![0]!.a0, arcs![0]!.a1), `${when} ${s.path}`).toBeCloseTo(s.end + cam.rotation, 9);
+        }
+      };
+      const run = (selected: number | null, when: string) => {
+        let frames = 0;
+        for (unfold.step(16, null); unfold.moving; unfold.step(16, null), frames++) look(selected, `${vp.width} ${when}`);
+        expect(frames, when).toBeGreaterThan(5);
+      };
+      unfold.open(chills.children[0]!, false);
+      run(chills.children[0]!, 'opening');
+      look(chills.children[0]!, `${vp.width} open`);
+      unfold.open(chills.index, false);
+      run(chills.index, 'closing');
+    }
+  });
+
   test('a picked sensation is outlined out to the rim', () => {
     const { draw, at } = bodyOn(whole);
     const cam = overviewCamera(whole, 0);
@@ -1219,7 +1266,12 @@ describe('the body wheel opens its outer ring (good feelings spec §1)', () => {
     expect(s.wordAlpha).toBeGreaterThan(0.1);
     expect(s.wordAlpha).toBeLessThan(0.9);
     expect(rec.alphaAt[rec.texts.lastIndexOf(wheelCellLabel(s.node))]).toBeCloseTo(s.wordAlpha, 9);
-    expect(radii(rec.fillLog.at(-1)!)[0]).toBeCloseTo(s.inner * vp.radius * cam.scale - LIFT_RADIAL_PX, 6);
+    const cell = radii(rec.fillLog.at(-1)!);
+    expect(cell[0]).toBeCloseTo(s.inner * vp.radius * cam.scale - LIFT_RADIAL_PX, 6);
+    expect(radii({ arcs: clipOf(rec, wheelCellLabel(s.node))! }), 'its word stays inside it').toEqual(cell);
+    unfold.finish(s.index);
+    draw(cam, { selected: s.index, opened: true, lit, prevLit: lit });
+    expect(clipOf(rec, wheelCellLabel(s.node))).toBeNull();
   });
 
   test('Review Focus: the floating outline reaches out to a closed sensation', () => {

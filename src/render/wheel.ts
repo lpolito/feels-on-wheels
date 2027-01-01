@@ -559,7 +559,16 @@ export function createWheelRenderer(
           bold.push({ text: b.text, px: b.px, x, y, angle, color: table.label(s.hue, s.ring, lit), ring: s.ring, alpha: alpha * s.wordAlpha });
           continue;
         }
+        // Part-way open, a feeling's word shows only inside its cell, so its sensation slides off it and back over it.
+        const partly = s.wordAlpha < 1;
+        if (partly) {
+          g.save();
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          sector(cam.cx, cam.cy, s.inner * R, s.outer * R, s.start + cam.rotation, s.end + cam.rotation);
+          g.clip();
+        }
         drawLabel(fit.text, fit.px, false, x, y, angle, 1, table.label(s.hue, s.ring, lit), alpha * s.wordAlpha);
+        if (partly) g.restore();
         stats.labelsByRing[s.ring]!++;
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -651,7 +660,15 @@ export function createWheelRenderer(
           }
           label = growing(s, label, R, floor);
           if (s.wordAlpha > 0) {
+            // Inside its lifted cell, as any other word is while it's part-way open.
+            const partly = s.wordAlpha < 1;
+            if (partly) {
+              g.save();
+              sector(cam.cx, cam.cy, r0, r1, a0 - side, a1 + side);
+              g.clip();
+            }
             drawLabel(label.text, label.px, true, x, y, angle, p, table.label(s.hue, s.ring, true), s.wordAlpha);
+            if (partly) g.restore();
             stats.labelsByRing[s.ring]!++;
           }
         }

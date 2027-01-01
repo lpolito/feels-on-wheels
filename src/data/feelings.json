@@ -401,7 +401,7 @@
     "sensations": [
       "tight-chest",
       "run",
-      "short-breath"
+      "short-of-breath"
     ],
     "whatHappened": true
   },
@@ -479,7 +479,7 @@
     "sensations": [
       "knot-in-stomach",
       "lash-out",
-      "hollow-chest",
+      "hollow-feeling",
       "lump-in-throat"
     ],
     "whatHappened": true
@@ -488,7 +488,7 @@
     "sensations": [
       "knot-in-stomach",
       "clenched-teeth",
-      "hollow-chest"
+      "hollow-feeling"
     ],
     "whatHappened": true
   },
@@ -647,7 +647,7 @@
   },
   "heartache": {
     "sensations": [
-      "hollow-chest",
+      "hollow-feeling",
       "heavy-heart",
       "lump-in-throat"
     ]
@@ -661,7 +661,7 @@
   },
   "homesick": {
     "sensations": [
-      "hollow-chest",
+      "hollow-feeling",
       "lump-in-throat",
       "cry"
     ]
@@ -684,7 +684,7 @@
   },
   "heartbroken": {
     "sensations": [
-      "hollow-chest",
+      "hollow-feeling",
       "lump-in-throat",
       "cry",
       "heavy-heart"
@@ -701,7 +701,7 @@
   },
   "empty": {
     "sensations": [
-      "hollow-chest",
+      "hollow-feeling",
       "numb-empty",
       "drained"
     ]
@@ -709,7 +709,7 @@
   "lonely": {
     "sensations": [
       "aching-chest",
-      "hollow-chest",
+      "hollow-feeling",
       "be-close",
       "numb-out"
     ],
@@ -717,7 +717,7 @@
   },
   "abandoned": {
     "sensations": [
-      "hollow-chest",
+      "hollow-feeling",
       "lump-in-throat",
       "cry"
     ],
@@ -725,7 +725,7 @@
   },
   "misunderstood": {
     "sensations": [
-      "hollow-chest",
+      "hollow-feeling",
       "lump-in-throat",
       "be-alone"
     ],
@@ -734,7 +734,7 @@
   "left-out": {
     "sensations": [
       "sinking-feeling",
-      "hollow-chest",
+      "hollow-feeling",
       "lump-in-throat",
       "be-close"
     ],
@@ -751,7 +751,7 @@
   },
   "rejected": {
     "sensations": [
-      "hollow-chest",
+      "hollow-feeling",
       "lump-in-throat",
       "sinking-feeling",
       "hide"
@@ -760,7 +760,7 @@
   },
   "unappreciated": {
     "sensations": [
-      "hollow-chest",
+      "hollow-feeling",
       "heavy-heart",
       "tight-chest"
     ],
@@ -770,7 +770,7 @@
     "sensations": [
       "sinking-feeling",
       "heavy-heart",
-      "hollow-chest"
+      "hollow-feeling"
     ],
     "emoji": "😕"
   },
@@ -778,7 +778,7 @@
     "sensations": [
       "heaviness",
       "sinking-feeling",
-      "hollow-chest"
+      "hollow-feeling"
     ]
   },
   "regret": {
@@ -836,7 +836,7 @@
   "insignificant": {
     "sensations": [
       "hide",
-      "hollow-chest"
+      "hollow-feeling"
     ]
   },
   "inferior": {
@@ -854,7 +854,7 @@
   },
   "worthless": {
     "sensations": [
-      "hollow-chest",
+      "hollow-feeling",
       "heaviness",
       "hide"
     ]
@@ -1021,7 +1021,7 @@
   "lost": {
     "sensations": [
       "foggy-head",
-      "hollow-chest"
+      "hollow-feeling"
     ]
   },
   "conflicted": {
@@ -1171,7 +1171,7 @@
   },
   "panicked": {
     "sensations": [
-      "short-breath",
+      "short-of-breath",
       "racing-heart",
       "tight-throat",
       "lightheaded"

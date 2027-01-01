@@ -161,7 +161,7 @@ const AREAS: [string, string[]][] = [
   ['throat', ['heart-in-throat', 'lump-in-throat', 'tight-throat', 'dry-mouth', 'clenched-teeth']],
   ['shoulders', ['tense-shoulders', 'weight-on-shoulders']],
   ['hands', ['tight-fists', 'shaky-hands', 'sweaty-palms', 'cold-hands']],
-  ['chest', ['racing-heart', 'tight-chest', 'aching-chest', 'short-breath', 'hollow-chest', 'warm-chest', 'heavy-heart']],
+  ['chest', ['racing-heart', 'tight-chest', 'aching-chest', 'short-of-breath', 'hollow-feeling', 'warm-chest', 'heavy-heart']],
   ['stomach', ['knot-in-stomach', 'sinking-feeling', 'butterflies', 'queasy']],
   ['whole-body', ['restless', 'buzzing', 'chills', 'frozen', 'skin-crawling', 'heaviness', 'light-body', 'drained', 'numb-empty', 'nothing-much', 'relaxed', 'weak-knees']],
   ['urges', ['run', 'hide', 'lash-out', 'back-away', 'fix-things', 'be-close', 'be-alone', 'give-up', 'numb-out', 'sleep', 'cry', 'control-things']],

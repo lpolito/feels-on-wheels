@@ -207,7 +207,7 @@ test.describe('body wheel cards (desktop)', () => {
     await tapPath(page, 'chest');
     await expect(title(page)).toHaveText('Chest');
     await expect(headings(page)).toHaveText(['Narrow it down']);
-    expect(await rowsText(page)).toEqual(['Racing heart\u00A0›', 'Tight chest\u00A0›', 'Aching chest\u00A0›', 'Short breath\u00A0›', 'Hollow chest\u00A0›', 'Warm / full chest\u00A0›', 'Heavy heart\u00A0›']);
+    expect(await rowsText(page)).toEqual(['Racing heart\u00A0›', 'Tight chest\u00A0›', 'Aching chest\u00A0›', 'Short of breath\u00A0›', 'Hollow feeling\u00A0›', 'Warm chest\u00A0›', 'Heavy heart\u00A0›']);
 
     await tapPath(page, 'chest/racing-heart');
     await expect(title(page)).toHaveText('Racing heart');

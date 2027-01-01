@@ -59,7 +59,7 @@ describe('cardModel', () => {
     expect(m.hue).toBe('chest');
     expect(m.sections).toEqual([{
       kind: 'links', heading: 'Narrow it down', inline: false,
-      rows: ['racing-heart', 'tight-chest', 'aching-chest', 'short-breath', 'hollow-chest', 'warm-chest', 'heavy-heart'].map((s) => ({ index: bIdx(`chest/${s}`), label: locale.sensations[s], hue: 'chest', path: `chest/${s}` })),
+      rows: ['racing-heart', 'tight-chest', 'aching-chest', 'short-of-breath', 'hollow-feeling', 'warm-chest', 'heavy-heart'].map((s) => ({ index: bIdx(`chest/${s}`), label: locale.sensations[s], hue: 'chest', path: `chest/${s}` })),
     }]);
   });
 
@@ -72,6 +72,16 @@ describe('cardModel', () => {
       rows: [['angry', 'Angry', 'angry'], ['attracted', 'Attracted', 'love'], ['scared', 'Scared', 'scared'], ['excited', 'Excited', 'happy']]
         .map(([id, label, hue]) => ({ index: bIdx(`chest/racing-heart/${id}`), label, hue, path: `chest/racing-heart/${id}` })),
     }]);
+  });
+
+  test('breadcrumbs under Urges read on from "The urge to…", as the wheel does', () => {
+    const crumbs = (path: string) => {
+      const m = cardModel(body, feelings, bOpened(path), jump);
+      if (m.kind !== 'opened') throw new Error('expected opened');
+      return m.crumbs.map((c) => c.label);
+    };
+    expect(crumbs('urges/be-close')).toEqual(['The urge to…']);
+    expect(crumbs('urges/be-close/lonely')).toEqual(['The urge to…', 'Be close']);
   });
 
   test('feeling under a sensation: definition, You might notice, Could also be, jump to the feelings wheel', () => {

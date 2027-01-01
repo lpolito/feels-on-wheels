@@ -379,9 +379,9 @@ The body sensations wheel after the [body wheel rework](superpowers/specs/2026-1
 - **Racing heart**: Angry, Attracted, Scared, Excited
 - **Tight chest**: Anxious, Trapped, Overwhelmed, Resentful
 - **Aching chest**: Lonely, Nostalgic, Grief, Hurt
-- **Short breath**: Overwhelmed, Anxious, Panicked
-- **Hollow chest**: Lonely, Rejected, Empty
-- **Warm / full chest**: Love, Content, Grateful, Proud
+- **Short of breath**: Overwhelmed, Anxious, Panicked
+- **Hollow feeling**: Lonely, Rejected, Empty
+- **Warm chest**: Love, Content, Grateful, Proud
 - **Heavy heart**: Guilty, Disappointed, Down
 
 ### Stomach

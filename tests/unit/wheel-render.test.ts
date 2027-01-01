@@ -302,7 +302,7 @@ describe('label sizes by ring', () => {
     expect(rec.fills[outer.index]).not.toBe(bodyTable.fill(outer.hue, 0, true));
   });
 
-  test('the drawn wheel says "The urge to…" where everything else says "Urges"', () => {
+  test('the drawn wheel says "The urge to…" where its name is "Urges"', () => {
     const { canvas, ctx, rec } = fakeCanvas();
     const r = createWheelRenderer(canvas, body, ctx);
     r.setColors(bodyTable, bodyPalette);

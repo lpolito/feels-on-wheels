@@ -24,7 +24,18 @@ What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-
 
 ## The words
 
-Nothing differs from the spec's list. Two things the spec left open:
+Three sensations have new labels, from a cold read of the whole wheel that Lucas asked for and agreed with (2026-12-31). The feelings under them are the spec's, and so is the rest of the list:
+
+- **Warm chest,** not Warm / full chest. Warm and full are two sensations, not two ways to say one, and "full chest" can read as bust size or congestion. Its card phrase is still "Warmth or fullness in your chest", and its id is still `warm-chest`.
+- **Hollow feeling,** not Hollow chest (`hollow-feeling`). "Hollow chest" reads as the shape of a chest more than how one feels right now. The new label matches Sinking feeling.
+- **Short of breath,** not Short breath (`short-of-breath`): the words people use.
+
+Urges read as orders where "The urge to…" wasn't beside them:
+
+- **Breadcrumbs say "The urge to…",** as the wheel does, so they read on into the card's title: "The urge to… › Be close".
+- **An urge's page title and description use its card phrase:** "Wanting to give up", not "Give up".
+
+Two things the spec left open:
 
 - **"You might notice" changed on 12 cards.** Where the wheel now offers more than 4 sensations for a feeling, its card keeps the best backed. Grateful's card loses "Wanting to cry" and Worried's loses "A sinking feeling", to match the two swaps.
 - **The README names every path that rests on our own reasoning,** one by one.

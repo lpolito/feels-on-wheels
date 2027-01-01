@@ -1,7 +1,7 @@
 import type { FeelingId, FeelingsDict } from '../data/types';
 import { shareIcon } from './icons';
 import { moveFocus } from '../a11y/focus';
-import { coreKind, definition, nodeLabel, sensationPhrase, t } from '../i18n';
+import { coreKind, definition, nodeLabel, sensationPhrase, t, wheelCellLabel } from '../i18n';
 import { siblings, type Home, type Layout, type Path } from '../model/layout';
 import { isPlainClick } from '../router';
 import type { Action, State } from '../state/store';
@@ -63,7 +63,10 @@ export function cardModel(layout: Layout, feelings: FeelingsDict, s: State, give
     return { index: i, label: nodeLabel(x.node), ...emojiFor(x.node), hue: x.hue, path: x.path };
   };
   const crumbs: Row[] = [];
-  for (let i = seg.parent; i >= 0; i = layout.segments[i]!.parent) crumbs.unshift(row(i));
+  // Named as the wheel's cells are, so the breadcrumbs read on into the card's title: "The urge to… › Be close".
+  for (let i = seg.parent; i >= 0; i = layout.segments[i]!.parent) {
+    crumbs.unshift({ ...row(i), label: wheelCellLabel(layout.segments[i]!.node) });
+  }
   const children = seg.children.map(row);
   const sections: Section[] = [];
   if (seg.node.kind === 'feeling') {

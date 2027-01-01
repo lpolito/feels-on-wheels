@@ -325,7 +325,7 @@
           ]
         },
         {
-          "sensation": "short-breath",
+          "sensation": "short-of-breath",
           "children": [
             {
               "feeling": "overwhelmed"
@@ -339,7 +339,7 @@
           ]
         },
         {
-          "sensation": "hollow-chest",
+          "sensation": "hollow-feeling",
           "children": [
             {
               "feeling": "lonely"

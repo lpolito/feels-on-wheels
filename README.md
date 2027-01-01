@@ -98,7 +98,7 @@ The body sensations wheel starts from what you notice in your body and leads to 
 
 ### What isn't research
 
-- **Common speech:** some words rest mainly on common speech for something people feel, such as Butterflies, Buzzing, Sinking feeling, Heavy heart, Aching chest, and Skin crawling. So do some of the feelings under them: Content, Grateful, and Proud under Warm / full chest ("a full heart"), Dread under Sinking feeling, Uneasy under Skin crawling, and Relieved under Weak knees.
+- **Common speech:** some words rest mainly on common speech for something people feel, such as Butterflies, Buzzing, Sinking feeling, Heavy heart, Aching chest, and Skin crawling. So do some of the feelings under them: Content, Grateful, and Proud under Warm chest ("a full heart"), Dread under Sinking feeling, Uneasy under Skin crawling, and Relieved under Weak knees.
 - **Our own reasoning:** some feelings have no source and are there because they make sense to us, or because agents trying out the wheel couldn't find them: Flattered under Hot face, Numb under Foggy head, Grief under Tight throat, Anxious under Clenched teeth, Resentful under Tense shoulders, Trapped and Overwhelmed under Tight chest, Guilty under Queasy, Relieved under Lightness, Overwhelmed under Lash out, and Uncomfortable under Back away.
 - **Lucas's own experience:** a few also rest on Lucas's experience: Heart in throat, Weight on shoulders, Numb / empty, and Nothing much.
 

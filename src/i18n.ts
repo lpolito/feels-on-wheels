@@ -60,8 +60,8 @@ export function nodeLabel(n: NodeRef): string {
 }
 
 /**
- * What the drawn wheel writes in a cell: its label, except where an area has a wheel-only one ("The urge to…"), and on
- * the emoji wheel, a feeling's emoji (emoji wheel spec §1).
+ * What the drawn wheel writes in a cell, and a breadcrumb says: its label, except where an area has its own for these
+ * ("The urge to…"), and on the emoji wheel's cells, a feeling's emoji (emoji wheel spec §1).
  */
 export function wheelCellLabel(n: NodeRef, labels: 'words' | 'emoji' = 'words'): string {
   if (labels === 'emoji' && n.kind === 'feeling') {

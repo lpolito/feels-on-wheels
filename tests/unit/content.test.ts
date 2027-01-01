@@ -44,9 +44,12 @@ describe('body wheel content', () => {
     expect(feelingsUnder('racing-heart')).toEqual(['angry', 'attracted', 'excited', 'scared']);
   });
 
-  test('urges are bare verbs on the wheel and read as wanting on cards', () => {
+  test('urges are bare verbs on the wheel and "The urge to…" on cards', () => {
     expect(locale.sensations['hide']).toBe('Hide');
-    expect(locale.sensationPhrases['hide']).toBe('Wanting to hide');
+    expect(locale.sensationPhrases['hide']).toBe('The urge to hide');
+    const urges = wheels.find((w) => w.id === 'body')!.children.find((a) => a.area === 'urges')!.children!;
+    expect(urges).toHaveLength(12);
+    for (const { sensation } of urges) expect(locale.sensationPhrases[sensation!], sensation).toMatch(/^The urge to /);
     expect(locale.sensations['fix-things']).toBe('Fix things');
     expect(locale.sensationPhrases['queasy']).toBe('Feeling queasy');
   });

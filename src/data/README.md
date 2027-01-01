@@ -159,14 +159,14 @@ Someone asking "I have this sensation, or this urge: what could it be?" Use the 
 
 - Urges hold what you feel pulled to do. In the end, every urge is a pull to get away from something, whether or not you realize it: a threat, a person, a mistake, or the feeling itself ([experiential avoidance](../../docs/reference/hayes-experiential-avoidance.md)). The area is there to help people catch those moments ([urge surfing](../../docs/reference/marlatt-urge-surfing.md)).
 - Each core feeling's typical urges are on the wheel, checked against [Frijda's](../../docs/reference/frijda-action-tendencies.md) and [DBT's](../../docs/reference/linehan-dbt-model-of-emotions.md) pairings of emotions with urges. Two are left out on purpose, both Happy's: the urge to laugh, and the urge to look closer that comes with interest and amazement.
-- Urges are bare verbs on the wheel ("Hide", "Fix things"), since the area gives the context. Avoid labels that read as a noun ("Control things", not "Control"). Where the area isn't beside it, a bare verb reads as an order ("Give up"), so an urge's page title and description use its card phrase ("Wanting to give up").
+- Urges are bare verbs on the wheel ("Hide", "Fix things"), since the area gives the context. Avoid labels that read as a noun ("Control things", not "Control"). Where the area isn't beside it, a bare verb reads as an order ("Give up"), so an urge's page title and description use its card phrase ("The urge to give up").
 
 ### Labels: two strings per sensation
 
 Every sensation has one id and two strings, one for each place it appears:
 
 - **`sensations`:** the wheel's label. Short, and readable with its area: "Racing heart", "Queasy", "Hide". "A / B" works for two ways people describe the same sensation ("Numb / empty").
-- **`sensationPhrases`:** how a feeling's card lists it after "You might notice": "A racing heart", "Feeling queasy", "Wanting to hide". The loader refuses any sensation a card lists without one.
+- **`sensationPhrases`:** how a feeling's card lists it after "You might notice": "A racing heart", "Feeling queasy", "The urge to hide". The loader refuses any sensation a card lists without one.
 
 Don't reuse one string where the grammar differs; give each context its own.
 

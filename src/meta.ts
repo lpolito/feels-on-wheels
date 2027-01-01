@@ -24,7 +24,7 @@ export function routeMeta(route: Route, table: RouteTable, locale: Locale): { ti
       }
       if (ref.kind === 'sensation') {
         // An urge's label only reads after its area's ("The urge to…"): alone, "Give up" would be an order. Its card
-        // phrase ("Wanting to give up") reads on its own.
+        // phrase ("The urge to give up") reads on its own.
         const names = route.path?.startsWith('urges/') ? locale.sensationPhrases : locale.sensations;
         const sensation = names[ref.id] ?? ref.id;
         return { title: named(sensation), description: fill(titles.sensationDescription, { sensation }) };

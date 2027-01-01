@@ -47,7 +47,7 @@ export function sensationLabel(id: SensationId): string {
   return active?.sensations[id] ?? missing(`sensations.${id}`);
 }
 
-/** How a feeling's card lists a sensation ("Wanting to hide"), where the wheel says "Hide". */
+/** How a feeling's card lists a sensation ("The urge to hide"), where the wheel says "Hide". */
 export function sensationPhrase(id: SensationId): string {
   return active?.sensationPhrases[id] ?? missing(`sensationPhrases.${id}`);
 }

@@ -35,9 +35,10 @@ Urges has one name, and its urges no longer read as orders (Lucas, 2026-12-31):
 
 - **The area is "The urge to…" everywhere people see or hear it,** not only on the wheel: its own card and page title, breadcrumbs ("The urge to… › Be close"), and the screen reader's tree. "Urges" is only its address. `areaWheelLabels`, which held its second name, is gone.
 - **Its description is its own,** "What you feel pulled to do, and the feelings it can come with", and the link previews' alt text puts a word in quotes ("with its "Chest" wedges in front"), since the name didn't read in either.
-- **An urge's page title and description use its card phrase:** "Wanting to give up", not "Give up".
+- **Cards say "The urge to hide",** not "Wanting to hide", so an urge has the same words everywhere. People often have an urge they don't want to act on, and noticing it is what the area is for.
+- **An urge's page title and description use its card phrase:** "The urge to give up", not "Give up".
 
 Two things the spec left open:
 
-- **"You might notice" changed on 12 cards.** Where the wheel now offers more than 4 sensations for a feeling, its card keeps the best backed. Grateful's card loses "Wanting to cry" and Worried's loses "A sinking feeling", to match the two swaps.
+- **"You might notice" changed on 12 cards.** Where the wheel now offers more than 4 sensations for a feeling, its card keeps the best backed. Grateful's card loses "The urge to cry" and Worried's loses "A sinking feeling", to match the two swaps.
 - **The README names every path that rests on our own reasoning,** one by one.

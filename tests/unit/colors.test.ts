@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { buildFillTable, contrast, fitWhite, inkFor, mix, shade, type Palette } from '../../src/render/colors';
+import body from '../../src/data/wheels/body.json';
+import { buildFillTable, contrast, fitWhite, inkFor, mix, PLACE_HUES, shade, type Palette } from '../../src/render/colors';
 
 const css = readFileSync(new URL('../../src/styles/tokens.css', import.meta.url), 'utf8');
 
@@ -21,7 +22,10 @@ const themes = [
 ] as const;
 
 const FEELING_HUES = ['angry', 'bad', 'happy', 'love', 'sad', 'scared'];
-const AREA_HUES = ['head', 'throat', 'shoulders', 'hands', 'chest', 'stomach', 'whole-body', 'urges'];
+/** In the wheel's order, so each is next to the one after it, and the last to the first. */
+const AREA_HUES = body.children.map((c) => c.hue);
+const INK = '#1c1b1f';
+const WHITE = '#ffffff';
 
 type Lab = [number, number, number];
 /** sRGB hex → OKLab (Björn Ottosson's matrices, as in colors.ts shade()). */
@@ -77,47 +81,55 @@ describe('palette contrast floors', () => {
     expect(sysDark.hues).toEqual(themes[1][1].hues);
   });
 
-  test('area hues are distinct: ≥ 0.055 OKLab from every other hue, after fitting for white labels', () => {
-    for (const [theme, p] of themes) {
-      const fitted = Object.fromEntries(Object.entries(p.hues).map(([h, v]) => [h, oklab(fitWhite(v))]));
-      for (const area of AREA_HUES) {
-        for (const other of Object.keys(fitted)) {
-          if (other === area) continue;
-          expect(dist(fitted[area]!, fitted[other]!), `${theme} ${area} vs ${other}`).toBeGreaterThanOrEqual(0.055);
-        }
-      }
-    }
+  test('the code knows every place on the body wheel, and nothing else, as a place', () => {
+    expect([...PLACE_HUES].sort()).toEqual([...AREA_HUES].sort());
   });
 
-  test('every area core-ring fill is ≥ 0.055 OKLab from every feeling fill at every ring (spec v2.1 §7.2)', () => {
+  test('no place or sensation is drawn like a feeling, or like the place next to it (body wheel colors spec §4)', () => {
     for (const [theme, p] of themes) {
-      for (const area of AREA_HUES) {
-        const a = oklab(shade(fitWhite(p.hues[area]!), -0.07));
-        for (const f of FEELING_HUES) {
-          for (const dL of [-0.07, -0.035, 0]) {
-            expect(dist(a, oklab(shade(fitWhite(p.hues[f]!), dL))), `${theme} ${area} vs ${f} ${dL}`).toBeGreaterThanOrEqual(0.055);
+      const table = buildFillTable(p, 3, theme);
+      const lit = (hue: string, ring: number): Lab => oklab(table.fill(hue, ring, true));
+      for (const ring of [0, 1]) {
+        AREA_HUES.forEach((area, i) => {
+          const where = `${theme} ${area} ring ${ring}`;
+          for (const f of FEELING_HUES) {
+            for (const r of [0, 1, 2]) expect(dist(lit(area, ring), lit(f, r)), `${where} vs ${f} ring ${r}`).toBeGreaterThanOrEqual(0.055);
           }
+          const next = AREA_HUES[(i + 1) % AREA_HUES.length]!;
+          expect(dist(lit(area, ring), lit(next, ring)), `${where} vs ${next}`).toBeGreaterThanOrEqual(0.04);
+        });
+      }
+    }
+  });
+
+  test('a sensation is drawn in the color Lucas picked, not darkened for white words', () => {
+    const [light, dark] = themes.map(([theme, p]) => buildFillTable(p, 3, theme));
+    expect(light!.fill('chest', 1, true)).toBe('#f2dfb8');
+    expect(light!.fill('head', 1, true)).toBe('#cce3e9');
+    expect(dark!.fill('chest', 1, true)).toBe('#d5c29a');
+    expect(dark!.fill('head', 1, true)).toBe('#abc7ce');
+  });
+
+  test('a dimmed place fades toward the page, not toward gray', () => {
+    for (const [theme, p] of themes) {
+      const table = buildFillTable(p, 3, theme);
+      for (const area of AREA_HUES) {
+        for (const ring of [0, 1]) {
+          const where = `${theme} ${area} ring ${ring}`;
+          expect(table.fill(area, ring, false), where).toBe(mix(table.fill(area, ring, true), p.bg, theme === 'light' ? 0.6 : 0.72));
+          expect(table.label(area, ring, false), where).toBe(theme === 'light' ? '#7c7a81' : '#d9d9db');
         }
       }
     }
   });
 
-  test('area tokens are the v2 values at 1.2x chroma (spec v2.1 §7.2)', () => {
-    const [, light] = themes[0]!;
-    const [, dark] = themes[1]!;
-    expect(light.hues['head']!.toLowerCase()).toBe('#821538');
-    expect(dark.hues['head']!.toLowerCase()).toBe('#b0435e');
-    expect(light.hues['stomach']!.toLowerCase()).toBe('#0179a3');
-    expect(dark.hues['whole-body']!.toLowerCase()).toBe('#b05ba6');
-  });
-
-  test('for both themes, every hue × ring: lit label is white at ≥ 4.5, faded label ≥ 3', () => {
+  test('for both themes, every hue × ring: lit label is white on feelings and near-black on places, at ≥ 4.5; faded label ≥ 3', () => {
     for (const [theme, p] of themes) {
       const table = buildFillTable(p, 3, theme);
       for (const hue of Object.keys(p.hues)) {
         for (let ring = 0; ring < 3; ring++) {
           const where = `${theme} ${hue} ring ${ring}`;
-          expect(table.label(hue, ring, true), where).toBe('#ffffff');
+          expect(table.label(hue, ring, true), where).toBe(AREA_HUES.includes(hue) ? INK : WHITE);
           expect(contrast(table.label(hue, ring, true), table.fill(hue, ring, true)), where).toBeGreaterThanOrEqual(4.5);
           expect(contrast(table.label(hue, ring, false), table.fill(hue, ring, false)), where).toBeGreaterThanOrEqual(3);
         }
@@ -125,13 +137,13 @@ describe('palette contrast floors', () => {
     }
   });
 
-  test('moreContrast: faded label is white at ≥ 4.5 for every hue × ring × theme', () => {
+  test('moreContrast: faded label is white at ≥ 4.5 for every hue × ring × theme, and near-black on places in light mode', () => {
     for (const [theme, p] of themes) {
       const table = buildFillTable(p, 3, theme, { moreContrast: true });
       for (const hue of Object.keys(p.hues)) {
         for (let ring = 0; ring < 3; ring++) {
           const where = `${theme} ${hue} ${ring}`;
-          expect(table.label(hue, ring, false), where).toBe('#ffffff');
+          expect(table.label(hue, ring, false), where).toBe(theme === 'light' && AREA_HUES.includes(hue) ? INK : WHITE);
           expect(contrast(table.label(hue, ring, false), table.fill(hue, ring, false)), where).toBeGreaterThanOrEqual(4.5);
         }
       }

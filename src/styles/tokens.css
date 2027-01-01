@@ -16,16 +16,15 @@
   --hue-scared: #3E7B5E;
   --hue-bad: #005A69;
 
-  /* v2 body areas (spec v2 §5.2). v2.1: the v2 values at 1.2x OKLab chroma, same L and hue (spec v2.1 §7.2); stomach (light) was already at the sRGB edge. */
-  --hue-head: #821538;
-  --hue-shoulders: #604016;
-  --hue-chest: #7E7406;
-  --hue-throat: #89579E;
-  --hue-stomach: #0179A3;
-  --hue-hands: #51618D;
-  --hue-whole-body: #83327B;
-  /* Urges: the brown Disgusted had as a core (#A4532A light, #C77A4F dark), darkened until it stays 0.055 OKLab clear of Happy (2026-11-26). */
-  --hue-urges: #9A4E26;
+  /* Body areas (body wheel colors spec, 2027-01-01): 0.035 OKLab lighter than their sensations are drawn (RING_SHIFT, colors.ts). */
+  --hue-head: #D7EFF5;
+  --hue-throat: #F5EFD8;
+  --hue-shoulders: #FDD6C7;
+  --hue-hands: #D3EDD7;
+  --hue-chest: #FEEBC3;
+  --hue-stomach: #E8DDD3;
+  --hue-whole-body: #DEEED1;
+  --hue-urges: #FFD7CA;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -47,15 +46,15 @@
     --hue-scared: #5FA383;
     --hue-bad: #2B6D7C;
 
-    /* v2 body areas. v2.1: the v2 values at 1.2x OKLab chroma, same L and hue (spec v2.1 §7.2); stomach (light) was already at the sRGB edge. */
-    --hue-head: #B0435E;
-    --hue-shoulders: #89683E;
-    --hue-chest: #AA9F2A;
-    --hue-throat: #8F6792;
-    --hue-stomach: #1FA6DB;
-    --hue-hands: #798BB8;
-    --hue-whole-body: #B05BA6;
-    --hue-urges: #954E17;
+    /* Body areas (body wheel colors spec, 2027-01-01): 0.035 OKLab lighter than their sensations are drawn (RING_SHIFT, colors.ts). */
+    --hue-head: #B6D2D9;
+    --hue-throat: #D7D1BA;
+    --hue-shoulders: #DCAF9E;
+    --hue-hands: #B9D6BE;
+    --hue-chest: #E0CDA5;
+    --hue-stomach: #C8BDB1;
+    --hue-whole-body: #C4D6B4;
+    --hue-urges: #E0B2A2;
   }
 }
 
@@ -77,13 +76,13 @@
   --hue-scared: #5FA383;
   --hue-bad: #2B6D7C;
 
-  /* v2 body areas. v2.1: the v2 values at 1.2x OKLab chroma, same L and hue (spec v2.1 §7.2); stomach (light) was already at the sRGB edge. */
-  --hue-head: #B0435E;
-  --hue-shoulders: #89683E;
-  --hue-chest: #AA9F2A;
-  --hue-throat: #8F6792;
-  --hue-stomach: #1FA6DB;
-  --hue-hands: #798BB8;
-  --hue-whole-body: #B05BA6;
-  --hue-urges: #954E17;
+  /* Body areas (body wheel colors spec, 2027-01-01): 0.035 OKLab lighter than their sensations are drawn (RING_SHIFT, colors.ts). */
+  --hue-head: #B6D2D9;
+  --hue-throat: #D7D1BA;
+  --hue-shoulders: #DCAF9E;
+  --hue-hands: #B9D6BE;
+  --hue-chest: #E0CDA5;
+  --hue-stomach: #C8BDB1;
+  --hue-whole-body: #C4D6B4;
+  --hue-urges: #E0B2A2;
 }

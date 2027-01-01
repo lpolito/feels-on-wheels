@@ -492,13 +492,35 @@ fw-card[data-open] .fw-card-chevron { rotate: 90deg; }
   height: 0.75rem;
   border-radius: 50%;
   background: var(--dot-hue);
+  position: relative;
 }
+/*
+ * Body wheel colors spec §3: a thin edge, so a place's pale dot shows on the light card. An inset shadow, not a border,
+ * whose width would animate in whole pixels.
+ */
+.fw-dot::after {
+  --edge: color-mix(in srgb, var(--fg) 35%, transparent);
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+/* A place's halo is its links' hover ink: its own pale color wouldn't show on the light card. In dark they're the same. */
+.fw-dot[data-place] { --halo: var(--ink); }
 /* Spec v2.2 §4.3 (v1.2 §5.2's halo, faster): while opened, a soft halo in the dot's own color grows and fades. */
 @keyframes fw-halo {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot-hue) 55%, transparent); }
-  70%, 100% { box-shadow: 0 0 0 0.55rem color-mix(in srgb, var(--dot-hue) 0%, transparent); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--halo, var(--dot-hue)) 55%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 0.55rem color-mix(in srgb, var(--halo, var(--dot-hue)) 0%, transparent); }
+}
+/* The edge thickens, then snaps thin just as the next halo starts, as if it set the halo off. */
+@keyframes fw-edge {
+  0%, 75% { box-shadow: inset 0 0 0 1px var(--edge); animation-timing-function: ease-in-out; }
+  92% { box-shadow: inset 0 0 0 2px var(--edge); animation-timing-function: ease-in; }
+  100% { box-shadow: inset 0 0 0 1px var(--edge); }
 }
 fw-card[data-open] .fw-dot { animation: fw-halo 2s ease-out infinite; }
+fw-card[data-open] .fw-dot::after { animation: fw-edge 2s infinite; }
 @media (forced-colors: active) { .fw-dot { background: CanvasText; } }
 
 /* The crumbs row and the body grow from zero height: a 0fr → 1fr grid row around a clipped inner element. */
@@ -590,7 +612,7 @@ fw-card { container: card / inline-size; }
 
 @media (prefers-reduced-motion: reduce) {
   .fw-card-chevron, .fw-crumbs-wrap, .fw-card-body { transition: none; }
-  fw-card[data-open] .fw-dot { animation: none; }
+  fw-card[data-open] .fw-dot, fw-card[data-open] .fw-dot::after { animation: none; }
 }
 
 /*

@@ -3,6 +3,7 @@ import { shareIcon } from './icons';
 import { moveFocus } from '../a11y/focus';
 import { coreKind, definition, nodeLabel, sensationPhrase, t } from '../i18n';
 import { siblings, type Home, type Layout, type Path } from '../model/layout';
+import { PLACE_HUES } from '../render/colors';
 import { isPlainClick } from '../router';
 import type { Action, State } from '../state/store';
 
@@ -119,6 +120,7 @@ function chevronIcon(): SVGSVGElement {
 function dot(hue: string): HTMLSpanElement {
   const d = h('span', { className: 'fw-dot' });
   d.style.setProperty('--dot-hue', `var(--hue-${hue})`);
+  d.toggleAttribute('data-place', PLACE_HUES.has(hue));
   d.setAttribute('aria-hidden', 'true');
   return d;
 }

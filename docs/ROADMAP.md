@@ -40,6 +40,7 @@ Each change is used before the next one is designed. When Lucas picks an idea to
 | <a id="the-wheel-switch-as-real-links"></a><a id="page-titles-without-wheel"></a><a id="the-start-message-beside-the-wheel-on-wide-screens"></a>A tagline with the emoji wheel, page titles without "wheel", the wheel switch as real links, and the start message beside the wheel with one even space around them | Shipped 2026-12-10 | [spec](superpowers/specs/2026-12-10-feels-on-wheels-tagline-switch-links-wide-layout-design.md), [plan](superpowers/plans/2026-12-10-feels-on-wheels-tagline-switch-links-wide-layout.md), [changes](superpowers/specs/2026-12-10-feels-on-wheels-tagline-switch-links-wide-layout-changes.md) |
 | <a id="start-over-on-not-found"></a>One-line card titles and links, ending in "…" when too long, one column of links on small cards, a minimum width for the card on small sideways screens, and Start over on not found | Shipped 2026-12-10 | [spec](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-design.md), [plan](superpowers/plans/2026-12-10-feels-on-wheels-card-one-line-start-over.md), [changes](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-changes.md) |
 | Good feelings and other gaps on the body wheel: four new sensations, more feelings under 19 others, and an outer ring that rests as a thin rim of color, whose feelings expand when you open their sensation | Shipped 2026-12-31 | [spec](superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md), [plan](superpowers/plans/2026-12-13-feels-on-wheels-body-wheel-good-feelings.md), [changes](superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-changes.md); the rim: [spec](superpowers/specs/2026-12-31-feels-on-wheels-body-wheel-rim-design.md), [plan](superpowers/plans/2026-12-31-feels-on-wheels-body-wheel-rim.md), [changes](superpowers/specs/2026-12-31-feels-on-wheels-body-wheel-rim-changes.md) |
+| <a id="how-the-wheels-look"></a><a id="the-body-wheels-colors"></a>The body wheel's colors: soft blue, oat, clay, sage, sand, and stone, with near-black words in light and dark mode, and a card dot with a thin edge that sets off its pulse | Shipped 2027-01-01 | [spec](superpowers/specs/2027-01-01-feels-on-wheels-body-wheel-colors-design.md), [plan](superpowers/plans/2027-01-01-feels-on-wheels-body-wheel-colors.md) |
 
 ## Ideas
 
@@ -51,7 +52,6 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [Open questions in the feelings wheel](#open-questions-in-the-feelings-wheel) | [The wheels' content](#the-wheels-content) | Idea |
 | [Narrower feelings on the body wheel's card](#narrower-feelings-on-the-body-wheels-card) | The wheels' content | Idea |
 | [An emoji wheel for kids](#an-emoji-wheel-for-kids) | The wheels' content | Idea |
-| [The body wheel's colors](#the-body-wheels-colors) | [How the wheels look](#how-the-wheels-look) | Planned |
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
@@ -97,18 +97,6 @@ Left open when the [opinionated feelings wheel](superpowers/specs/2026-11-26-fee
 
 - Lucas, 2026-12-05, reviewing the [emoji wheel](superpowers/specs/2026-12-03-feels-on-wheels-emoji-wheel-design.md)'s picks: the emoji wheel can't serve adults and kids at once, and trying makes the picks hard to decide. Its emoji follow how teens and adults send them (`src/data/README.md`), so 🥵 is Aroused, though kids send it for being too hot. A kids' switch on the emoji wheel would pick each emoji for "the face you'd make if you felt this way", not "how emoji are used when talking to people", and would likely flip many of them.
 - To decide when designing: where the switch lives, which words a kids' wheel has, and what research backs a kid's reading of a face.
-
-### How the wheels look
-
-#### The body wheel's colors
-
-Design approved 2027-01-01: [spec](superpowers/specs/2027-01-01-feels-on-wheels-body-wheel-colors-design.md).
-
-- Lucas, 2026-12-31: "I really hate the body sensation colors. I think we should figure that back out at some point."
-- Where they come from: each of the eight places has a color of its own, which its sensations share, and each feeling on the rim has its core feeling's color. The places' colors date from [v2](superpowers/specs/2026-11-08-feelings-wheel-v2-body-wheel-design.md) (§5), and [v2.1](superpowers/specs/2026-11-08-feelings-wheel-v2.1-design.md) (§7.2) made them stronger. The [rework](superpowers/specs/2026-11-15-feels-on-wheels-body-wheel-rework-design.md) (§6) and later changes kept nearly all of them.
-- What makes it hard: a place shouldn't read as a feeling, so its color has to look distinct from the six feelings' colors as well as from the other seven places', in light and dark, with white words on it that are still easy to read. That's 14 colors on one wheel.
-- To decide when designing: what's wrong with them now; whether each place needs its own color at all, or the places could share a quieter set and leave the strong colors to the feelings; and how they look beside the [rim](superpowers/specs/2026-12-31-feels-on-wheels-body-wheel-rim-design.md).
-- Changing them means redrawing the body wheel's link previews.
 
 ### URLs, routing and hosting
 

@@ -381,7 +381,7 @@ The body sensations wheel after the [body wheel rework](superpowers/specs/2026-1
 - **Aching chest**: Lonely, Nostalgic, Grief, Hurt
 - **Short of breath**: Overwhelmed, Anxious, Panicked
 - **Hollow feeling**: Lonely, Rejected, Empty
-- **Warm chest**: Love, Content, Grateful, Proud
+- **Warm / full chest**: Love, Content, Grateful, Proud
 - **Heavy heart**: Guilty, Disappointed, Down
 
 ### Stomach
@@ -406,7 +406,7 @@ The body sensations wheel after the [body wheel rework](superpowers/specs/2026-1
 - **Relaxed**: Calm, Relieved, Content
 - **Weak knees**: Scared, Relieved, Squeamish, Aroused
 
-### Urges (on the wheel: "The urge to…")
+### The urge to…
 
 - **Run**: Terrified, Overwhelmed, Threatened
 - **Hide**: Ashamed, Exposed, Mortified

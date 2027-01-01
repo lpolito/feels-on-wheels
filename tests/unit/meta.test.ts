@@ -16,7 +16,7 @@ describe('route meta (§6)', () => {
     expect(m('/body/chest/tight-chest')).toEqual({ title: 'Tight chest · Feels on Wheels', description: 'Tight chest: the feelings it can come with, on the body sensations wheel.' });
     // An urge's label only reads after "The urge to…", so on its own the page is named with its card phrase.
     expect(m('/body/urges/give-up')).toEqual({ title: 'Wanting to give up · Feels on Wheels', description: 'Wanting to give up: the feelings it can come with, on the body sensations wheel.' });
-    expect(m('/body/urges').title).toBe('Urges · Feels on Wheels');
+    expect(m('/body/urges')).toEqual({ title: 'The urge to… · Feels on Wheels', description: 'What you feel pulled to do, and the feelings it can come with.' });
     expect(m('/body/urges/give-up/hopeless').title).toBe('Hopeless · Feels on Wheels');
     expect(m('/body/chest').description).toBe(`${locale.areas['chest']}: what you might notice, and the feelings it can come with.`);
     expect(m('/emoji')).toEqual({ title: 'Emojis · Feels on Wheels', description: locale.titles.wheelDescriptions['emoji'] });

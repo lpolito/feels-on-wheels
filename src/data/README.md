@@ -8,7 +8,7 @@ The rules came out of specs, which record why they were chosen: the [opinionated
 
 - `src/data/wheels/*.json`: the wheels' shapes.
 - `src/data/feelings.json`: each feeling's "You might notice", and its `emoji` on the emoji wheel.
-- In `src/data/locales/*.json`: `feelings`, `sensations`, `sensationPhrases`, `areas`, and `areaWheelLabels`.
+- In `src/data/locales/*.json`: `feelings`, `sensations`, `sensationPhrases`, and `areas`.
 
 ## Both wheels
 
@@ -145,7 +145,7 @@ Someone asking "I have this sensation, or this urge: what could it be?" Use the 
 - An area is a place you could point to, in a body scan's order, head to toe: Head/face, Throat/mouth, Shoulders, Hands, Chest, Stomach, then Whole body. **Urges** comes last: the one area that isn't a place.
 - An area's label is one word, or "A/B" for two neighboring places you'd point at together ("Head/face"). Not a place with a process ("Breath/throat").
 - **Whole body** holds what you feel all over or can't place, and the parts of a body scan with no area of their own, such as the legs (weak knees) and the skin (chills). Every part of a body scan (head, face, throat, shoulders, chest, stomach, arms and hands, legs and feet, skin) is either an area or has its sensations under Whole body.
-- An area can be named differently where its sensations read on from it: on the drawn wheel and in breadcrumbs (`areaWheelLabels`). Urges is "The urge to…" there, so the ring reads "The urge to… Run", and a breadcrumb reads on into the card's title, "The urge to… › Be close". Everywhere else, including its own card and title, link previews, and the screen reader's tree, it's "Urges".
+- Urges is "The urge to…" everywhere people see or hear it, so its sensations read on from it: "The urge to… Run" on the wheel, "The urge to… › Be close" in breadcrumbs. "Urges" is only its address (`/body/urges`) and what the docs call it. Where the name doesn't read in a sentence, write the sentence for it, as its description does (`titles.areaDescriptions`).
 
 ### What counts as a sensation
 
@@ -165,7 +165,7 @@ Someone asking "I have this sensation, or this urge: what could it be?" Use the 
 
 Every sensation has one id and two strings, one for each place it appears:
 
-- **`sensations`:** the wheel's label. Short, and readable with its area: "Racing heart", "Queasy", "Hide". "A / B" works for two ways people describe the same sensation ("Numb / empty"), not for two sensations (warm and full).
+- **`sensations`:** the wheel's label. Short, and readable with its area: "Racing heart", "Queasy", "Hide". "A / B" works for two ways people describe the same sensation ("Numb / empty").
 - **`sensationPhrases`:** how a feeling's card lists it after "You might notice": "A racing heart", "Feeling queasy", "Wanting to hide". The loader refuses any sensation a card lists without one.
 
 Don't reuse one string where the grammar differs; give each context its own.
@@ -189,7 +189,7 @@ Each sensation and urge rests on a source with a note in [docs/reference/](../..
 
 ### Ids
 
-An id follows the wheel's label (`hollow-feeling`, `hide`). A sensation that stays the same and only gets a shorter label keeps its old id: "Lightness" is still `light-body`. A renamed or merged sensation gets an id from its new label. Old addresses aren't forwarded.
+An id follows the wheel's label (`hollow-feeling`, `hide`). A sensation that stays the same and only gets a shorter label keeps its old id: "Warm / full chest" is still `warm-chest`. A renamed or merged sensation gets an id from its new label. Old addresses aren't forwarded.
 
 ### "You might notice"
 

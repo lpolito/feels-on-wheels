@@ -10,7 +10,7 @@ When you add, remove, rename, or reword anything in:
 
 - `wheels/*.json`: a wheel's areas, sensations, and the feelings under them;
 - `feelings.json`: a feeling's "You might notice" or its emoji;
-- `locales/*.json`, in `feelings`, `sensations`, `sensationPhrases`, `areas`, or `areaWheelLabels`.
+- `locales/*.json`, in `feelings`, `sensations`, `sensationPhrases`, or `areas`.
 
 Changing the loader's code (`load.ts`, `types.ts`, `node.ts`), or the app's other text in `locales/*.json` (`ui`, `titles`, `page`, `wheels`), doesn't need them.
 

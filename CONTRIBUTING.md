@@ -15,7 +15,7 @@ Every word the app shows lives in one file per language. English is `src/data/lo
    - `meta`: the language's code and its writing direction (`ltr` or `rtl`);
    - `ui`: buttons, labels and messages;
    - `feelings`: every feeling's label and definition;
-   - `sensations`, `sensationPhrases`, `areas` and `areaWheelLabels`: the body sensations wheel's labels, how a feeling's card lists each sensation, and the areas' names;
+   - `sensations`, `sensationPhrases` and `areas`: the body sensations wheel's labels, how a feeling's card lists each sensation, and the areas' names;
    - `wheels`: each wheel's name and start message;
    - `titles`: the page titles and descriptions for each address;
    - `page`: the page title, description and the About page.

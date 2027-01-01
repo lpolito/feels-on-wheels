@@ -258,7 +258,7 @@ describe('body wheel (v2)', () => {
   });
 
   test('describe reads an urge\'s path', () => {
-    expect(describeSeg(bodyLayout, bodyLayout.byPath.get('urges/run/terrified')!)).toBe('Terrified. In Urges, Run.');
+    expect(describeSeg(bodyLayout, bodyLayout.byPath.get('urges/run/terrified')!)).toBe('Terrified. In The urge to…, Run.');
   });
 
   test('the body tree has 216 treeitems', () => {

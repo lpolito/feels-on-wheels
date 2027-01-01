@@ -23,15 +23,14 @@ export function routeMeta(route: Route, table: RouteTable, locale: Locale): { ti
         return { title: named(f?.label ?? ref.id), description: f?.definition ?? titles.homeDescription };
       }
       if (ref.kind === 'sensation') {
-        // Under an area with its own wheel label ("The urge to…"), a sensation's label only reads after it: alone,
-        // "Give up" would be an order. Its card phrase ("Wanting to give up") reads on its own.
-        const area = route.path?.split('/')[0] ?? '';
-        const names = locale.areaWheelLabels[area] ? locale.sensationPhrases : locale.sensations;
+        // An urge's label only reads after its area's ("The urge to…"): alone, "Give up" would be an order. Its card
+        // phrase ("Wanting to give up") reads on its own.
+        const names = route.path?.startsWith('urges/') ? locale.sensationPhrases : locale.sensations;
         const sensation = names[ref.id] ?? ref.id;
         return { title: named(sensation), description: fill(titles.sensationDescription, { sensation }) };
       }
       const area = locale.areas[ref.id] ?? ref.id;
-      return { title: named(area), description: fill(titles.areaDescription, { area }) };
+      return { title: named(area), description: titles.areaDescriptions[ref.id] ?? fill(titles.areaDescription, { area }) };
     }
   }
 }

@@ -69,7 +69,7 @@ The body sensations wheel starts from what you notice in your body and leads to 
 
 ### How it's built
 
-- **Places you could point to, plus Urges.** The areas run head to toe in a body scan's order (Head/face, Throat/mouth, Shoulders, Hands, Chest, Stomach), then Whole body for what you feel all over. The last area, Urges, holds what you feel pulled to do: run, hide, lash out, numb out. Many people notice the pull before they can name the feeling.
+- **Places you could point to, plus urges.** The areas run head to toe in a body scan's order (Head/face, Throat/mouth, Shoulders, Hands, Chest, Stomach), then Whole body for what you feel all over. The last area, "The urge to…", holds what you feel pulled to do: run, hide, lash out, numb out. Many people notice the pull before they can name the feeling.
 - **A sensation is something you'd notice with your eyes closed and nobody watching.** What others see, like a smile or raised eyebrows, isn't on the wheel.
 - **One sensation, several feelings.** The same body signal can mean different things: a racing heart can be scared or excited, and not feeling much can be content or unmotivated. The wheel offers both readings where they're real. Good feelings are there on the same terms as hard ones: a warm chest or a feeling of lightness can need a word too.
 
@@ -90,6 +90,7 @@ The body sensations wheel starts from what you notice in your body and leads to 
   - anger often covers hurt ([Greenberg](docs/reference/greenberg-emotion-focused-therapy.md)).
 - **Good feelings show up in the body too:**
   - being moved goes with warmth in the chest and tears, and less closely with feeling choked up and chills, in what people from 19 countries described ([Zickfeld and others](docs/reference/zickfeld-kama-muta.md));
+  - some people describe gratitude as warmth and a swelling or fullness in the chest ([Hlava and Elfers](docs/reference/hlava-elfers-gratitude.md));
   - happiness, love, and pride feel light, and sadness feels heavy ([Hartmann and others](docs/reference/hartmann-lightness.md));
   - attraction feels much like nerves, with a faster heart ([Hughes and others](docs/reference/hughes-attraction.md)).
 - **Instruments barely tell good feelings apart.** Heart rate, sweating, and similar signals differ little from one good feeling to the next. So the wheel rests on what people say they feel, which is also what you have to go on, and no sensation proves a feeling. ([Behnke and others](docs/reference/behnke-positive-emotions-body.md))
@@ -98,7 +99,7 @@ The body sensations wheel starts from what you notice in your body and leads to 
 
 ### What isn't research
 
-- **Common speech:** some words rest mainly on common speech for something people feel, such as Butterflies, Buzzing, Sinking feeling, Heavy heart, Aching chest, and Skin crawling. So do some of the feelings under them: Content, Grateful, and Proud under Warm chest ("a full heart"), Dread under Sinking feeling, Uneasy under Skin crawling, and Relieved under Weak knees.
+- **Common speech:** some words rest mainly on common speech for something people feel, such as Butterflies, Buzzing, Sinking feeling, Heavy heart, Aching chest, and Skin crawling. So do some of the feelings under them: Content and Proud under Warm / full chest ("a full heart"), Dread under Sinking feeling, Uneasy under Skin crawling, and Relieved under Weak knees.
 - **Our own reasoning:** some feelings have no source and are there because they make sense to us, or because agents trying out the wheel couldn't find them: Flattered under Hot face, Numb under Foggy head, Grief under Tight throat, Anxious under Clenched teeth, Resentful under Tense shoulders, Trapped and Overwhelmed under Tight chest, Guilty under Queasy, Relieved under Lightness, Overwhelmed under Lash out, and Uncomfortable under Back away.
 - **Lucas's own experience:** a few also rest on Lucas's experience: Heart in throat, Weight on shoulders, Numb / empty, and Nothing much.
 
@@ -106,7 +107,7 @@ What backs each sensation is in the [design spec](docs/superpowers/specs/2026-11
 
 ### How it was decided
 
-- **Lucas set the frame and the rules:** places plus Urges, the eyes-closed test, and every common path on the wheel.
+- **Lucas set the frame and the rules:** places plus urges, the eyes-closed test, and every common path on the wheel.
 - **Claude did the research and drafting:** it found and summarized the research, and drafted the words and what backs each one.
 - **Lucas made every call:** he reviewed every word over several rounds, rewrote and cut freely, and decided each one. AI suggestions that didn't hold up were dropped.
 - **A second, separate AI review** checked each claim against its source. The [notes](docs/reference/README.md) say which sources were read in full and which only through abstracts or summaries.
@@ -278,6 +279,7 @@ Everything Feels on Wheels draws on, whether or not a license asks for credit. E
   - [Hartmann and others](docs/reference/hartmann-lightness.md)
   - [Teigen, Vlemincx, and others](docs/reference/teigen-vlemincx-sighs.md)
   - [Hughes and others](docs/reference/hughes-attraction.md)
+  - [Hlava and Elfers](docs/reference/hlava-elfers-gratitude.md)
   - [Behnke and others](docs/reference/behnke-positive-emotions-body.md)
   - [Studies of stress and a dry mouth](docs/reference/stress-dry-mouth.md)
   - [Goetz and others](docs/reference/goetz-compassion.md)

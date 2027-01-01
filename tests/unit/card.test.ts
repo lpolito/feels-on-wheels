@@ -74,7 +74,10 @@ describe('cardModel', () => {
     }]);
   });
 
-  test('breadcrumbs under Urges read on from "The urge to…", as the wheel does', () => {
+  test('the urges\' area is "The urge to…" on its card and in breadcrumbs, as on the wheel', () => {
+    const own = cardModel(body, feelings, bOpened('urges'), jump);
+    if (own.kind !== 'opened') throw new Error('expected opened');
+    expect(own.title).toBe('The urge to…');
     const crumbs = (path: string) => {
       const m = cardModel(body, feelings, bOpened(path), jump);
       if (m.kind !== 'opened') throw new Error('expected opened');

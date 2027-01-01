@@ -302,15 +302,14 @@ describe('label sizes by ring', () => {
     expect(rec.fills[outer.index]).not.toBe(bodyTable.fill(outer.hue, 0, true));
   });
 
-  test('the drawn wheel says "The urge to…" where its name is "Urges"', () => {
+  test('the drawn wheel says "The urge to…", as everything else does', () => {
     const { canvas, ctx, rec } = fakeCanvas();
     const r = createWheelRenderer(canvas, body, ctx);
     r.setColors(bodyTable, bodyPalette);
     r.resize(1000, 1000, 1);
     r.draw(frame(desk));
     expect(rec.texts).toContain('The urge to…');
-    expect(rec.texts).not.toContain('Urges');
-    expect(nodeLabel({ kind: 'area', id: 'urges' })).toBe('Urges');
+    expect(nodeLabel({ kind: 'area', id: 'urges' })).toBe('The urge to…');
   });
 
   test('labels never disappear: a tiny whole wheel draws every label on both wheels, and labelsByRing adds up', () => {

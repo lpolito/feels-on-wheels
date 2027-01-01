@@ -24,15 +24,17 @@ What shipped differs from the [spec](2026-12-13-feels-on-wheels-body-wheel-good-
 
 ## The words
 
-Three sensations have new labels, from a cold read of the whole wheel that Lucas asked for and agreed with (2026-12-31). The feelings under them are the spec's, and so is the rest of the list:
+Two sensations have new labels, from a cold read of the whole wheel that Lucas asked for and agreed with (2026-12-31). The feelings under them are the spec's, and so is the rest of the list:
 
-- **Warm chest,** not Warm / full chest. Warm and full are two sensations, not two ways to say one, and "full chest" can read as bust size or congestion. Its card phrase is still "Warmth or fullness in your chest", and its id is still `warm-chest`.
 - **Hollow feeling,** not Hollow chest (`hollow-feeling`). "Hollow chest" reads as the shape of a chest more than how one feels right now. The new label matches Sinking feeling.
 - **Short of breath,** not Short breath (`short-of-breath`): the words people use.
 
-Urges read as orders where "The urge to…" wasn't beside them:
+Warm / full chest stays, after a check. "Full" had rested only on idioms, and a [study of gratitude](../../reference/hlava-elfers-gratitude.md) has people describing warmth and fullness in the chest together.
 
-- **Breadcrumbs say "The urge to…",** as the wheel does, so they read on into the card's title: "The urge to… › Be close".
+Urges has one name, and its urges no longer read as orders (Lucas, 2026-12-31):
+
+- **The area is "The urge to…" everywhere people see or hear it,** not only on the wheel: its own card and page title, breadcrumbs ("The urge to… › Be close"), and the screen reader's tree. "Urges" is only its address. `areaWheelLabels`, which held its second name, is gone.
+- **Its description is its own,** "What you feel pulled to do, and the feelings it can come with", and the link previews' alt text puts a word in quotes ("with its "Chest" wedges in front"), since the name didn't read in either.
 - **An urge's page title and description use its card phrase:** "Wanting to give up", not "Give up".
 
 Two things the spec left open:

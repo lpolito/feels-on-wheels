@@ -134,6 +134,18 @@ const RING_SHIFT = [-0.07, -0.035, 0];
 const FADE_GRAY = { light: '#8d8a93', dark: '#3a383e' } as const;
 const FADE = 0.72;
 
+/**
+ * The body wheel's places; a sensation has its place's hue. Their colors are pale, so their words are dark, and they fade
+ * toward the page rather than toward gray (body wheel colors spec §2).
+ */
+export const PLACE_HUES: ReadonlySet<string> = new Set(['head', 'throat', 'shoulders', 'hands', 'chest', 'stomach', 'whole-body', 'urges']);
+const PLACE_INK = '#1c1b1f';
+/** An unpicked place or sensation: how far its fill fades toward the page, its word, and its word with more contrast. */
+const PLACE_FADED = {
+  light: { fade: 0.6, label: '#7c7a81', labelMore: PLACE_INK },
+  dark: { fade: 0.72, label: '#d9d9db', labelMore: WHITE },
+} as const;
+
 export function buildFillTable(
   p: Palette, rings: number, theme: 'light' | 'dark', o: { moreContrast: boolean } = { moreContrast: false },
 ): FillTable {
@@ -147,11 +159,18 @@ export function buildFillTable(
   const fills = new Map<string, string[]>();
   const labels = new Map<string, string[]>();
   for (const [hue, base] of Object.entries(p.hues)) {
-    const fitted = fitWhite(base);
+    const place = PLACE_HUES.has(hue);
+    const fitted = place ? base : fitWhite(base);
     const f: string[] = [];
     const l: string[] = [];
     for (let ring = 0; ring < rings; ring++) {
       const lit = shade(fitted, RING_SHIFT[Math.min(ring, RING_SHIFT.length - 1)]!);
+      if (place) {
+        const faded = PLACE_FADED[theme];
+        f.push(mix(lit, p.bg, faded.fade), lit);
+        l.push(o.moreContrast ? faded.labelMore : faded.label, PLACE_INK);
+        continue;
+      }
       const mixed = mix(lit, FADE_GRAY[theme], FADE);
       // More contrast: faded labels are plain white, so the faded fill is darkened just enough for 4.5:1.
       const faded = o.moreContrast ? fitWhite(mixed, 4.5) : mixed;

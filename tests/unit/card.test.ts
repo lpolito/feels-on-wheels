@@ -383,6 +383,17 @@ describe('<fw-card>', () => {
     expect(toggle.querySelector('.fw-card-chevron')).not.toBeNull();
   });
 
+  test("a place's or sensation's dot is marked as one, and a feeling's isn't, on any wheel (body wheel colors spec §3)", () => {
+    const { el } = mount();
+    const marked = (): boolean => head(el).querySelector('.fw-dot')!.hasAttribute('data-place');
+    for (const [path, place] of [['chest', true], ['chest/racing-heart', true], ['chest/racing-heart/angry', false]] as const) {
+      el.model = cardModel(body, feelings, bOpened(path), jump);
+      expect(marked(), path).toBe(place);
+    }
+    el.model = cardModel(layout, feelings, opened('angry'));
+    expect(marked(), 'angry on the feelings wheel').toBe(false);
+  });
+
   test('selected → opened on the same word keeps the toggle element and sets data-open', () => {
     const { el } = mount();
     el.model = cardModel(layout, feelings, selected('angry/annoyed/irritable'));

@@ -980,12 +980,13 @@ test.describe('v2.1: the card', () => {
 
   const dotAnimations = (page: Page) =>
     page.locator('fw-card .fw-dot').evaluate((el) =>
-      el.getAnimations().map((a) => ({ name: (a as CSSAnimation).animationName, duration: a.effect?.getTiming().duration })));
+      el.getAnimations({ subtree: true }).map((a) => ({ name: (a as CSSAnimation).animationName, duration: a.effect?.getTiming().duration })));
 
   test('the opened dot glows, and is still with reduced motion', async ({ page }) => {
     await open(page, '/happy');
     // Spec v2.2 §4.3: v1.2's halo, on a 2 s cycle.
-    expect(await dotAnimations(page)).toEqual([{ name: 'fw-halo', duration: 2000 }]);
+    // Body wheel colors spec §3: the dot's edge sets it off, on the same beat.
+    expect(await dotAnimations(page)).toEqual([{ name: 'fw-halo', duration: 2000 }, { name: 'fw-edge', duration: 2000 }]);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
     await page.waitForFunction(() => window.__fw !== undefined);

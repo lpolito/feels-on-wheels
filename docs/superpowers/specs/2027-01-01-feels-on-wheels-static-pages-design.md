@@ -1,6 +1,6 @@
 # Static pages instead of the Worker, and About as its own page
 
-Date: 2027-01-01. Status: waiting for Lucas's approval. One pull request, after the one that lets search engines in (PR 58), which doesn't have to wait for it.
+Date: 2027-01-01. Status: approved by Lucas, 2027-01-01. One pull request, after the one that lets search engines in (PR 58), which doesn't have to wait for it.
 
 It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-routing-design.md): the Worker (§5), About as a view inside the app (§3), and "no full reloads between routes", for About only. It also replaces how the [search pages](2027-01-01-feels-on-wheels-search-pages-design.md) get their HTML (§2), but not what the HTML says.
 
@@ -22,6 +22,7 @@ It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-ro
 | No reloads anywhere else | Still true for the wheels and words | Lucas, 2026-11-13 |
 | Asking for About early | Yes, as in the version Lucas tried: once the wheel is up, the page asks for `/about`, so the browser has it before you tap | Lucas's pick; how is Claude's |
 | How long browsers keep files | `/about` for 5 minutes, and the app's scripts and styles for an hour | Claude |
+| About's styles | Inside its page, so asking early brings everything About needs in one request. With a stylesheet of its own, the slow-connection times were 0.46 s in Chromium, 0.53 s in Firefox, and 0.88 s in Safari's engine, against 0.06, 0.12, and 0.47 s | Claude |
 | Extra-slash addresses | One redirect rule for all of them | Claude |
 | Order | After PR 58, as one pull request | Claude |
 
@@ -56,7 +57,7 @@ It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-ro
 
 ### 3. About is its own page
 
-- **It has its own HTML file and styles,** and none of the app's JavaScript. It looks the same.
+- **It has its own HTML file, with its styles inside it,** and none of the app's JavaScript. It looks the same.
 - **The About link is an ordinary link.** The app leaves it to the browser.
 - **The wheel's pages ask for `/about` early,** once the wheel is up, and the browser keeps it for a few minutes. That covers the first couple of seconds of a first visit, before the service worker has saved it. Cloudflare keeping the file close by makes its own part fast, but only asking early hides the trip to a phone on a weak signal.
 - **"Back to the wheel" is the browser's Back** if you came from the wheel. Otherwise it goes to `/`. The heading still links to `/`.
@@ -86,7 +87,7 @@ It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-ro
 - **Pages.** `handle()` in `src/worker/handler.ts` already builds each page. Move that part into `build/`, and drop the request handling. Write the pages after `reservedClash` has read the output folder, or `angry.html` and its folder will look like clashes. `npm run build:test` needs them too.
 - **The 404 page** is `404.html` with the not-found head and no card, and `not_found_handling` is `404-page`. Remove `main` and the `ASSETS` binding from `wrangler.jsonc`: wrangler refuses a binding without a script.
 - **Redirects** are a `_redirects` file with `/about.html /about 301` and `/*/ /:splat 301`. Tried locally with addresses like `//evil.example/`: none left the site. One rule per address would also work, but the limit is 2,000, about four languages' worth.
-- **About** goes back to being a second page for Vite, `about.html`, as before the URL redesign. Its rules move from `app.css` to `about.css`. Check that the wheel's page doesn't gain a stylesheet request from the split.
+- **About** goes back to being a second page for Vite, `about.html`, as before the URL redesign. Its rules move from `app.css` to `about.css`, and the build puts those and the color tokens into the page's `<style>`. That also means a copy a browser kept can't point at a stylesheet that a new deploy has removed. Check that the wheel's page doesn't gain a stylesheet request from the split.
 - **Asking early:** a `fetch('/about')` after the app has started, with the result ignored. It needs two rules in `_headers`, since Cloudflare's default makes browsers check again every time: `max-age=300` for `/about`, and `max-age=3600` for `/assets/*`. An hour, not a year: these rules can also apply to a missing file, and a browser shouldn't remember that for long. Each rule needs a `! Cache-Control` line first, to replace the default.
 - **Going back:** use `history.back()` only when `document.referrer` is this site and `history.length` is over 1. A new tab has the first but not the second.
 - **The `about` route stays** in `src/state/url.ts`, for the sitemap, the titles, and the reserved names. The app's click handler skips it. If the app ever starts at `/about`, it must not reload in a loop.

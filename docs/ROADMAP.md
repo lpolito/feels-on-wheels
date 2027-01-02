@@ -55,8 +55,8 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [An emoji wheel for kids](#an-emoji-wheel-for-kids) | The wheels' content | Idea |
 | [The body wheel's colors](#the-body-wheels-colors) | [How the wheels look](#how-the-wheels-look) | Idea |
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
-| [Static pages instead of the Worker](#static-pages-instead-of-the-worker) | URLs, routing and hosting | Idea |
-| [About's text in every page](#abouts-text-in-every-page) | URLs, routing and hosting | Idea |
+| [Static pages instead of the Worker](#static-pages-instead-of-the-worker) | URLs, routing and hosting | [Design](superpowers/specs/2027-01-01-feels-on-wheels-static-pages-design.md) approved 2027-01-01, [plan](superpowers/plans/2027-01-01-feels-on-wheels-static-pages.md) written |
+| [About's text in every page](#abouts-text-in-every-page) | URLs, routing and hosting | [Design](superpowers/specs/2027-01-01-feels-on-wheels-static-pages-design.md) approved 2027-01-01, with static pages |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
 These are what Lucas asked for. Each idea's brainstorm starts here. The sources named below are described in [reference/](reference/README.md).
@@ -129,7 +129,7 @@ What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheel
 - The build would write one HTML file for each address, and the Worker would go. Visitors and search engines would get the same pages, so it doesn't help search.
 - **For it:** no server code to maintain, and no limit of 100,000 requests a day on Cloudflare's free plan, after which word links fail until midnight UTC.
 - **Against it:** 450 more files in each deploy (about 4 MB, and not downloaded by visitors), and a limit of 20,000 files, which is about 40 languages. Extra-slash addresses (`/angry/`) would redirect with a 307 (temporary), not a 301 (permanent), unless a `_redirects` file says otherwise.
-- **Tried on 2027-01-01** with a throwaway copy and Cloudflare's local server: real addresses opened, and made-up ones got a real 404. Not tested: whether pull request previews build without a Worker.
+- **Tried on 2027-01-01** with a throwaway copy and Cloudflare's local server: real addresses opened, and made-up ones got a real 404. Pull request previews build without a Worker too: two trial branches did, the same day.
 - The new files would have to stay out of the offline save list (`build/sw-plugin.ts`) and the size check.
 
 #### About's text in every page

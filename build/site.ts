@@ -1,8 +1,8 @@
 /**
  * Pure builders for everything the site needs beyond the app (going-public spec §7, §8): each route's head tags,
- * the web manifest, robots.txt, the sitemap and `_headers`. All absolute URLs come from site.config.ts; all text from en.json's
- * `page` and `titles` strings. build/site-plugin.ts wires these into Vite, and the Worker (src/worker) uses headTags
- * for every path with no file (URL redesign spec §5).
+ * the web manifest, robots.txt, the sitemap, `_headers` and `_redirects`. All absolute URLs come from site.config.ts; all text from en.json's
+ * `page` and `titles` strings. build/site-plugin.ts wires these into Vite, and build/pages.ts uses headTags for every
+ * page.
  */
 import type { SiteConfig } from '../site.config';
 import type { Titles } from '../src/data/types.ts';
@@ -192,10 +192,17 @@ export function robotsTxt(site: SiteConfig): string {
 /**
  * Cloudflare's `_headers` file (search pages spec §4): pull requests' preview links tell search engines to skip them.
  * `:preview` stands for one part of a host, so the live site never matches; the same note there would hide all of it.
- * The Worker sends the shell's headers with every page it makes, so this covers those too.
  */
 export function headersFile(site: SiteConfig): string {
   return `https://:preview.${site.previewHost}/*\n  X-Robots-Tag: noindex\n`;
+}
+
+/**
+ * Cloudflare's `_redirects` file (static pages spec §2): one rule for every address with an extra slash, since each rule
+ * counts toward a limit. Cloudflare would redirect both by itself, but only for now (307), not for good (301).
+ */
+export function redirectsFile(): string {
+  return '/about.html /about 301\n/*/ /:splat 301\n';
 }
 
 /** One `<loc>` per path: the site URL plus the path without its leading "/". */

@@ -5,8 +5,12 @@ import type { Plugin } from 'vite';
 
 const SW_ENTRY = 'src/sw/sw.ts';
 const SW_FILE = 'sw.js';
-/** `_headers` is read by Cloudflare and never served, and one missing file fails the whole install. */
-const SKIP = /(^|\/)(\.DS_Store|sw\.js|_headers)$|\.map$|(^|\/)og\//;
+/**
+ * `_headers` and `_redirects` are read by Cloudflare and never served, and one missing file fails the whole install.
+ * Every page but the home page is left out too: the home page opens any address offline, and saving the other 450 would
+ * download them all on a first visit (static pages spec §4).
+ */
+const SKIP = /(^|\/)(\.DS_Store|sw\.js|_headers|_redirects)$|\.map$|(^|\/)og\/|^(?!index\.html$).*\.html$/;
 
 export interface BuiltFile { path: string; content: string | Uint8Array }
 

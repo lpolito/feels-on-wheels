@@ -69,6 +69,11 @@ describe('precache manifest', () => {
     expect(m.files).toEqual(['./', './assets/index-abc.js', './icons/icon.svg']);
   });
 
+  test("the words' pages, the not-found page, and Cloudflare's _redirects change neither the list nor the version: saving every page would download hundreds", () => {
+    const more = ['angry.html', 'happy/cheerful/playful.html', '404.html', '_redirects'].map((path) => ({ path, content: 'x' }));
+    expect(precacheManifest([...files, ...more])).toEqual(precacheManifest(files));
+  });
+
   test('the shell is ./ and no page address is precached: About is part of the shell now', () => {
     const m = precacheManifest(files);
     expect(m.files[0]).toBe('./');

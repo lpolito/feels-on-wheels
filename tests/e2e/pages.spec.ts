@@ -1,6 +1,6 @@
 import { expect, test } from './test';
 
-// URL redesign spec §5, §10: the Worker, as Cloudflare runs it (`wrangler dev`), for first visits and crawlers.
+// Static pages spec §2: what each address answers, as Cloudflare serves the built files (`wrangler dev`).
 
 const titleOf = (html: string): string | undefined => /<title>([^<]*)<\/title>/.exec(html)?.[1];
 
@@ -9,7 +9,9 @@ test.describe('statuses and titles', () => {
     ['/happy/cheerful/playful', 200, 'Playful · Feels on Wheels'],
     ['/body', 200, 'Body sensations · Feels on Wheels'],
     ['/about', 200, 'About Feels on Wheels'],
+    ['/angry?fbclid=1', 200, 'Angry · Feels on Wheels'],
     ['/nope', 404, 'Not found · Feels on Wheels'],
+    ['/Happy', 404, 'Not found · Feels on Wheels'],
   ] as const) {
     test(`${path} is ${status}, titled "${title}"`, async ({ request }) => {
       const res = await request.get(path);
@@ -22,13 +24,23 @@ test.describe('statuses and titles', () => {
   for (const [path, location] of [
     ['/happy/', '/happy'],
     ['/about.html', '/about'],
+    ['/nope/', '/nope'],
   ] as const) {
     test(`${path} redirects to ${location} with a 301`, async ({ request }) => {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status()).toBe(301);
-      expect(new URL(res.headers()['location']!).pathname).toBe(location);
+      // Cloudflare sends the path alone.
+      expect(new URL(res.headers()['location']!, res.url()).pathname).toBe(location);
     });
   }
+
+  test('/404 itself answers 200, and stays out of search', async ({ request }) => {
+    const res = await request.get('/404');
+    expect(res.status()).toBe(200);
+    const html = await res.text();
+    expect(titleOf(html)).toBe('Not found · Feels on Wheels');
+    expect(html).toContain('<meta name="robots" content="noindex">');
+  });
 });
 
 test.describe('with JavaScript off', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { aboutLinks, headersFile, headTags, linkify, renderAbout, robotsTxt, sitemapXml, webManifest, type HeadMeta, type PageStrings } from '../../build/site';
+import { aboutLinks, headersFile, headTags, linkify, redirectsFile, renderAbout, robotsTxt, sitemapXml, webManifest, type HeadMeta, type PageStrings } from '../../build/site';
 import { sitePlugin } from '../../build/site-plugin';
 import { mainPaths, routeTable } from '../../src/state/url';
 import { loadData } from '../../src/data/load';
@@ -134,11 +134,16 @@ describe('generated files', () => {
     expect(robotsTxt(site)).toBe('User-agent: *\nAllow: /\nSitemap: https://lpolito.github.io/feels-on-wheels/sitemap.xml\n');
   });
 
-  test('the build writes the preview rule, and a sitemap of the main addresses only (search pages spec §1, §4)', () => {
+  test('/about.html and an extra slash at the end redirect for good (static pages spec §2)', () => {
+    expect(redirectsFile()).toBe('/about.html /about 301\n/*/ /:splat 301\n');
+  });
+
+  test('the build writes the preview rule, the redirects, and a sitemap of the main addresses only (search pages spec §1, §4)', () => {
     const out = new Map<string, string>();
     const { generateBundle } = sitePlugin() as unknown as { generateBundle(this: { emitFile(f: { fileName: string; source: string }): void }): void };
     generateBundle.call({ emitFile: (f) => out.set(f.fileName, f.source) });
     expect(out.get('_headers')).toBe(headersFile(live));
+    expect(out.get('_redirects')).toBe(redirectsFile());
     expect(out.get('sitemap.xml')).toBe(sitemapXml(live, mainPaths(routeTable(loadData().wheels))));
   });
 

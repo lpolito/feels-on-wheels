@@ -160,11 +160,11 @@ describe('going public (spec 2026-11-09)', () => {
     }
   });
 
-  test("wrangler serves dist/ with Cloudflare's default HTML handling, and the Worker only for paths with no file (URL redesign spec §5)", () => {
+  test("wrangler serves dist/ with Cloudflare's default HTML handling, 404.html for an address with no file, and runs no code (static pages spec §2)", () => {
     const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, '')) as Record<string, unknown>;
     expect(config['name']).toBe('feels-on-wheels');
-    expect(config['main']).toBe('./src/worker/worker.ts');
-    expect(config['assets']).toEqual({ directory: './dist/', binding: 'ASSETS', html_handling: 'auto-trailing-slash', not_found_handling: 'none' });
+    expect(config['main']).toBeUndefined();
+    expect(config['assets']).toEqual({ directory: './dist/', html_handling: 'auto-trailing-slash', not_found_handling: '404-page' });
   });
 
   test('wrangler has a previews block, which Workers Builds needs for pull request previews (`wrangler preview`)', () => {

@@ -138,9 +138,9 @@ describe('going public (spec 2026-11-09)', () => {
     expect(lock.packages['']?.name).toBe(pkg.name);
   });
 
-  test('the site lives at feelsonwheels.app and is not indexed yet', () => {
+  test('the site lives at feelsonwheels.app, and search engines may list it', () => {
     expect(site.url).toBe('https://feelsonwheels.app/');
-    expect(site.indexable).toBe(false);
+    expect(site.indexable).toBe(true);
   });
 
   // A rule on the live address would hide the whole site from search, so this reads the real file as Cloudflare does:

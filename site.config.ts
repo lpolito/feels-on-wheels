@@ -7,7 +7,7 @@ export interface SiteConfig {
   url: string;
   /** Pull requests' preview links are at `<name>.` this host; they never show up in search (`_headers`). */
   previewHost: string;
-  /** false until launch: pages say noindex. */
+  /** Whether search engines may list the site. false makes every page say noindex. */
   indexable: boolean;
   repo: string;
   author: { name: string; url: string };
@@ -16,7 +16,7 @@ export interface SiteConfig {
 export const site: SiteConfig = {
   url: 'https://feelsonwheels.app/',
   previewHost: 'dev.feelsonwheels.app',
-  indexable: false,
+  indexable: true,
   repo: 'https://github.com/lpolito/feels-on-wheels',
   author: { name: 'Lucas Polito', url: 'https://lucaspolito.dev/' },
 };

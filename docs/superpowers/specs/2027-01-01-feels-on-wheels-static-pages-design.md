@@ -1,6 +1,6 @@
 # Static pages instead of the Worker, and About as its own page
 
-Date: 2027-01-01. Status: approved by Lucas, 2027-01-01. One pull request, after the one that lets search engines in (PR 58), which doesn't have to wait for it.
+Date: 2027-01-01. Status: approved by Lucas, 2027-01-01. One pull request, in the stack just before the one that lets search engines in (PR 58).
 
 It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-routing-design.md): the Worker (§5), About as a view inside the app (§3), and "no full reloads between routes", for About only. It also replaces how the [search pages](2027-01-01-feels-on-wheels-search-pages-design.md) get their HTML (§2), but not what the HTML says.
 
@@ -23,7 +23,7 @@ It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-ro
 | Asking for About early | No. The version Lucas tried did, but it only helps in the first seconds of a first visit, and keeping `/about` in the browser for 5 minutes "feels like it's adding more problems" | Lucas, 2027-01-01 |
 | About's styles | Inside its page, so About opens with one request instead of two in a row | Claude |
 | Extra-slash addresses | One redirect rule for all of them | Claude |
-| Order | After PR 58, as one pull request | Claude |
+| Order | One pull request, between PR 57 and PR 58, so search engines aren't let in until it's merged | Lucas, 2027-01-01 |
 
 ## Approaches
 

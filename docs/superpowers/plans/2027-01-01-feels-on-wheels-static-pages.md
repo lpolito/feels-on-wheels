@@ -12,8 +12,8 @@
 
 ## Global Constraints
 
-- Build on `claude/elastic-dijkstra-ab2e7c`, which starts from PR 57's code. Don't change, rebase, or push the branches of PRs 56, 57, and 58, and don't run `gh stack`.
-- Push only when Lucas has said so. Open the pull request after PR 58 has merged and this branch is rebased onto `main`. Never push to `main`.
+- Build on `claude/elastic-dijkstra-ab2e7c`, which starts from PR 57's code. Don't change the branches of PRs 56 and 57.
+- Lucas asked for this pull request in the stack, between PR 57 and PR 58. The main session does that part, so only one session moves those branches. This one pushes only its own branch. PR 58 stays a draft. Never push to `main`.
 - No AI attribution in commits or the pull request. No `screenshots` label, and no Chromatic run.
 - No new wording in the app, no new look for About, no changes to the wheels, and no redrawn `public/og/` images.
 - No code in the app or the build that exists only for tests.
@@ -114,6 +114,6 @@ About stays as it is today in this task, so each new file can be compared with t
 - [ ] **Step 3: Full run,** at the same time: `npm test`; `npm run build && npm run size`; `npx playwright test tests/e2e`. All pass.
 - [ ] **Step 4: By hand,** in the built-in browser with the keyboard only: wheel, About, "Back to the wheel", the heading, and a made-up address.
 - [ ] **Step 5:** Commit: "Docs: static pages, and About as its own page".
-- [ ] **Step 6: Push the branch, if Lucas has said so,** and give him the preview link. Check there: each row of the spec's §2, `X-Robots-Tag: noindex` at both preview addresses, and About and back in Chromium and Safari's engine. A tool like curl gets a bare "Not found" for a made-up address on a preview, so check that row in a browser.
-- [ ] **Step 7: After PR 58 merges,** run `git fetch && git rebase --onto origin/main 54b8906`, run Step 3 again, push, and open the pull request. "What and why" says what was checked, and that a screen reader and a real phone weren't.
+- [ ] **Step 6: Push this branch and check the preview link:** each row of the spec's §2, `X-Robots-Tag: noindex` at both preview addresses, and About and back in Chromium and Safari's engine. A tool like curl gets a bare "Not found" for a made-up address on a preview, so check that row in a browser.
+- [ ] **Step 7: Hand over to the main session,** which puts the branch in the stack and opens the pull request. Tell it: PR 58 changes `tests/unit/worker.test.ts`, which is now `pages.test.ts`, so its change moves there, and `npm test` must pass on PR 58's branch. "What and why" says what was checked, and that a screen reader and a real phone weren't.
 - [ ] **Step 8: After Lucas merges,** check §2's rows on the live site, and that `/` and `/angry` send no `X-Robots-Tag`. If a word's page fails there, tell Lucas at once: reverting the pull request brings the Worker back.

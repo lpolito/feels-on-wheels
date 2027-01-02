@@ -87,6 +87,15 @@ describe('real paths', () => {
     expect(html).not.toContain('fbclid');
   });
 
+  test("a feeling on another wheel: the feelings wheel's address is canonical, without the query, and its preview is its own (search pages spec §1)", async () => {
+    const { res, html } = await get('/emoji/angry?fbclid=1');
+    expect(res.status).toBe(200);
+    expect(canonicalOf(html)).toBe(`${site.url}angry`);
+    expect(metaOf(html, 'property', 'og:url')).toBe(`${site.url}emoji/angry`);
+    expect(metaOf(html, 'property', 'og:image')).toBe(`${site.url}og/emoji-angry.png`);
+    expect(html).not.toContain('fbclid');
+  });
+
   test('About: the About view and its title', async () => {
     const { res, html } = await get('/about');
     expect(res.status).toBe(200);

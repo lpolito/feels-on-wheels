@@ -33,6 +33,8 @@ export interface HeadMeta {
   description: string;
   /** The route's path without its leading "/": '' for the wheel at rest, 'happy/playful', 'about'. */
   path: string;
+  /** The address search engines should show for this page, written like `path` (search pages spec §1). Often the same. */
+  canonical: string;
   /** The WebApplication JSON-LD: on `/` only. */
   jsonLd: boolean;
   /** noindex whatever site.indexable says (not found). */
@@ -65,17 +67,17 @@ function jsonLd(site: SiteConfig, strings: PageStrings): string {
 
 export function headTags(meta: HeadMeta, site: SiteConfig, strings: PageStrings): string {
   const { title, description } = meta;
-  const url = site.url + meta.path;
   const tags = [
     `<title>${escapeHtml(title)}</title>`,
     tag('name', 'description', description),
-    `<link rel="canonical" href="${escapeHtml(url)}">`,
+    `<link rel="canonical" href="${escapeHtml(site.url + meta.canonical)}">`,
     ...(site.indexable && !meta.noindex ? [] : [tag('name', 'robots', 'noindex')]),
     tag('property', 'og:type', 'website'),
     tag('property', 'og:site_name', strings.name),
     tag('property', 'og:title', title),
     tag('property', 'og:description', description),
-    tag('property', 'og:url', url),
+    // The page's own address, not the canonical: sharing sites file a link under it, and a shared emoji keeps its preview.
+    tag('property', 'og:url', site.url + meta.path),
     tag('property', 'og:locale', 'en_US'),
     tag('property', 'og:image', `${site.url}${meta.image.path}`),
     tag('property', 'og:image:width', OG_SIZE.width),

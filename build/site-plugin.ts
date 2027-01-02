@@ -4,12 +4,12 @@ import type { Plugin } from 'vite';
 import { site } from '../site.config.ts';
 import { loadData } from '../src/data/load.ts';
 import { ogImage } from '../src/og.ts';
-import { allPaths, reservedClash, routeTable, type RouteTable } from '../src/state/url.ts';
+import { mainPaths, reservedClash, routeTable, type RouteTable } from '../src/state/url.ts';
 import { aboutLinks, headTags, linkify, renderAbout, robotsTxt, sitemapXml, webManifest, type HeadMeta, type PageStrings } from './site.ts';
 
 /** The shell's own head is `/`'s (URL redesign spec §5): the Worker swaps it for every other route's. */
 const shellHead = (s: PageStrings, table: RouteTable): HeadMeta => ({
-  title: s.titles.home, description: s.titles.homeDescription, path: '', jsonLd: true, noindex: false,
+  title: s.titles.home, description: s.titles.homeDescription, path: '', canonical: '', jsonLd: true, noindex: false,
   image: ogImage({ kind: 'wheel', wheel: table.first, path: null }, table, loadData().locale, s.imageAlt),
 });
 
@@ -51,7 +51,7 @@ export function sitePlugin(): Plugin {
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest() });
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt(site) });
-      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(site, allPaths(table())) });
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(site, mainPaths(table())) });
     },
     writeBundle() {
       const locales = readdirSync(join(root, 'src/data/locales')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));

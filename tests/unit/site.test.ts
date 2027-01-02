@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { aboutLinks, headTags, linkify, renderAbout, robotsTxt, sitemapXml, webManifest, type HeadMeta, type PageStrings } from '../../build/site';
-import { routeTable, allPaths } from '../../src/state/url';
+import { mainPaths, routeTable } from '../../src/state/url';
 import { loadData } from '../../src/data/load';
 import en from '../../src/data/locales/en.json';
 import type { SiteConfig } from '../../site.config';
@@ -21,8 +21,8 @@ const strings: PageStrings = {
   about: { heading: 'Feels on Wheels', summary: 's', back: 'Back', newTab: '(opens in a new tab)', sections: [] },
 };
 
-const home: HeadMeta = { title: strings.titles.home, description: strings.titles.homeDescription, path: '', jsonLd: true, noindex: false, image: { path: 'og/core-happy.png', alt: 'The wheel.' } };
-const about: HeadMeta = { title: strings.titles.about, description: strings.titles.aboutDescription, path: 'about', jsonLd: false, noindex: false, image: { path: 'og/core-happy.png', alt: 'The wheel.' } };
+const home: HeadMeta = { title: strings.titles.home, description: strings.titles.homeDescription, path: '', canonical: '', jsonLd: true, noindex: false, image: { path: 'og/core-happy.png', alt: 'The wheel.' } };
+const about: HeadMeta = { title: strings.titles.about, description: strings.titles.aboutDescription, path: 'about', canonical: 'about', jsonLd: false, noindex: false, image: { path: 'og/core-happy.png', alt: 'The wheel.' } };
 
 const jsonLd = (html: string): Record<string, unknown> => {
   const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
@@ -83,13 +83,19 @@ describe('head tags', () => {
   });
 
   test('a route\'s path makes its canonical and og:url, and its title and description are used as given', () => {
-    const h = headTags({ title: 'Playful · Feels on Wheels', description: 'Fun & light.', path: 'happy/cheerful/playful', jsonLd: false, noindex: false, image: { path: 'og/core-happy.png', alt: 'x' } }, site, strings);
+    const h = headTags({ title: 'Playful · Feels on Wheels', description: 'Fun & light.', path: 'happy/cheerful/playful', canonical: 'happy/cheerful/playful', jsonLd: false, noindex: false, image: { path: 'og/core-happy.png', alt: 'x' } }, site, strings);
     expect(h).toContain('<link rel="canonical" href="https://lpolito.github.io/feels-on-wheels/happy/cheerful/playful">');
     expect(h).toContain('<meta property="og:url" content="https://lpolito.github.io/feels-on-wheels/happy/cheerful/playful">');
     expect(h).toContain('<title>Playful · Feels on Wheels</title>');
     expect(h).toContain('<meta property="og:title" content="Playful · Feels on Wheels">');
     expect(h).toContain('<meta name="description" content="Fun &amp; light.">');
     expect(h).not.toContain('application/ld+json');
+  });
+
+  test("a page with another main address names it as canonical, and og:url stays its own, so a shared link keeps its preview (search pages spec §1)", () => {
+    const h = headTags({ ...home, path: 'emoji/angry', canonical: 'angry', jsonLd: false }, site, strings);
+    expect(h).toContain('<link rel="canonical" href="https://lpolito.github.io/feels-on-wheels/angry">');
+    expect(h).toContain('<meta property="og:url" content="https://lpolito.github.io/feels-on-wheels/emoji/angry">');
   });
 
   test('the wheel page describes itself as a free web app by Lucas Polito', () => {
@@ -127,7 +133,7 @@ describe('generated files', () => {
   });
 
   test('the sitemap has one entry per path', () => {
-    const paths = allPaths(routeTable(loadData().wheels));
+    const paths = mainPaths(routeTable(loadData().wheels));
     const locs = [...sitemapXml(site, paths).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
     expect(locs).toHaveLength(paths.length);
     expect(new Set(locs).size).toBe(locs.length);

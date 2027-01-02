@@ -519,10 +519,32 @@ function mount(next: Layout, initial: State, intro: boolean): void {
   if (TEST) live.push(new WeakRef(layout), new WeakRef(store));}
 
 // ── Routes (URL redesign spec §2, §3) ────────────────────────────────────
-const aboutHeading = $<HTMLElement>('#about h1');
-const backLink = $<HTMLAnchorElement>('#about .about-back a');
+let aboutHeading = $<HTMLElement>('#about h1');
+let backLink = $<HTMLAnchorElement>('#about .about-back a');
 /** About rework: the heading links home like a site title, so it starts fresh (Start over's clear), not a Back. */
-const homeLink = $<HTMLAnchorElement>('#about .about-home');
+let homeLink = $<HTMLAnchorElement>('#about .about-home');
+// TRIAL: About's text comes from /about, asked for once the app has started, and waited for if it's opened sooner.
+let aboutReady = !$<HTMLElement>('#about').hasAttribute('data-stub');
+let aboutLoad: Promise<void> | null = null;
+let aboutMain: HTMLElement | null = null;
+function placeAbout(): void {
+  if (!aboutMain) return;
+  $('#about').replaceWith(aboutMain);
+  aboutHeading = $<HTMLElement>('#about h1');
+  backLink = $<HTMLAnchorElement>('#about .about-back a');
+  homeLink = $<HTMLAnchorElement>('#about .about-home');
+  aboutMain = null;
+}
+function loadAbout(): Promise<void> {
+  return (aboutLoad ??= fetch('/about').then(async (r) => {
+    if (!r.ok) throw new Error(String(r.status));
+    const main = new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('#about');
+    if (!main) throw new Error('no About');
+    // Kept out of the page until About is opened, so search engines that run the app don't find it on every page.
+    aboutMain = document.adoptNode(main) as HTMLElement;
+    aboutReady = true;
+  }).catch((e: unknown) => { aboutLoad = null; throw e; }));
+}
 /** About's history entry says it was opened from inside the app, so "Back to the wheel" can be a Back (spec §3). */
 const IN_APP = { fwInApp: true };
 /** The control that opened About; it gets focus back when About closes (WCAG 2.4.3). */
@@ -533,6 +555,7 @@ let opener: HTMLElement | null = null;
  * points at it. Focus goes to the heading unless this is the first load.
  */
 function showAbout(how: 'push' | 'replace' | 'none', from?: Element): void {
+  placeAbout();
   const firstLoad = layout === undefined;
   // Wheel and card spec §2: About is navigating, so the pill goes.
   backTo = null;
@@ -570,7 +593,8 @@ function showAbout(how: 'push' | 'replace' | 'none', from?: Element): void {
  */
 function applyRoute(route: Route, how: 'push' | 'replace' | 'none', link?: { path: string; from: Element }, entry?: unknown): void {
   if (route.kind === 'about') {
-    showAbout(how, link?.from);
+    if (aboutReady) showAbout(how, link?.from);
+    else loadAbout().then(() => showAbout(how, link?.from), () => location.assign('/about'));
     return;
   }
   const firstLoad = layout === undefined;
@@ -744,6 +768,7 @@ aimWatch.observe(float);
 
 // ── First load ───────────────────────────────────────────────────────────
 applyRoute(parsePath(table, location.pathname).route, 'none');
+if (!aboutReady && !new URLSearchParams(location.search).has('nopreload')) loadAbout().catch(() => {});
 
 // ── Offline support (spec §6.5) ─────────────────────────────────────────
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

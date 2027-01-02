@@ -20,9 +20,8 @@ It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-ro
 | Static pages | Yes, in place of the Worker | Lucas, 2027-01-01 |
 | How About opens | As an ordinary page load. After trying both: "I didn't see any difference. I say let's go for the more simple version" | Lucas, 2027-01-01 |
 | No reloads anywhere else | Still true for the wheels and words | Lucas, 2026-11-13 |
-| Asking for About early | Yes, as in the version Lucas tried: once the wheel is up, the page asks for `/about`, so the browser has it before you tap | Lucas's pick; how is Claude's |
-| How long browsers keep files | `/about` for 5 minutes, and the app's scripts and styles for an hour | Claude |
-| About's styles | Inside its page, so asking early brings everything About needs in one request. With a stylesheet of its own, the slow-connection times were 0.46 s in Chromium, 0.53 s in Firefox, and 0.88 s in Safari's engine, against 0.06, 0.12, and 0.47 s | Claude |
+| Asking for About early | No. The version Lucas tried did, but it only helps in the first seconds of a first visit, and keeping `/about` in the browser for 5 minutes "feels like it's adding more problems" | Lucas, 2027-01-01 |
+| About's styles | Inside its page, so About opens with one request instead of two in a row | Claude |
 | Extra-slash addresses | One redirect rule for all of them | Claude |
 | Order | After PR 58, as one pull request | Claude |
 
@@ -59,7 +58,6 @@ It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-ro
 
 - **It has its own HTML file, with its styles inside it,** and none of the app's JavaScript. It looks the same.
 - **The About link is an ordinary link.** The app leaves it to the browser.
-- **The wheel's pages ask for `/about` early,** once the wheel is up, and the browser keeps it for a few minutes. That covers the first couple of seconds of a first visit, before the service worker has saved it. Cloudflare keeping the file close by makes its own part fast, but only asking early hides the trip to a phone on a weak signal.
 - **"Back to the wheel" is the browser's Back** if you came from the wheel. Otherwise it goes to `/`. The heading still links to `/`.
 - **The theme you chose applies before the page shows,** and the browser's own bar matches it. The app sets that bar's color today, so About needs to do it itself.
 - **The code for About as a view goes away:** hiding the wheel, restoring it, and moving focus between them.
@@ -71,7 +69,7 @@ It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-ro
 
 ## What people may notice
 
-- **Opening About within about 2 seconds of a first visit, on a slow connection,** can still take about a second. Asking early shortened that in Chromium and Firefox, but Safari's engine downloaded About again. Once the service worker has it, it takes about a tenth of a second in all three.
+- **Opening About within about 2 seconds of a first visit** waits for one request: under 0.1 s on a normal connection, and about 0.4 s on a slow one (every request 0.4 s late), in all three engines. Once the service worker has saved About, it takes about a tenth of a second however slow the connection is.
 - **Going back to the wheel:** browsers often bring a page back just as it was. When one doesn't, the same wheel starts again, with its opening animation. The test browsers never kept it, so how often real ones do isn't known.
 - **With a screen reader,** About is announced as a new page and read from the top, as on any website. Today, focus jumps to its heading. On the way back, focus may not return to the About link.
 - **"Back to the wheel" opened in a new tab** always goes to the feelings wheel. Today it goes to the wheel you were on.
@@ -88,7 +86,6 @@ It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-ro
 - **The 404 page** is `404.html` with the not-found head and no card, and `not_found_handling` is `404-page`. Remove `main` and the `ASSETS` binding from `wrangler.jsonc`: wrangler refuses a binding without a script.
 - **Redirects** are a `_redirects` file with `/about.html /about 301` and `/*/ /:splat 301`. Tried locally with addresses like `//evil.example/`: none left the site. One rule per address would also work, but the limit is 2,000, about four languages' worth.
 - **About** goes back to being a second page for Vite, `about.html`, as before the URL redesign. Its rules move from `app.css` to `about.css`, and the build puts those and the color tokens into the page's `<style>`. That also means a copy a browser kept can't point at a stylesheet that a new deploy has removed. Check that the wheel's page doesn't gain a stylesheet request from the split.
-- **Asking early:** a `fetch('/about')` after the app has started, with the result ignored. It needs two rules in `_headers`, since Cloudflare's default makes browsers check again every time: `max-age=300` for `/about`, and `max-age=3600` for `/assets/*`. An hour, not a year: these rules can also apply to a missing file, and a browser shouldn't remember that for long. Each rule needs a `! Cache-Control` line first, to replace the default.
 - **Going back:** use `history.back()` only when `document.referrer` is this site and `history.length` is over 1. A new tab has the first but not the second.
 - **The `about` route stays** in `src/state/url.ts`, for the sitemap, the titles, and the reserved names. The app's click handler skips it. If the app ever starts at `/about`, it must not reload in a loop.
 - **The service worker** already tries a page's own address before the home page, so it only needs `./about` in its list. Skip every other HTML file, `_redirects`, and `_headers`.
@@ -102,7 +99,7 @@ It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-ro
 
 - **Once, before the Worker is deleted:** each new page is compared with what the Worker sends for the same address. Only About's text, and what showed or hid it, may differ.
 - **Unit tests:** there's a page for every address in the route table, and no others; each has the title, main address, and card that its address calls for; About's words are only in `about.html`; only the home page and About are saved for offline. The Worker's tests move to the pages where they still apply, and the rest go.
-- **Browser tests, in all five browsers:** the answers in §2; About from the wheel and back, from the keyboard, opened directly, in a new tab, with each theme, with JavaScript off, and offline; and axe on About. In Chromium, with the service worker off, opening About after the early request doesn't ask the server for it again.
+- **Browser tests, in all five browsers:** the answers in §2; About from the wheel and back, from the keyboard, opened directly, in a new tab, with each theme, with JavaScript off, and offline; and axe on About.
 - **Tests that go:** the ones that check About opens without a reload, or moves focus. "No reloads" between words and wheels stays tested.
 - **On the pull request's preview:** the answers in §2, and both preview addresses still kept out of search.
 - **After merging:** the same on the live site, and that it isn't kept out of search.

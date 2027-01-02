@@ -4,7 +4,7 @@
 
 **Goal:** The build writes an HTML file for every address, the Cloudflare Worker goes away, and About becomes an ordinary page with none of the app in it.
 
-**Architecture:** The Worker's page-building code moves into `build/pages.ts`, and the site plugin uses it to write one file per address after Vite has built the home page. Cloudflare serves those files itself, with a `_redirects` file and a `404.html`. About becomes a second Vite page, `about.html`, with its styles and two short scripts inside it. The app drops its About view and asks for `/about` once it has started.
+**Architecture:** The Worker's page-building code moves into `build/pages.ts`, and the site plugin uses it to write one file per address after Vite has built the home page. Cloudflare serves those files itself, with a `_redirects` file and a `404.html`. About becomes a second Vite page, `about.html`, with its styles and two short scripts inside it. The app drops its About view.
 
 **Tech Stack:** TypeScript, Vite, Cloudflare Workers static assets, Vitest, Playwright.
 
@@ -20,11 +20,11 @@
 - Size limits: app code 30 KB, first load 60 KB, compressed.
 - US spelling, Oxford commas. Files in `tests/e2e/` import from `./test`.
 - `_redirects` is exactly `/about.html /about 301` and `/*/ /:splat 301`.
-- Browsers keep `/about` for `max-age=300`, and `/assets/*` for `max-age=3600`. Each rule starts with `! Cache-Control`.
+- No early request for `/about`, and no `Cache-Control` rules: `_headers` keeps only the preview rule.
 
 ## Review Focus
 
-- A deploy soon after a visit: the browser may still hold the old `/about`, and the new offline copy must not be made from it. Task 3, Step 1.
+- Opening `/Angry` or another address with the wrong capitals must be not found, even where the disk ignores capitals. Task 1, Step 3.
 - History left by today's app: About refreshed, then Back, must show the wheel, and the wheel refreshed, then Forward, must show About. Without a fix, all three test browsers kept showing About at the wheel's address. Task 2, Steps 1 and 2.
 - The app starting at `/about`, which shouldn't happen, must show the wheel, and not reload forever. Task 2, Step 2.
 - "Back to the wheel" opened in a new tab must open the wheel there, and leave this tab alone. Task 2, Step 1.
@@ -100,23 +100,7 @@ About stays as it is today in this task, so each new file can be compared with t
 - [ ] **Step 8:** Run at the same time: `npm test`; `npm run size`; `npx playwright test tests/e2e`. All pass. App code is smaller than 26.4 KB.
 - [ ] **Step 9:** Commit: "About is its own page, with none of the app in it".
 
-### Task 3: Ask for About early
-
-**Files:** Modify `src/main.ts`, `build/site.ts` (`headersFile`), `src/sw/strategy.ts`, `src/sw/sw.ts`. Tests: `tests/e2e/about.spec.ts`, `pages.spec.ts`, `tests/unit/content.test.ts`, `sw.test.ts`.
-
-**Interfaces, produces:** `precacheResponse(url: string, fetcher: (url: string, init: RequestInit) => Promise<Response>)`, which passes `{ cache: 'no-cache' }`, so the browser checks with the server before using a copy it kept.
-
-- [ ] **Step 1: Failing tests**
-  - `sw.test.ts`: `precacheResponse` calls its fetcher with `('https://x/about', { cache: 'no-cache' })`.
-  - `content.test.ts`: in `headersFile(site)`, the one rule with `X-Robots-Tag` is the preview rule, and it still never matches the live site. The other rules are exactly `/about` and `/assets/*`, with only the two `Cache-Control` lines each.
-  - `pages.spec.ts`: `/about` answers `cache-control: public, max-age=300`, a file in `/assets/` answers `public, max-age=3600`, and `/angry` still answers `public, max-age=0, must-revalidate`.
-  - `about.spec.ts`, Chromium only, with `test.use({ serviceWorkers: 'block' })`: open `/`, wait for the `/about` response to finish, then tap the About link. On About, `performance.getEntriesByType('navigation')[0].transferSize` is 0. (Tried on 2027-01-01: 0 in Chromium and Firefox. Safari's engine downloads it again.)
-- [ ] **Step 2:** Run those unit files, and `npx playwright test tests/e2e/about.spec.ts tests/e2e/pages.spec.ts --project=chromium`. The new tests fail.
-- [ ] **Step 3:** Implement. At the end of `main.ts`'s first load: `fetch('/about')`, read to the end so the browser keeps all of it, with errors ignored.
-- [ ] **Step 4:** Run `npm test` and the same two browser files in all five projects at the same time. All pass.
-- [ ] **Step 5:** Commit: "Ask for About once the wheel is up, so it's there before you tap".
-
-### Task 4: Docs, and the last checks
+### Task 3: Docs, and the last checks
 
 **Files:** Modify `AGENTS.md`, `README.md`, `SECURITY.md`, `ACCESSIBILITY.md`, `docs/ROADMAP.md`, and comments in `src/main.ts`, `src/ui/card-model.ts`, `build/site.ts`, `build/site-plugin.ts`, and `src/sw/`. Create the spec's `-changes.md`.
 
@@ -125,7 +109,7 @@ About stays as it is today in this task, so each new file can be compared with t
   - `README.md` and `SECURITY.md`: no Worker. Update README's "about 46 KB" from `npm run size`.
   - `ACCESSIBILITY.md`, known limitations: "**Going back from About may start at the top of the wheel's page,** not on the About link, when your browser loads the page again instead of bringing it back as it was."
   - `docs/ROADMAP.md`: both ideas and their table rows go, a Shipped row links the spec, this plan, and the changes file, and links to the removed headings are repointed. The not-found link preview issue says Cloudflare sends `404.html` with a 404, and that answering 200 for some addresses would need a Worker again.
-  - `2027-01-01-feels-on-wheels-static-pages-changes.md`: what differs from the spec. Two are known now: offline saves check with the server first, and history left by the old app is handled.
+  - `2027-01-01-feels-on-wheels-static-pages-changes.md`: what differs from the spec. One is known now: history left by the old app is handled.
 - [ ] **Step 2:** `git grep -nE "\bWorker\b|data-route|About view"` outside `docs/superpowers/` finds only Cloudflare's product name, service workers, and history in the roadmap.
 - [ ] **Step 3: Full run,** at the same time: `npm test`; `npm run build && npm run size`; `npx playwright test tests/e2e`. All pass.
 - [ ] **Step 4: By hand,** in the built-in browser with the keyboard only: wheel, About, "Back to the wheel", the heading, and a made-up address.

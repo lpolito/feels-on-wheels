@@ -64,6 +64,11 @@ describe('precache manifest', () => {
     expect(m.files).toEqual(['./', './assets/index-abc.js', './icons/icon.svg']);
   });
 
+  test("Cloudflare's _headers is left out of the precache: it's never served, and one missing file fails the whole install", () => {
+    const m = precacheManifest([...files, { path: '_headers', content: 'x' }]);
+    expect(m.files).toEqual(['./', './assets/index-abc.js', './icons/icon.svg']);
+  });
+
   test('the shell is ./ and no page address is precached: About is part of the shell now', () => {
     const m = precacheManifest(files);
     expect(m.files[0]).toBe('./');

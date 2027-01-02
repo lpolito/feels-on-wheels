@@ -5,7 +5,8 @@ import type { Plugin } from 'vite';
 
 const SW_ENTRY = 'src/sw/sw.ts';
 const SW_FILE = 'sw.js';
-const SKIP = /(^|\/)(\.DS_Store|sw\.js)$|\.map$|(^|\/)og\//;
+/** `_headers` is read by Cloudflare and never served, and one missing file fails the whole install. */
+const SKIP = /(^|\/)(\.DS_Store|sw\.js|_headers)$|\.map$|(^|\/)og\//;
 
 export interface BuiltFile { path: string; content: string | Uint8Array }
 

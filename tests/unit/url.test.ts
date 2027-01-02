@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { loadData } from '../../src/data/load';
-import { buildLayout } from '../../src/model/layout';
-import { allPaths, formatRoute, parsePath, pathOf, reservedClash, routeTable, stateFor, WORD_MAX, type Route } from '../../src/state/url';
+import { buildLayout, homes } from '../../src/model/layout';
+import { allPaths, formatRoute, mainPaths, mainRoute, parsePath, pathOf, reservedClash, routeTable, stateFor, WORD_MAX, type Route } from '../../src/state/url';
 
 const { wheel, wheels } = loadData();
 const table = routeTable(wheels);
@@ -69,5 +69,41 @@ describe('paths', () => {
     expect(pathOf(l, s)).toBe('angry/annoyed/irritable');
     expect(pathOf(l, { ...s, opened: false })).toBeNull();
     expect(stateFor(l, 'angry/nope')).toBeNull();
+  });
+});
+
+describe('main addresses (search pages spec §1)', () => {
+  type Real = Exclude<Route, { kind: 'notFound' }>;
+  const main = (p: string): string => formatRoute(table, mainRoute(table, parsePath(table, p).route as Real));
+
+  test.each([
+    ['/emoji/angry', '/angry'],
+    ['/body/chest/racing-heart/angry', '/angry'],
+    ['/sad/hurt/betrayed', '/angry/resentful/betrayed'],
+    ['/bad/numb/empty', '/sad/grief/empty'],
+  ])("%s is a feeling whose main address is %s", (path, expected) => {
+    expect(main(path)).toBe(expected);
+  });
+
+  test.each(['/', '/about', '/body', '/emoji', '/body/chest', '/body/chest/tight-chest', '/angry/disgusted', '/bad/physically-disgusted'])(
+    '%s is its own main address', (path) => {
+      expect(main(path)).toBe(path);
+    });
+
+  test("every feeling's main address is where its card's jump goes", () => {
+    const home = homes(buildLayout(wheel));
+    for (const [id, paths] of table.wheels) {
+      for (const [path, ref] of paths) {
+        if (ref.kind !== 'feeling') continue;
+        expect(main(formatRoute(table, { kind: 'wheel', wheel: id, path })), `${id}: ${path}`).toBe(`/${home.get(ref.id)!.path}`);
+      }
+    }
+  });
+
+  test('mainPaths lists each main address once, and no others', () => {
+    const paths = mainPaths(table);
+    expect(new Set(paths).size).toBe(paths.length);
+    expect([...paths].sort()).toEqual([...new Set(allPaths(table).map(main))].sort());
+    expect(paths).toHaveLength(222);
   });
 });

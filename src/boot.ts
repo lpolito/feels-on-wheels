@@ -5,3 +5,5 @@ import { setLocale } from './i18n';
 
 export const data = loadData();
 setLocale(data.locale);
+document.documentElement.lang = data.locale.meta.lang;
+document.documentElement.dir = data.locale.meta.dir;

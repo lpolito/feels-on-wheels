@@ -21,7 +21,8 @@ import { createStore, initialState, withFrom, type Action, type State, type Stor
 import { createHistoryWriter, historyOp } from './state/history';
 import { formatRoute, parsePath, pathOf, routeTable, stateFor, type Route } from './state/url';
 import type { FwBackTo } from './ui/back-to';
-import { cardModel, type FwCard, type JumpContext } from './ui/card';
+import type { FwCard } from './ui/card';
+import { cardModel, type JumpContext } from './ui/card-model';
 import type { FwHint, HintContent } from './ui/hint';
 import { shareLink } from './ui/share';
 import { applyPref, readPref, resolvedTheme, safeStorage, themeName, writePref, type ThemePref } from './ui/theme';

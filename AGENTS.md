@@ -21,7 +21,7 @@ The rules for what the wheels say live in `src/data/README.md`. They cover `src/
 
 ## Shipping changes
 
-`main` is protected: changes reach it only through a pull request, and the `CI` workflow's checks (`checks` and `e2e` in five browsers) must pass to merge. Merging deploys the live site, unless the PR only changes `docs/` or top-level Markdown files: Cloudflare's GitHub integration builds and deploys it (`wrangler.jsonc`, with the build settings in Cloudflare's dashboard) as the built files plus a small Worker (`src/worker/`) that runs only for paths with no file, and posts a preview link on each PR. The end-to-end tests run under `wrangler dev`, so they use the same Worker. Work on a branch, push it, and open a PR; never push to `main`.
+`main` is protected: changes reach it only through a pull request, and the `CI` workflow's checks (`checks` and `e2e` in five browsers) must pass to merge. Merging deploys the live site, unless the PR only changes `docs/` or top-level Markdown files: Cloudflare's GitHub integration builds and deploys it (`wrangler.jsonc`, with the build settings in Cloudflare's dashboard) as the built files plus a small Worker (`src/worker/`) that runs only for paths with no file, and posts a preview link on each PR. The Worker gives each page its own title, preview tags, and its card's words and links in the HTML (`build/page-text.ts`); the build does the same for `/`. The end-to-end tests run under `wrangler dev`, so they use the same Worker. Work on a branch, push it, and open a PR; never push to `main`.
 
 ## End-to-end tests
 
@@ -42,7 +42,7 @@ Import `test`, `expect` and Playwright's types from `./test` (`tests/e2e/test.ts
 
 ## Site URL
 
-`site.config.ts` is the only place the public URL lives. Never hard-code it elsewhere; the build fills canonical URLs, preview tags, robots.txt and the sitemap from it.
+`site.config.ts` is the only place the public URL lives. Never hard-code it elsewhere; the build fills canonical URLs, preview tags, robots.txt and the sitemap from it. It also holds the preview links' host, which the build turns into Cloudflare's `_headers` rule that keeps them out of search. A rule there that matched the live site would hide all of it.
 
 ## Icons
 
@@ -50,7 +50,7 @@ The app's icon (`public/icons/`) and the link icon for lucaspolito.dev (`docs/we
 
 ## Social preview images
 
-`public/og/` holds a link-preview image for each core feeling and body area, drawn by `scripts/make-og-image.mjs` from the app's own wheels, layout and colors: the wheel's shapes and colors with no words on them, beside the app's name and tagline. The emoji wheel's images also show its emoji, one in each of its cells, drawn with Noto Color Emoji (`scripts/fonts/`) so they can be published ([emoji previews spec](docs/superpowers/specs/2026-12-10-feels-on-wheels-emoji-previews-design.md)). Labels and the words in the locale files (other than the name and tagline) don't appear in them, so changing those never needs a redraw. When a wheel file, an emoji (`emoji` in `src/data/feelings.json`), the color tokens (`src/styles/tokens.css`), the color code (`src/render/colors.ts`), the layout code (`src/model/layout.ts`), the app's name or the tagline changes, run `node scripts/make-og-image.mjs` and commit `public/og/` in the same change. The images' alt text (`page.imageAlt` in `src/data/locales/en.json`, and the emoji wheel's own `imageAlt` in `wheels.emoji`) quotes the app's name and the tagline, so change it with them.
+`public/og/` holds a link-preview image for each core feeling and body area, drawn by `scripts/make-og-image.mjs` from the app's own wheels, layout and colors: the wheel's shapes and colors with no words on them, beside the app's name and tagline. The emoji wheel's images also show its emoji, one in each of its cells, drawn with Noto Color Emoji (`scripts/fonts/`) so they can be published ([emoji previews spec](docs/superpowers/specs/2026-12-10-feels-on-wheels-emoji-previews-design.md)). Labels and the words in the locale files (other than the name and tagline) don't appear in them, so changing those never needs a redraw. When a wheel file, an emoji (`emoji` in `src/data/feelings.json`), the color tokens (`src/styles/tokens.css`), the color code (`src/render/colors.ts`), the layout code (`src/model/layout.ts`), the app's name or the tagline (`page.tagline` in `src/data/locales/en.json`) changes, run `node scripts/make-og-image.mjs` and commit `public/og/` in the same change. The images' alt text (`page.imageAlt` in `src/data/locales/en.json`, and the emoji wheel's own `imageAlt` in `wheels.emoji`) quotes the app's name and the tagline, so change it with them.
 
 ## Spelling
 

@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
+import { createPageText } from '../../build/page-text';
 import { escapeHtml, type PageStrings } from '../../build/site';
 import { site } from '../../site.config';
 import { loadData } from '../../src/data/load';
 import { page, titles } from '../../src/data/locales/en.json';
 import { routeTable } from '../../src/state/url';
-import { handle, replaceHead, type AssetsBinding, type WorkerContext } from '../../src/worker/handler';
+import { handle, replaceMarked, type AssetsBinding, type WorkerContext } from '../../src/worker/handler';
 
 // URL redesign spec §5, §6: the Worker answers paths with no file, from the built shell.
 
@@ -18,7 +19,10 @@ const SHELL = [
   '  <script type="application/ld+json">{}</script>',
   '  <!--/head-->',
   '</head>',
-  '<body><div id="app"></div><main class="about" id="about"></main></body>',
+  '<body><div id="app">',
+  '<!--start--><fw-hint>Shell start</fw-hint><!--/start-->',
+  '<!--card--><fw-card hidden></fw-card><!--/card-->',
+  '</div><main class="about" id="about"></main></body>',
   '</html>',
   '',
 ].join('\n');
@@ -30,23 +34,25 @@ const SHELL_HEADERS = {
   'content-length': String(new TextEncoder().encode(SHELL).length),
 };
 
-function fakeAssets(): AssetsBinding & { requested: string[] } {
+function fakeAssets(extra: Record<string, string> = {}): AssetsBinding & { requested: string[] } {
   const requested: string[] = [];
   return {
     requested,
     async fetch(input) {
       requested.push(input instanceof Request ? input.url : String(input));
-      return new Response(SHELL, { status: 200, headers: SHELL_HEADERS });
+      return new Response(SHELL, { status: 200, headers: { ...SHELL_HEADERS, ...extra } });
     },
   };
 }
 
 const data = loadData();
+const table = routeTable(data.wheels);
 const ctx: WorkerContext = {
-  table: routeTable(data.wheels),
+  table,
   locale: data.locale,
   site,
   strings: { ...(page as unknown as Omit<PageStrings, 'titles'>), titles },
+  text: createPageText(data, table),
 };
 
 const ORIGIN = 'http://localhost:4173';
@@ -87,6 +93,15 @@ describe('real paths', () => {
     expect(html).not.toContain('fbclid');
   });
 
+  test("a feeling on another wheel: the feelings wheel's address is canonical, without the query, and its preview is its own (search pages spec §1)", async () => {
+    const { res, html } = await get('/emoji/angry?fbclid=1');
+    expect(res.status).toBe(200);
+    expect(canonicalOf(html)).toBe(`${site.url}angry`);
+    expect(metaOf(html, 'property', 'og:url')).toBe(`${site.url}emoji/angry`);
+    expect(metaOf(html, 'property', 'og:image')).toBe(`${site.url}og/emoji-angry.png`);
+    expect(html).not.toContain('fbclid');
+  });
+
   test('About: the About view and its title', async () => {
     const { res, html } = await get('/about');
     expect(res.status).toBe(200);
@@ -107,7 +122,7 @@ describe('real paths', () => {
 
   test.each([
     ['/body', 'Body sensations · Feels on Wheels', titles.wheelDescriptions.body],
-    ['/body/chest/tight-chest', 'Tight chest · Feels on Wheels', 'Tight chest: the feelings it can come with, on the body sensations wheel.'],
+    ['/body/chest/tight-chest', 'Tight chest · Feels on Wheels', 'A tight chest can come with feelings like anxious, trapped, overwhelmed, or resentful.'],
     ['/body/chest', 'Chest · Feels on Wheels', 'Chest: what you might notice, and the feelings it can come with.'],
   ])('%s has the §6 title and description', async (path, title, description) => {
     const { res, html } = await get(path);
@@ -168,6 +183,12 @@ describe('not found', () => {
 });
 
 describe('methods and headers', () => {
+  test.each(['/happy/cheerful/playful', '/nope'])("%s is kept out of search when the shell is, as on a preview link, and only then (search pages spec §4)", async (path) => {
+    const res = await handle(new Request(ORIGIN + path), fakeAssets({ 'x-robots-tag': 'noindex' }), ctx);
+    expect(res.headers.get('x-robots-tag')).toBe('noindex');
+    expect((await get(path)).res.headers.get('x-robots-tag')).toBeNull();
+  });
+
   test('HEAD answers like GET, with no body', async () => {
     const { res, html } = await get('/happy', { method: 'HEAD' });
     expect(res.status).toBe(200);
@@ -192,9 +213,37 @@ describe('methods and headers', () => {
   });
 });
 
-describe('replaceHead', () => {
+describe("the page's words and links (search pages spec §2)", () => {
+  const empty = ['<!--start--><fw-hint hidden></fw-hint><!--/start-->', '<!--card--><fw-card hidden></fw-card><!--/card-->'];
+
+  test("a word's page has its card's words once, and none of the shell's start message", async () => {
+    const { html } = await get('/angry');
+    const definition = escapeHtml(data.locale.feelings['angry']!.definition);
+    expect(html.split('<body>')[1]!.split(definition)).toHaveLength(2);
+    expect(html).toMatch(/<!--card--><fw-card data-open>/);
+    expect(html).toContain('href="/angry/resentful"');
+    expect(html).toContain(empty[0]);
+    expect(html).not.toContain('Shell start');
+  });
+
+  test("another wheel's own page has its start message, and no card", async () => {
+    const { html } = await get('/body');
+    expect(html).toContain('What do you notice in your body?');
+    expect(html).toContain('href="/body/chest"');
+    expect(html).toContain(empty[1]);
+    expect(html).not.toContain('Shell start');
+  });
+
+  test.each(['/nope', '/about'])('%s has neither', async (path) => {
+    const { html } = await get(path);
+    for (const e of empty) expect(html).toContain(e);
+    expect(html).not.toContain('Shell start');
+  });
+});
+
+describe('replaceMarked', () => {
   test('replaces everything between the markers, keeping the markers', () => {
-    const out = replaceHead(SHELL, '<!--head-->\n  <title>New</title>\n  <!--/head-->');
+    const out = replaceMarked(SHELL, 'head', '<!--head-->\n  <title>New</title>\n  <!--/head-->');
     expect(out).toContain('<title>New</title>');
     expect(out).not.toContain('Shell title');
     expect(out.startsWith('<!doctype html>')).toBe(true);
@@ -202,8 +251,8 @@ describe('replaceHead', () => {
   });
 
   test('throws when a marker is missing', () => {
-    expect(() => replaceHead(SHELL.replace('<!--/head-->', ''), 'x')).toThrow();
-    expect(() => replaceHead(SHELL.replace('<!--head-->', ''), 'x')).toThrow();
-    expect(() => replaceHead('<html></html>', 'x')).toThrow();
+    expect(() => replaceMarked(SHELL.replace('<!--/head-->', ''), 'head', 'x')).toThrow();
+    expect(() => replaceMarked(SHELL.replace('<!--head-->', ''), 'head', 'x')).toThrow();
+    expect(() => replaceMarked('<html></html>', 'card', 'x')).toThrow();
   });
 });

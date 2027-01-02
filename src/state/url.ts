@@ -8,6 +8,9 @@ export type Route =
   | { kind: 'about' }
   | { kind: 'notFound'; wheel: string; word: string };
 
+/** A route that exists: any but not found. */
+export type RealRoute = Exclude<Route, { kind: 'notFound' }>;
+
 export interface RouteTable {
   first: string; // the first wheel's id, served at the root
   wheels: ReadonlyMap<string, ReadonlyMap<Path, NodeRef>>; // in wheel order
@@ -87,7 +90,7 @@ export function parsePath(table: RouteTable, pathname: string): { lang: string |
   return table.wheels.get(table.first)!.has(path) ? { lang, route: { kind: 'wheel', wheel: table.first, path } } : notFound();
 }
 
-export function formatRoute(table: RouteTable, route: Exclude<Route, { kind: 'notFound' }>, lang: string | null = null): string {
+export function formatRoute(table: RouteTable, route: RealRoute, lang: string | null = null): string {
   const prefix = lang ? `/${lang}` : '';
   if (route.kind === 'about') return `${prefix}/about`;
   const head = route.wheel === table.first ? prefix : `${prefix}/${route.wheel}`;
@@ -103,6 +106,29 @@ export function allPaths(table: RouteTable): string[] {
     for (const p of paths.keys()) out.push(formatRoute(table, { kind: 'wheel', wheel: id, path: p }));
   }
   return out;
+}
+
+/**
+ * The route whose address search engines should show for this one (search pages spec §1): for a feeling, on any wheel,
+ * its first place on the first wheel, as `homes` (model/layout.ts) picks for the card's jump; for anything else, itself.
+ */
+export function mainRoute(table: RouteTable, route: RealRoute): RealRoute {
+  if (route.kind !== 'wheel' || route.path === null) return route;
+  const ref = table.wheels.get(route.wheel)?.get(route.path);
+  if (ref?.kind !== 'feeling') return route;
+  // Paths are in depth-first order, so the first match is the first place.
+  for (const [path, r] of table.wheels.get(table.first)!) {
+    if (r.kind === 'feeling' && r.id === ref.id) return { kind: 'wheel', wheel: table.first, path };
+  }
+  return route;
+}
+
+/** `allPaths` without the addresses whose main address is another: what the sitemap lists. */
+export function mainPaths(table: RouteTable): string[] {
+  return allPaths(table).filter((p) => {
+    const { route } = parsePath(table, p);
+    return route.kind !== 'notFound' && formatRoute(table, mainRoute(table, route)) === p;
+  });
 }
 
 /** The first wheel's top-level ids that collide with another wheel's id, `about`, a locale code or an output name. */

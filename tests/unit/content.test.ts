@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { loadData } from '../../src/data/load';
 import en from '../../src/data/locales/en.json';
+import { headersFile } from '../../build/site';
 import { site } from '../../site.config';
 
 const { feelings, locale, wheels } = loadData();
@@ -114,7 +115,9 @@ describe('going public (spec 2026-11-09)', () => {
     expect(page.name).toBe('Feels on Wheels');
     expect(page.shortName).toBe('Feels on Wheels');
     const { titles } = en;
-    expect(titles.home).toBe('Feels on Wheels: find the word for what you feel');
+    expect(titles.home).toBe('Feels on Wheels: a feelings wheel to find the word for what you feel');
+    expect(page.tagline).toBe('Find the word for what you feel');
+    expect(titles.wheelDescriptions.body).toBe('Start from what you notice in your body, like a racing heart or a lump in your throat, to find the word for what you feel.');
     expect(titles.homeDescription.length).toBeGreaterThanOrEqual(100);
     expect(titles.homeDescription.length).toBeLessThanOrEqual(160);
     for (const w of loadData().wheels.slice(1)) {
@@ -140,6 +143,23 @@ describe('going public (spec 2026-11-09)', () => {
     expect(site.indexable).toBe(false);
   });
 
+  // A rule on the live address would hide the whole site from search, so this reads the real file as Cloudflare does:
+  // ":name" stands for one part of a host, "*" for anything.
+  test('_headers keeps preview links out of search, and never touches the live site (search pages spec §4)', () => {
+    const lines = headersFile(site).split('\n').filter((l) => l !== '');
+    const rules = lines.filter((l) => !l.startsWith(' '));
+    const patterns = rules.map((r) => new RegExp(`^${r.replace(/[\\./]/g, '\\$&').replace(/:[a-z]\w*/gi, '[^./]+').replace(/\*/g, '.*')}$`));
+    const matches = (url: string): boolean => patterns.some((p) => p.test(url));
+    expect(lines.filter((l) => l.startsWith(' ')).map((l) => l.trim())).toEqual(['X-Robots-Tag: noindex']);
+    expect(rules).toHaveLength(1);
+    for (const rule of rules) expect(rule).toMatch(/^https:\/\//);
+    for (const path of ['/', '/angry', '/nope', '/robots.txt']) {
+      expect(matches(`https://2676ea1b.dev.feelsonwheels.app${path}`), path).toBe(true);
+      expect(matches(`https://claude-search-pages.dev.feelsonwheels.app${path}`), path).toBe(true);
+      for (const live of [new URL(site.url).host, `www.${new URL(site.url).host}`]) expect(matches(`https://${live}${path}`), live + path).toBe(false);
+    }
+  });
+
   test("wrangler serves dist/ with Cloudflare's default HTML handling, and the Worker only for paths with no file (URL redesign spec §5)", () => {
     const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, '')) as Record<string, unknown>;
     expect(config['name']).toBe('feels-on-wheels');
@@ -155,17 +175,13 @@ describe('going public (spec 2026-11-09)', () => {
 
 describe('link previews (share and preview spec)', () => {
   test("the preview image's alt text quotes the tagline the image shows, and names the wheel and wedge", () => {
-    const tagline = en.titles.home.slice(en.titles.home.indexOf(': ') + 2);
-    const shown = tagline.charAt(0).toUpperCase() + tagline.slice(1);
-    expect(en.page.imageAlt).toContain(shown);
+    expect(en.page.imageAlt).toContain(en.page.tagline);
     expect(en.page.imageAlt).toContain('{wheel}');
     expect(en.page.imageAlt).toContain('{wedge}');
   });
 
   test("the emoji wheel's alt text quotes the same tagline, and names the wheel and wedge", () => {
-    const tagline = en.titles.home.slice(en.titles.home.indexOf(': ') + 2);
-    const shown = tagline.charAt(0).toUpperCase() + tagline.slice(1);
-    expect(en.wheels.emoji.imageAlt).toContain(shown);
+    expect(en.wheels.emoji.imageAlt).toContain(en.page.tagline);
     expect(en.wheels.emoji.imageAlt).toContain('{wheel}');
     expect(en.wheels.emoji.imageAlt).toContain('{wedge}');
   });

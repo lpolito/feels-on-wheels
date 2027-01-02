@@ -319,6 +319,15 @@ fw-hint, fw-card {
   box-shadow: 0 0 0 1px var(--panel-edge), 0 6px 30px rgb(0 0 0 / 0.15);
 }
 fw-hint[hidden], fw-card[hidden] { display: none; }
+/* Search pages spec §2: until the app defines these, they hold the page's own HTML, for search engines and for people
+   without JavaScript. With it, that text never shows: the app draws its own in its place. */
+@media (scripting: enabled) {
+  fw-hint:not(:defined), fw-card:not(:defined) { display: none; }
+}
+/* The HTML's start message is longer than the app's, so it scrolls in its panel on short screens, as the card does. */
+@media (scripting: none) {
+  fw-hint { overflow: auto; }
+}
 /* Spec v1.3 §4.1: the message is a panel in the card's place, its text on the card's left edge. */
 fw-hint {
   display: block;

@@ -41,6 +41,7 @@ Each change is used before the next one is designed. When Lucas picks an idea to
 | <a id="start-over-on-not-found"></a>One-line card titles and links, ending in "…" when too long, one column of links on small cards, a minimum width for the card on small sideways screens, and Start over on not found | Shipped 2026-12-10 | [spec](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-design.md), [plan](superpowers/plans/2026-12-10-feels-on-wheels-card-one-line-start-over.md), [changes](superpowers/specs/2026-12-10-feels-on-wheels-card-one-line-start-over-changes.md) |
 | Good feelings and other gaps on the body wheel: four new sensations, more feelings under 19 others, and an outer ring that rests as a thin rim of color, whose feelings expand when you open their sensation | Shipped 2026-12-31 | [spec](superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md), [plan](superpowers/plans/2026-12-13-feels-on-wheels-body-wheel-good-feelings.md), [changes](superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-changes.md); the rim: [spec](superpowers/specs/2026-12-31-feels-on-wheels-body-wheel-rim-design.md), [plan](superpowers/plans/2026-12-31-feels-on-wheels-body-wheel-rim.md), [changes](superpowers/specs/2026-12-31-feels-on-wheels-body-wheel-rim-changes.md) |
 | With a screen reader, a double-tap on a word on the wheel opens its card, and list symbols are no longer read between the words | Shipped 2027-01-01 | No spec or plan. Fixes what Lucas found trying VoiceOver on his iPhone. |
+| Pages ready for search engines: each page's HTML has its card's words and links, each feeling names one main address, the sitemap lists only those, and preview links stay out of search. Indexing is still off ([Before launching](#before-launching)) | Shipped 2027-01-01 | [spec](superpowers/specs/2027-01-01-feels-on-wheels-search-pages-design.md), [plan](superpowers/plans/2027-01-01-feels-on-wheels-search-pages.md) |
 
 ## Ideas
 
@@ -54,6 +55,8 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [An emoji wheel for kids](#an-emoji-wheel-for-kids) | The wheels' content | Idea |
 | [The body wheel's colors](#the-body-wheels-colors) | [How the wheels look](#how-the-wheels-look) | Idea |
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
+| [Static pages instead of the Worker](#static-pages-instead-of-the-worker) | URLs, routing and hosting | Idea |
+| [About's text in every page](#abouts-text-in-every-page) | URLs, routing and hosting | Idea |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
 These are what Lucas asked for. Each idea's brainstorm starts here. The sources named below are described in [reference/](reference/README.md).
@@ -120,6 +123,23 @@ What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheel
 - To decide when designing: stable English slugs in every language (`/es/happy/…`) or translated ones (`/es/feliz/…`). The URL shape (a `/es/` prefix, English unprefixed) is set by the [URL redesign spec](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md) §9.
 - The link preview's alt text lowercases the wheel's name in code (`src/og.ts`: "the feelings wheel"), which is wrong for languages that capitalize nouns, such as German. To decide when designing: a separate lowercase name per wheel in the locale, or alt text written whole per wheel. A wheel can already have its own alt text (`imageAlt` in its locale text, which the emoji wheel uses), but it still fills in the lowercased name.
 
+#### Static pages instead of the Worker
+
+- Lucas, 2027-01-01: "I wonder if generating the several hundred variants is worth it now." He turned it down for the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md), and chose not to do it with the [search pages](superpowers/specs/2027-01-01-feels-on-wheels-search-pages-design.md) either.
+- The build would write one HTML file for each address, and the Worker would go. Visitors and search engines would get the same pages, so it doesn't help search.
+- **For it:** no server code to maintain, and no limit of 100,000 requests a day on Cloudflare's free plan, after which word links fail until midnight UTC.
+- **Against it:** 450 more files in each deploy (about 4 MB, and not downloaded by visitors), and a limit of 20,000 files, which is about 40 languages. Extra-slash addresses (`/angry/`) would redirect with a 307 (temporary), not a 301 (permanent), unless a `_redirects` file says otherwise.
+- **Tried on 2027-01-01** with a throwaway copy and Cloudflare's local server: real addresses opened, and made-up ones got a real 404. Not tested: whether pull request previews build without a Worker.
+- The new files would have to stay out of the offline save list (`build/sw-plugin.ts`) and the size check.
+
+#### About's text in every page
+
+- Every page's HTML holds all of About, hidden, so that opening it never reloads the page. That's 453 words, where a word's card has 22 on average. To a search engine that doesn't run the app, the pages look nearly the same, and it may skip some as copies. Google runs the app and says it's good at ignoring hidden text; how much others count it isn't known.
+- Lucas put it off on 2027-01-01, out of the [search pages](superpowers/specs/2027-01-01-feels-on-wheels-search-pages-design.md) design. Worth designing together with [static pages](#static-pages-instead-of-the-worker), since both decide what's in each page's HTML.
+- **What single-page apps usually do:** lazy-load a page like About as its own piece of JavaScript. Here, other pages would have none of its text, `/about` would still arrive with it, and the offline save would include the piece. The cost is a short wait if you open About before the piece has loaded.
+- **A smaller fix:** keep it in each page inside a `<template>`, which doesn't count as page content. The text would still be in the HTML, so a simple reader might still pick it up.
+- To decide when designing: whether the piece counts toward the app's 30 KB code limit, which About's text was put in the HTML to avoid.
+
 ### Tests
 
 #### Check every test is worth keeping
@@ -184,15 +204,8 @@ Looked at on 2026-11-18 ([spec](superpowers/specs/2026-11-18-feels-on-wheels-kno
 The app is called **Feels on Wheels** (decided 2026-11-09). Going public happens in two steps: first shareable, then launched. Step 1 [shipped](#shipped) on 2026-11-09. Step 2 is what's left before announcing it and letting search engines index it. The host and the domain (2026-11-13) and the URL structure (2026-11-14) are done; the rest isn't started.
 
 - **Lucas reviews the "You might notice" phrases** in [content-review.md](content-review.md), rebuilt from the data. He reviewed every definition twice for the [opinionated feelings wheel](superpowers/specs/2026-11-26-feels-on-wheels-opinionated-wheel-design.md) (2026-11-25); the phrases for its new words were drafted and cold-reviewed, but not by him.
-- **Draft text for Lucas to edit:** the body wheel's preview description ("Start from what you notice in your body to find the word for what you feel.") is a draft, and it's shorter than the 100 to 160 characters the home description uses.
 - **Let search engines in:** set `indexable: true` in `site.config.ts` (removes `noindex`), deploy, and re-check the link previews.
-  - Decide first whether the preview links should say `noindex` once the domain is indexable, since they serve the same pages. (The `workers.dev` address is off since 2026-12-02.)
-- **Check how search engines see every address.** Lucas, 2026-12-10. What's done: every real address gets its own title, description, canonical URL and link preview from the Worker ([URL redesign](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md)), not found is a real 404, and the sitemap lists all 413 addresses. What hasn't been thought through:
-  - **The wheel's pages have no words or links in their HTML.** Words appear only once JavaScript draws the wheel and builds its tree, and the tree has no links, so search engines find a word mostly through the sitemap and the card's links. Google runs JavaScript; Bing and others do so less reliably.
-  - **The emoji wheel's pages duplicate the feelings wheel's.** Its 70 addresses have the same titles and descriptions as the matching feelings-wheel addresses, and each is its own canonical URL. The same goes, by design, for a word in two places on one wheel (URL redesign §1); whether that holds up for search is worth checking too.
-  - **The body wheel's descriptions are one sentence each, with only the name filled in** (`titles.sensationDescription` and `titles.areaDescription`), and every word's title is just the word ("Amazed · Feels on Wheels"), while people search for "feelings wheel" or what a word means.
-  - To decide when designing: whether word pages get their definition and links in the HTML from the Worker, which address is canonical for a word on more than one wheel or in more than one place, and what titles and descriptions say.
-- **Optional, after letting search engines in:** add the site to Google Search Console and Bing Webmaster Tools and submit the sitemap.
+- **Optional, after letting search engines in:** add the site to Google Search Console and Bing Webmaster Tools and submit the sitemap. Search Console also shows which pages Google leaves out as too alike, and that's the time to decide whether they need more to say: a card averages 22 words ([search pages spec](superpowers/specs/2027-01-01-feels-on-wheels-search-pages-design.md)).
 - **Add the icon to lucaspolito.dev**, linking the domain, not github.io. Follow `docs/website-icon/README.md`. Chosen 2026-11-09: the app icon's silhouette, gray like the site's other icons; on hover it takes the wheel's six colors and spins once, settling.
 - **Known issues and ideas:** decide which to finish before announcing it. Help adding it to the home screen and a dark home-screen icon were dropped (2026-11-15).
 

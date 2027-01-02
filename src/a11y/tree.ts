@@ -49,8 +49,13 @@ export function announceFor(layout: Layout, prev: State, next: State): string | 
  * Spec §8: a visually hidden role="tree" mirroring the wheel, with roving tabindex. Question-first spec §3: focus
  * never selects. With nothing selected, the tabbable word is `startWord()` (the word at 3 o'clock), and the tree moves
  * focus between words on its own only when a selection clears and from the old tabbable word in `rest()`.
+ *
+ * A click is a screen reader's press (a double-tap on a phone): no pointer can reach the hidden words. It opens the
+ * word at once and then calls `toCard`, so reading goes on from the card, as after one of the card's links.
  */
-export function createA11yTree(root: HTMLElement, layout: Layout, dispatch: (a: Action) => void, startWord: () => number): A11yTree {
+export function createA11yTree(
+  root: HTMLElement, layout: Layout, dispatch: (a: Action) => void, startWord: () => number, toCard: () => void,
+): A11yTree {
   const els: HTMLLIElement[] = [];
   let tabbable = -1;
   let selected: number | null = null;
@@ -71,6 +76,13 @@ export function createA11yTree(root: HTMLElement, layout: Layout, dispatch: (a: 
       li.setAttribute('aria-label', nodeLabel(s.node));
       li.tabIndex = -1;
       li.dataset['index'] = String(i);
+      // On each word, not once on the tree: VoiceOver on iPhone reads the word's text and sends the click to the nearest
+      // element with a click listener, so on the tree it couldn't be told which word was pressed.
+      li.addEventListener('click', (e) => {
+        e.stopPropagation(); // The words around this one would open too.
+        dispatch({ type: 'open', segment: i });
+        toCard();
+      });
       const name = document.createElement('span');
       name.textContent = nodeLabel(s.node);
       li.append(name);

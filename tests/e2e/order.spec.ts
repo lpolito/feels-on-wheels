@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './test';
-import { aboutLink, focused, hint, idle, open, resize, selectedPath, state, tabStops, tapPath } from './helpers';
+import { aboutLink, expectTitle, focused, head, hint, idle, open, resize, selectedPath, state, tabStops, tapPath } from './helpers';
 
 const tabbableWord = (page: Page) => page.locator('#a11y-tree [role="treeitem"][tabindex="0"]');
 /** The path of the tree's focused word, or null when focus is elsewhere. */
@@ -32,6 +32,33 @@ test('after selecting a word, the card comes right after the wheel', async ({ pa
   await tapPath(page, 'angry');
   const stops = await tabStops(page);
   expect(stops[stops.indexOf('LI') + 1]).toBe('BUTTON.fw-card-toggle');
+});
+
+test('a click on a word in the tree, as a screen reader\'s double-tap sends, opens its card', async ({ page }) => {
+  await open(page);
+  const word = (name: string) => page.getByRole('treeitem', { name, exact: true });
+  await word('Happy').dispatchEvent('click');
+  await idle(page);
+  await expectTitle(page, 'Happy');
+  expect(await state(page)).toMatchObject({ opened: true });
+  expect(new URL(page.url()).pathname).toBe('/happy');
+  await expect(page.locator('#announcer')).toHaveText('Happy, opened.');
+  // As from a card's link, focus is on the card's title, so reading goes on from there.
+  await expect(head(page)).toBeFocused();
+  // A word inside others opens itself, from a card already open too.
+  await word('Annoyed').dispatchEvent('click');
+  await idle(page);
+  await expectTitle(page, 'Annoyed');
+  expect(await selectedPath(page)).toBe('angry/annoyed');
+  await expect(head(page)).toBeFocused();
+});
+
+test('the tree has no list markers for a screen reader to read out', async ({ page }) => {
+  for (const path of ['/', '/body']) {
+    await open(page, path);
+    const markers = await page.locator('#a11y-tree li').evaluateAll((els) => [...new Set(els.map((el) => getComputedStyle(el).listStyleType))]);
+    expect(markers, path).toEqual(['none']);
+  }
 });
 
 test('the message sits where the card does', async ({ page }) => {

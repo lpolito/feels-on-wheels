@@ -15,6 +15,7 @@ beforeAll(() => setLocale(locale));
 
 let root: HTMLElement;
 let dispatch: Mock<(a: Action) => void>;
+let toCard: Mock<() => void>;
 /** What the stub for the word at 3 o'clock returns. */
 let start: number;
 const startWord = (): number => start;
@@ -22,6 +23,7 @@ beforeEach(() => {
   document.body.innerHTML = '<div id="tree"></div>';
   root = document.getElementById('tree')!;
   dispatch = vi.fn<(a: Action) => void>();
+  toCard = vi.fn<() => void>();
   start = idx('sad');
 });
 
@@ -32,7 +34,7 @@ const opened = (p: string): State => ({ selected: idx(p), opened: true, view: { 
 
 describe('a11y tree', () => {
   test('renders 162 treeitems with correct aria-level inside a labelled tree', () => {
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     tree.update(initialState);
     expect(root.getAttribute('role')).toBe('tree');
     expect(root.getAttribute('aria-label')).toBe('Feelings wheel');
@@ -44,7 +46,7 @@ describe('a11y tree', () => {
   });
 
   test('one tabindex=0: the selection, or else startWord()', () => {
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     const tabbable = () => items().filter((el) => el.tabIndex === 0);
     tree.update(initialState);
     expect(tabbable()).toEqual([item(idx('sad'))]);
@@ -56,7 +58,7 @@ describe('a11y tree', () => {
   });
 
   test('ArrowDown dispatches step +1 and prevents scrolling', () => {
-    createA11yTree(root, layout, dispatch, startWord).update(initialState);
+    createA11yTree(root, layout, dispatch, startWord, toCard).update(initialState);
     const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
     item(idx('angry')).dispatchEvent(ev);
     expect(dispatch).toHaveBeenCalledWith({ type: 'step', delta: 1, from: idx('angry') });
@@ -64,7 +66,7 @@ describe('a11y tree', () => {
   });
 
   test('Enter and Space dispatch activate', () => {
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     tree.update(sel('angry'));
     item(idx('angry')).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     item(idx('angry')).dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
@@ -72,15 +74,43 @@ describe('a11y tree', () => {
     expect(dispatch.mock.calls).toEqual([[{ type: 'activate', from }], [{ type: 'activate', from }]]);
   });
 
+  test('a click (a screen reader\'s double-tap) opens the word, not the words around it', () => {
+    createA11yTree(root, layout, dispatch, startWord, toCard).update(initialState);
+    for (const p of ['angry', 'angry/annoyed', 'angry/annoyed/irritable']) item(idx(p)).click();
+    expect(dispatch.mock.calls.map((c) => c[0])).toEqual([
+      { type: 'open', segment: idx('angry') },
+      { type: 'open', segment: idx('angry/annoyed') },
+      { type: 'open', segment: idx('angry/annoyed/irritable') },
+    ]);
+  });
+
+  test('each word listens for its own click', () => {
+    // VoiceOver on iPhone clicks the nearest element with a listener, so one on the tree would hide which word it was.
+    // A click that doesn't bubble reaches only the word's own listener.
+    createA11yTree(root, layout, dispatch, startWord, toCard).update(initialState);
+    for (const el of items()) el.dispatchEvent(new MouseEvent('click', { bubbles: false }));
+    expect(dispatch.mock.calls.map((c) => c[0])).toEqual(items().map((el) => ({ type: 'open', segment: Number(el.dataset['index']) })));
+  });
+
+  test('a click moves focus to the card once the word is open; keys leave it in the tree', () => {
+    createA11yTree(root, layout, dispatch, startWord, toCard).update(initialState);
+    item(idx('happy')).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(toCard).not.toHaveBeenCalled();
+    dispatch.mockClear();
+    item(idx('happy')).click();
+    expect(toCard).toHaveBeenCalledTimes(1);
+    expect(dispatch.mock.invocationCallOrder[0]!).toBeLessThan(toCard.mock.invocationCallOrder[0]!);
+  });
+
   test('tabbing into the tree keeps an existing selection', () => {
-    createA11yTree(root, layout, dispatch, startWord).update(sel('sad'));
+    createA11yTree(root, layout, dispatch, startWord, toCard).update(sel('sad'));
     item(idx('sad')).focus();
     expect(dispatch).not.toHaveBeenCalled();
   });
 
   test('focusing the tree selects nothing', () => {
     document.body.insertAdjacentHTML('afterbegin', '<button id="before">x</button>');
-    createA11yTree(root, layout, dispatch, startWord).update(initialState);
+    createA11yTree(root, layout, dispatch, startWord, toCard).update(initialState);
     document.getElementById('before')!.focus();
     items().find((el) => el.tabIndex === 0)!.focus();
     expect(document.activeElement).toBe(item(idx('sad')));
@@ -88,7 +118,7 @@ describe('a11y tree', () => {
   });
 
   test('with nothing selected, update never moves focus between words', () => {
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     tree.update(initialState);
     item(idx('angry/annoyed/irritable')).focus();
     start = idx('happy');
@@ -98,7 +128,7 @@ describe('a11y tree', () => {
   });
 
   test("rest moves focus to the new word at 3 o'clock only from the old one", () => {
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     const tabbable = () => items().filter((el) => el.tabIndex === 0);
     tree.update(initialState);
     item(idx('sad')).focus();
@@ -117,7 +147,7 @@ describe('a11y tree', () => {
   });
 
   test('rest leaves a selection alone', () => {
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     tree.update(sel('angry'));
     item(idx('angry')).focus();
     start = idx('happy');
@@ -127,7 +157,7 @@ describe('a11y tree', () => {
   });
 
   test('clearing with focus in the tree moves focus to startWord()', () => {
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     tree.update(sel('angry'));
     item(idx('angry')).focus();
     start = idx('happy');
@@ -137,7 +167,7 @@ describe('a11y tree', () => {
   });
 
   test('keys with nothing selected carry the focused word', () => {
-    createA11yTree(root, layout, dispatch, startWord).update(initialState);
+    createA11yTree(root, layout, dispatch, startWord, toCard).update(initialState);
     const inner = item(idx('angry/annoyed/irritable'));
     inner.focus();
     inner.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
@@ -145,7 +175,7 @@ describe('a11y tree', () => {
   });
 
   test('focusSelected with nothing selected does not select anything', () => {
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     tree.update(initialState);
     tree.focusSelected();
     expect(document.activeElement).toBe(item(idx('sad')));
@@ -153,14 +183,14 @@ describe('a11y tree', () => {
   });
 
   test("+, = and − work while the wheel's tree has focus", () => {
-    createA11yTree(root, layout, dispatch, startWord).update(sel('angry'));
+    createA11yTree(root, layout, dispatch, startWord, toCard).update(sel('angry'));
     for (const key of ['+', '=', '-']) item(idx('angry')).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
     const from = idx('angry');
     expect(dispatch.mock.calls.map((c) => c[0])).toEqual([{ type: 'activate', from }, { type: 'activate', from }, { type: 'stepOut' }]);
   });
 
   test('modified keys (browser zoom, Back) are left to the browser', () => {
-    createA11yTree(root, layout, dispatch, startWord).update(sel('angry'));
+    createA11yTree(root, layout, dispatch, startWord, toCard).update(sel('angry'));
     for (const init of [{ key: '=', ctrlKey: true }, { key: '-', metaKey: true }, { key: 'ArrowLeft', altKey: true }, { key: 'ArrowLeft', metaKey: true }]) {
       const ev = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true });
       item(idx('angry')).dispatchEvent(ev);
@@ -170,7 +200,7 @@ describe('a11y tree', () => {
   });
 
   test('update moves DOM focus to the selected item when the tree has focus', () => {
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     tree.update(initialState);
     item(idx('sad')).focus();
     tree.update(sel('happy'));
@@ -179,7 +209,7 @@ describe('a11y tree', () => {
 
   test('update does not steal focus when the tree is not focused', () => {
     document.body.insertAdjacentHTML('beforeend', '<button id="other">x</button>');
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     tree.update(initialState);
     document.getElementById('other')!.focus();
     tree.update(sel('sad'));
@@ -187,7 +217,7 @@ describe('a11y tree', () => {
   });
 
   test('focusSelected moves DOM focus to the selection without scrolling', () => {
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     tree.update(sel('happy'));
     const spy = vi.spyOn(item(idx('happy')), 'focus');
     tree.focusSelected();
@@ -197,7 +227,7 @@ describe('a11y tree', () => {
   });
 
   test('aria-selected only on selected; aria-current only when opened; aria-expanded on ancestors', () => {
-    const tree = createA11yTree(root, layout, dispatch, startWord);
+    const tree = createA11yTree(root, layout, dispatch, startWord, toCard);
     tree.update(sel('angry/annoyed/irritable'));
     expect(items().filter((el) => el.getAttribute('aria-selected') === 'true')).toEqual([item(idx('angry/annoyed/irritable'))]);
     expect(items().filter((el) => el.hasAttribute('aria-current'))).toEqual([]);
@@ -262,12 +292,12 @@ describe('body wheel (v2)', () => {
   });
 
   test('the body tree has 216 treeitems', () => {
-    createA11yTree(root, bodyLayout, dispatch, startWord);
+    createA11yTree(root, bodyLayout, dispatch, startWord, toCard);
     expect(items()).toHaveLength(216);
   });
 
   test('the tree is named after its wheel', () => {
-    createA11yTree(root, bodyLayout, dispatch, startWord);
+    createA11yTree(root, bodyLayout, dispatch, startWord, toCard);
     expect(root.getAttribute('aria-label')).toBe(locale.wheels['body']!.name);
   });
 });

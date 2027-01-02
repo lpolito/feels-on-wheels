@@ -31,6 +31,8 @@ canvas { touch-action: none; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* Screen readers read a list's markers ("white bullet") even on the hidden tree. */
+#a11y-tree ul { list-style: none; }
 
 /* ── Views (URL redesign spec §3): the shell holds the wheel and About; <html data-route> picks one. ── */
 html[data-route="about"] #app, html:not([data-route="about"]) #about { display: none; }

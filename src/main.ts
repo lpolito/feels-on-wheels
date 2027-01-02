@@ -498,7 +498,7 @@ function mount(next: Layout, initial: State, intro: boolean): void {
   previewing = false;
   liftStart = -Infinity;
   lastFlat = 0;
-  tree = createA11yTree(freshTreeRoot(), layout, dispatch, () => controller.coreAtThree());
+  tree = createA11yTree(freshTreeRoot(), layout, dispatch, () => controller.coreAtThree(), () => card.focusToggle());
   camera.onSettle(() => {
     tree.rest();
     // A spin that ends on the same word changes no store state, but the floating outline must go.

@@ -23,7 +23,7 @@ Lucas wants Feels on Wheels to be findable. Today a search engine that opens a w
 | "Accessible" and "built for screen readers" | Stay as they are | Lucas |
 | One main address per feeling | Its place on the feelings wheel, the first one if it has two | Proposed |
 | The pages' HTML | What the card shows, out of sight until the app takes over | Proposed |
-| About's text | Only on About's page, not hidden in every page's HTML | Proposed, an addition to what Lucas asked for |
+| About's hidden text in every page | Left as it is for now; on the [roadmap](../../ROADMAP.md#abouts-text-in-every-page) | Lucas, 2027-01-01 |
 | Preview links | Kept out of search on `dev.feelsonwheels.app` too | Lucas asked for it; how is proposed |
 | The home page's title, and sensation descriptions | As in §3 | Proposed |
 
@@ -62,7 +62,6 @@ A page can name the address that search engines should show when several pages s
 - **Nothing is read twice.** Hidden this way, the text is hidden from screen readers too, and by the time the app shows its card, the first copy is gone. The only thing a screen reader hears that's new is the home page's longer title.
 - **With JavaScript off,** the text shows, where today there's only a line saying the wheel needs JavaScript.
 - **Not found** doesn't get any of it.
-- **About's text moves out of the other pages' way.** Today every page's HTML holds all of About, hidden: 453 words, where a word's card has 22 on average. To a search engine that doesn't run the app, the pages would still look nearly the same. So every page but `/about` keeps About packed in a `<template>`, which isn't part of the page until the app opens it. Opening About still never reloads the page. On a repeat visit straight to `/about`, its text waits for the app to start, which is a moment later than today.
 - **Offline and repeat visits** use the saved home page, as today, and the app replaces its text the same way.
 
 ### 3. Titles and descriptions
@@ -85,7 +84,7 @@ Tried on a throwaway copy with today's Worker and Cloudflare's local server: on 
 
 ## What this can't promise
 
-These pages are short. When the app runs, each one also holds its wheel's whole word list, for screen readers. A search engine may still decide that some pages are too alike, and leave them out. Google Search Console will show that once indexing is on, and it's the time to decide whether the pages need more to say.
+These pages are short. Each one's HTML also holds all of About, hidden: 453 words, where a word's card has 22 on average. When the app runs, each also holds its wheel's whole word list, for screen readers. A search engine may still decide that some pages are too alike, and leave them out. Google Search Console will show that once indexing is on, and it's the time to decide whether the pages need more to say.
 
 ## For the builder
 
@@ -100,7 +99,7 @@ These pages are short. When the app runs, each one also holds its wheel's whole 
 ## How it's checked
 
 - **Unit tests:** each address's canonical and `og:url`; the sitemap's 222 addresses; every title and description; that each page's HTML has the same words and links as its card; and that links alone reach every main address from `/`.
-- **Browser tests:** with JavaScript off, a word's page shows its definition and links; with it on, the page has one card, one main heading, and one copy of the definition, and the HTML's text is never visible before the app starts. About still opens from the app and at its own address, with JavaScript on and off.
+- **Browser tests:** with JavaScript off, a word's page shows its definition and links; with it on, the page has one card, one main heading, and one copy of the definition, and the HTML's text is never visible before the app starts.
 - **Preview rule:** a unit test that every rule in `_headers` names a preview address, and that none matches the live one; and that the Worker's pages keep the home page's headers.
 - **On the first real preview:** both preview addresses say `noindex`, on a page and on a 404. After merging, the live site doesn't.
 - **By hand:** the keyboard, and the page as it loads on a slow connection. A screen reader and a real phone are Lucas's to try.

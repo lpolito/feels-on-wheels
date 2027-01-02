@@ -324,6 +324,10 @@ fw-hint[hidden], fw-card[hidden] { display: none; }
 @media (scripting: enabled) {
   fw-hint:not(:defined), fw-card:not(:defined) { display: none; }
 }
+/* The HTML's start message is longer than the app's, so it scrolls in its panel on short screens, as the card does. */
+@media (scripting: none) {
+  fw-hint { overflow: auto; }
+}
 /* Spec v1.3 §4.1: the message is a panel in the card's place, its text on the card's left edge. */
 fw-hint {
   display: block;

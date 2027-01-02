@@ -36,6 +36,15 @@ test.describe('with JavaScript off', () => {
     await expect(card(page)).toBeHidden();
   });
 
+  test('on a short screen, the start message scrolls inside its panel, so its last link can be reached', async ({ page }) => {
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.goto('/');
+    const last = hint(page).locator('a[href="/about"]');
+    await last.scrollIntoViewIfNeeded();
+    const [link, panel] = [(await last.boundingBox())!, (await hint(page).boundingBox())!];
+    expect(link.y + link.height).toBeLessThanOrEqual(panel.y + panel.height);
+  });
+
   test('/nope shows neither', async ({ page }) => {
     await page.goto('/nope');
     await expect(hint(page)).toBeHidden();

@@ -11,8 +11,6 @@ export interface Controller {
   handle(intents: Intent[]): void;
   /** Re-targets the current resting state for a new viewport, keeping the intended word centered. */
   setViewport(vp: Viewport, o: CameraOpts): void;
-  /** Ends any move at once, where it was headed. */
-  land(): void;
   /**
    * Spec v1.3 §4.2: the stage y for the opened word on phones. Springs cy (joining any rotation in flight); outside
    * ring views it is only recorded.
@@ -371,6 +369,7 @@ export function createController(
     land();
   }
 
+  /** Ends any move at once, where it was headed. */
   function land(): void {
     // Every path below jumps, which ends any move without a settle.
     turning = false;
@@ -426,7 +425,6 @@ export function createController(
       for (const i of intents) handleOne(i);
     },
     setViewport,
-    land,
     setOpenedY,
     playIntro,
   };

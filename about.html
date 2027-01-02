@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <!--site:head-->
+  <meta name="theme-color" id="theme-color" content="#ffffff">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <!-- Before first paint: the theme chosen in the app (fw.theme), as in index.html. -->
+  <script>try{var t=localStorage.getItem('fw.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <!-- The build puts these styles in the page, so About opens with one request (static pages spec §3). -->
+  <style>
+    @import "/src/styles/tokens.css";
+    @import "/src/styles/base.css";
+    @import "/src/styles/about.css";
+  </style>
+  <!-- The browser's own bar matches the page, as the app makes it on the wheel. A page the browser brings back just as
+       it was takes the theme chosen since. -->
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function match() {
+        document.getElementById('theme-color').content = getComputedStyle(root).getPropertyValue('--bg').trim();
+      }
+      match();
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', match);
+      addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        var t = null;
+        try { t = localStorage.getItem('fw.theme'); } catch (err) { /* No storage: the theme never changes. */ }
+        if (t === 'light' || t === 'dark') root.dataset.theme = t;
+        else root.removeAttribute('data-theme');
+        match();
+      });
+    })();
+  </script>
+</head>
+<body>
+  <!--site:about-->
+  <script>
+    // "Back to the wheel" is the browser's Back when this site's page led here, so the wheel is as you left it. Otherwise
+    // the link goes to /, as in a tab opened from the wheel: it has the wheel as its referrer, but nothing behind it.
+    // Only a first load can tell, while nothing can be ahead of this page; its history entry keeps the answer.
+    if (!history.state) {
+      history.replaceState({ fwBack: history.length > 1 && document.referrer.indexOf(location.origin + '/') === 0 }, '');
+    }
+    document.querySelector('.about-back a').addEventListener('click', function (e) {
+      var plain = e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+      if (!plain || !history.state || !history.state.fwBack) return;
+      e.preventDefault();
+      history.back();
+    });
+    // The app used to open About without loading a page. Refreshed there, Back changes only the address: load its page.
+    addEventListener('popstate', function () {
+      if (location.pathname !== '/about') location.reload();
+    });
+  </script>
+</body>
+</html>

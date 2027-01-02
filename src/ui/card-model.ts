@@ -1,4 +1,4 @@
-// What the card shows for a word, with no page elements, so the Worker and the build can use it too (search pages spec §2).
+// What the card shows for a word, with no page elements, so the build can use it too (search pages spec §2).
 import type { FeelingId, FeelingsDict } from '../data/types';
 import { coreKind, definition, nodeLabel, sensationPhrase, t } from '../i18n';
 import { siblings, type Home, type Layout, type Path } from '../model/layout';

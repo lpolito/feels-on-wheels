@@ -9,7 +9,7 @@ const MOVES = new Set<Action['type']>(['settled', 'step', 'toChild', 'toParent',
 /**
  * How a transition writes history (history rule spec, 2026-11-14, which replaces the URL redesign's §4 with main's
  * v1.3.1 rule). Moving by direction from one open word to the next replaces the entry; picking a word or a place
- * (a tap, Enter, a pinch in, a card link) and closing push. Switching wheels and About push from the router.
+ * (a tap, Enter, a pinch in, a card link) and closing push. Switching wheels pushes from the router.
  */
 export function historyOp(prev: State, next: State, a: Action): 'push' | 'replace' | 'none' {
   if (a.type === 'restore' || sameUrl(prev, next)) return 'none';
@@ -21,7 +21,7 @@ const COALESCE_MS = 250;
 
 export interface HistoryWriter {
   /**
-   * `state` is the entry's `history.state` (About's `{ fwInApp: true }`, URL redesign spec §3). A push with state is
+   * `state` is the entry's `history.state` (a card jump's `{ fwJump: true }`, wheel and card spec §2). A push with state is
    * always its own entry, never coalesced: replacing the entry before it would lose the page its state points back to.
    */
   push(url: string, state?: unknown): void;

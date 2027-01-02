@@ -94,7 +94,7 @@ export class FwHint extends HTMLElement {
     this.replaceChildren(title, line, ...about);
   }
 
-  /** The line linking to About. It handles no clicks: main.ts's document handler shows same-origin links in the app. */
+  /** The line linking to About, an ordinary link the browser opens (static pages spec §3). */
   #aboutLine(about: { label: string; href: string } | undefined): HTMLParagraphElement[] {
     if (!about) return [];
     const p = document.createElement('p');

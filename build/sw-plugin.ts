@@ -5,16 +5,20 @@ import type { Plugin } from 'vite';
 
 const SW_ENTRY = 'src/sw/sw.ts';
 const SW_FILE = 'sw.js';
-/** `_headers` is read by Cloudflare and never served, and one missing file fails the whole install. */
-const SKIP = /(^|\/)(\.DS_Store|sw\.js|_headers)$|\.map$|(^|\/)og\//;
+/**
+ * `_headers` and `_redirects` are read by Cloudflare and never served, and one missing file fails the whole install.
+ * Every page but the home page and About is left out too: the home page opens any word offline, and saving the other 449
+ * would download them all on a first visit (static pages spec §4).
+ */
+const SKIP = /(^|\/)(\.DS_Store|sw\.js|_headers|_redirects)$|\.map$|(^|\/)og\/|^(?!(index|about)\.html$).*\.html$/;
 
 export interface BuiltFile { path: string; content: string | Uint8Array }
 
 /**
  * Pages are cached under the address they're served at, not their file name: Cloudflare redirects `index.html` to
- * `/`, and a cached redirect can't answer a page load. The shell is the one page (URL redesign spec §8); it's `./`.
+ * `/`, and a cached redirect can't answer a page load. The home page is `./`, which always comes first.
  */
-const PAGE_ADDRESSES: Record<string, string | null> = { 'index.html': null };
+const PAGE_ADDRESSES: Record<string, string | null> = { 'index.html': null, 'about.html': 'about' };
 
 /** Precache list (relative to the worker's scope, root first) and a version derived from every file's content. */
 export function precacheManifest(files: BuiltFile[]): { files: string[]; version: string } {

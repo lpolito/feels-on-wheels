@@ -1,4 +1,5 @@
-// Budgets: app JS ≤ 30 KB gzipped (spec §9's 25 KB, raised by Lucas on 2026-12-13); first load (HTML + CSS + all JS incl. data) ≤ 60 KB gzipped.
+// Budgets: app JS ≤ 30 KB gzipped (spec §9's 25 KB, raised by Lucas on 2026-12-13); first load (the home page + CSS + all JS incl. data) ≤ 60 KB gzipped.
+// Every other page is a file of its own, which a visitor downloads instead of the home page, not as well as it.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -9,8 +10,9 @@ const BUDGET = { appJs: 30 * KB, firstLoad: 60 * KB };
 
 const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
 const files = walk(DIST)
-  .filter((f) => /\.(html|css|js)$/.test(f))
-  .map((f) => ({ name: relative(DIST, f), gz: gzipSync(readFileSync(f), { level: 9 }).length }));
+  .map((f) => ({ name: relative(DIST, f), path: f }))
+  .filter(({ name }) => name === 'index.html' || /\.(css|js)$/.test(name))
+  .map(({ name, path }) => ({ name, gz: gzipSync(readFileSync(path), { level: 9 }).length }));
 
 const isData = (n) => /(^|\/)data-[^/]*\.js$/.test(n);
 const appJs = files.filter((f) => f.name.endsWith('.js') && !isData(f.name)).reduce((s, f) => s + f.gz, 0);

@@ -2,7 +2,7 @@
 
 Date: 2027-01-01. Status: **draft, waiting for Lucas's approval.** One pull request. Indexing stays off: `indexable` stays `false`, and turning it on is a later pull request.
 
-It replaces three parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-routing-design.md): the Worker (approach 2, §5), which ready-made pages take over from; "Each path is its own canonical URL" (§1, §5); and the home page's title and the template for a sensation's description (§6).
+It replaces two parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-routing-design.md): "Each path is its own canonical URL" (§1, §5); and the home page's title and the template for a sensation's description (§6).
 
 ## Why
 
@@ -18,7 +18,7 @@ Lucas wants Feels on Wheels to be findable. Today a search engine that opens a w
 |---|---|---|
 | When | Word pages get their text and links before indexing is on | Lucas |
 | Page titles | Change as little as possible ("Why are we changing them so much?", 2027-01-01) | Lucas |
-| Ready-made pages in place of the Worker | The build writes one page per address | Lucas's idea; proposed |
+| Static pages instead of the Worker | Not now; on the [roadmap](../../ROADMAP.md#static-pages-instead-of-the-worker) | Lucas, 2027-01-01 |
 | The body wheel's description | "Start from what you notice in your body, like a racing heart or a lump in your throat, to find the word for what you feel." | Lucas |
 | "Accessible" and "built for screen readers" | Stay as they are | Lucas |
 | One main address per feeling | Its place on the feelings wheel, the first one if it has two | Proposed |
@@ -31,17 +31,8 @@ Lucas wants Feels on Wheels to be findable. Today a search engine that opens a w
 
 **What makes the pages:**
 
-- **Ready-made pages, written by the build (chosen).** One file per address, 450 besides the home page. Lucas turned this down in the URL redesign, when the files' only job would have been their titles. Now each page has its own text and links, and the build has to make the home page's anyway.
-- **The Worker,** the small program that fills in each page's title as it's asked for. It could fill in the text too, and search engines would get the same pages. But it's server code to keep, Cloudflare's free plan stops it after 100,000 requests a day, when word links would fail until midnight UTC, and the home page would still be made a second way.
-
-Tried on 2027-01-01 with a throwaway copy of the site, run as Cloudflare runs it, with no Worker. Every kind of real address answered, made-up ones got a real 404, and writing the pages took under half a second.
-
-What ready-made pages cost:
-
-- **450 more files in each deploy,** about 4 MB. They're not in the repo, and visitors don't download them: the app still loads one page and saves one for offline.
-- **A limit of 20,000 files** on the free plan, which is about 40 languages.
-- **Addresses with an extra slash** (`/angry/`) still redirect, but as a temporary redirect (307), not a permanent one (301). Each page names its main address, so search engines aren't left guessing.
-- **`/404` itself answers as a page.** It says `noindex`.
+- **The Worker (chosen),** the small program that already fills in each page's title. It fills in the text too. The build does the same for the home page, which Cloudflare serves without the Worker.
+- **Static pages,** one file per address, written by the build. Search engines would get the same pages, so it's a question of how the site runs, not of search. Lucas put it on the roadmap.
 
 **Where the text goes in the page:**
 
@@ -86,11 +77,11 @@ A page can name the address that search engines should show when several pages s
 
 Each pull request gets two preview addresses. Cloudflare tells search engines to skip the one on `workers.dev`, but not the one on `dev.feelsonwheels.app`, which it leaves to the site. Checked on 2027-01-02: that address has no such note today, so it could show up in search once indexing is on.
 
-- **The build writes one rule,** in the `_headers` file that Cloudflare reads: everything on a preview address under `dev.feelsonwheels.app` is sent with `X-Robots-Tag: noindex`.
+- **The build writes one rule,** in the `_headers` file that Cloudflare reads: everything on a preview address under `dev.feelsonwheels.app` is sent with `X-Robots-Tag: noindex`. The Worker needs no change: it already sends the home page's headers with every page it makes.
 - **The live site never matches it.** The rule names the preview address in full. This matters most, since the same note on `feelsonwheels.app` would hide the whole site, so a test guards it.
 - **The preview address goes in `site.config.ts`,** beside the live one.
 
-Tried on a throwaway copy, run as Cloudflare runs it: on a preview address, every page, file, redirect, and 404 had the note. On `feelsonwheels.app`, none did.
+Tried on a throwaway copy with today's Worker and Cloudflare's local server: on a preview address, the home page, a word's page, a 404, and `robots.txt` had the note. On `feelsonwheels.app`, none did. Redirects go without it, which is fine, since the page they lead to has it.
 
 ## What this can't promise
 
@@ -98,27 +89,25 @@ These pages are short. When the app runs, each one also holds its wheel's whole 
 
 ## For the builder
 
-- `cardModel` moves out of `src/ui/card.ts` into a file with no page elements, so the build can use it. Both then show the same sections.
-- The build writes each page from `index.html`, replacing marked parts, as the Worker does for the head today. `src/worker/` and its type check go, and `wrangler.jsonc` loses `main` and serves `404.html` for addresses with no file.
-- The new pages stay out of the offline save list (`build/sw-plugin.ts`) and the size check, which should count one page.
+- `cardModel` moves out of `src/ui/card.ts` into a file with no page elements, so the Worker and the build can use it. All three then show the same sections.
+- The Worker replaces marked parts of `index.html`, as it does for the head. The build fills in `/`.
 - The rule is `https://:preview.dev.feelsonwheels.app/*`. `:preview` stands for one part of an address, which is all that Cloudflare's preview names use.
-- `_headers` must stay out of the offline save list too. Cloudflare never serves it, and one missing file stops the whole save.
-- Pull request previews have only been used with a Worker. Check that they still build, on the first pull request that has this.
+- `_headers` must stay out of the offline save list (`build/sw-plugin.ts`). Cloudflare never serves it, and one missing file stops the whole save.
 - The hiding rule is `@media (scripting: enabled)` with `:not(:defined)`. Browsers from before 2024 may not know it, and could show the text for a moment.
 - The main address comes from `homes()`, or a test proves that it agrees with it.
 - Size limits stay: the app's code is at 26.2 of 30 KB, and the first load at 46.6 of 60 KB.
 
 ## How it's checked
 
-- **Unit tests:** one page for every real address; each address's canonical and `og:url`; the sitemap's 222 addresses; every title and description; that each page's HTML has the same words and links as its card; and that links alone reach every main address from `/`.
-- **Browser tests,** run as Cloudflare serves the site: the same statuses as today, a 404 for made-up addresses, and the redirects; with JavaScript off, a word's page shows its definition and links; with it on, the page has one card, one main heading, and one copy of the definition, and the HTML's text is never visible before the app starts. About still opens from the app and at its own address, with JavaScript on and off.
-- **Preview rule:** a unit test that every rule in `_headers` names a preview address, and that none matches the live one.
+- **Unit tests:** each address's canonical and `og:url`; the sitemap's 222 addresses; every title and description; that each page's HTML has the same words and links as its card; and that links alone reach every main address from `/`.
+- **Browser tests:** with JavaScript off, a word's page shows its definition and links; with it on, the page has one card, one main heading, and one copy of the definition, and the HTML's text is never visible before the app starts. About still opens from the app and at its own address, with JavaScript on and off.
+- **Preview rule:** a unit test that every rule in `_headers` names a preview address, and that none matches the live one; and that the Worker's pages keep the home page's headers.
 - **On the first real preview:** both preview addresses say `noindex`, on a page and on a 404. After merging, the live site doesn't.
 - **By hand:** the keyboard, and the page as it loads on a slow connection. A screen reader and a real phone are Lucas's to try.
 
 ## Sources
 
-- Cloudflare: [files are free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/), [the limits on files and Worker requests](https://developers.cloudflare.com/workers/platform/limits/), [how addresses map to files](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/), [the `_headers` file](https://developers.cloudflare.com/workers/static-assets/headers/), and [previews on your own domain](https://developers.cloudflare.com/workers/previews/custom-domains/).
+- Cloudflare: [the `_headers` file](https://developers.cloudflare.com/workers/static-assets/headers/) and [previews on your own domain](https://developers.cloudflare.com/workers/previews/custom-domains/).
 - Google: [links are found in the HTML before the app runs, and again after](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics), and the canonical belongs in the HTML.
 - Google: [list canonical addresses in the sitemap](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls). A canonical is a strong hint, not an order.
 - Google: [a distinct, concise title for each page, with the site's name at one end](https://developers.google.com/search/docs/appearance/title-link), and [descriptions made from a page's own data are fine](https://developers.google.com/search/docs/appearance/snippet).

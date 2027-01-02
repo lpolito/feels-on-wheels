@@ -1,3 +1,4 @@
+import { createPageText } from '../../build/page-text.ts';
 import type { PageStrings } from '../../build/site.ts';
 import { site } from '../../site.config.ts';
 import { loadData } from '../data/load.ts';
@@ -11,11 +12,13 @@ import { handle, type AssetsBinding, type WorkerContext } from './handler.ts';
  * the context is built once per isolate, from the same data and strings the build uses.
  */
 const data = loadData();
+const table = routeTable(data.wheels);
 const ctx: WorkerContext = {
-  table: routeTable(data.wheels),
+  table,
   locale: data.locale,
   site,
   strings: { ...(page as Omit<PageStrings, 'titles'>), titles },
+  text: createPageText(data, table),
 };
 
 export default {

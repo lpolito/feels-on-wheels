@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
+import { createPageText } from '../../build/page-text';
 import { escapeHtml, type PageStrings } from '../../build/site';
 import { site } from '../../site.config';
 import { loadData } from '../../src/data/load';
 import { page, titles } from '../../src/data/locales/en.json';
 import { routeTable } from '../../src/state/url';
-import { handle, replaceHead, type AssetsBinding, type WorkerContext } from '../../src/worker/handler';
+import { handle, replaceMarked, type AssetsBinding, type WorkerContext } from '../../src/worker/handler';
 
 // URL redesign spec §5, §6: the Worker answers paths with no file, from the built shell.
 
@@ -18,7 +19,10 @@ const SHELL = [
   '  <script type="application/ld+json">{}</script>',
   '  <!--/head-->',
   '</head>',
-  '<body><div id="app"></div><main class="about" id="about"></main></body>',
+  '<body><div id="app">',
+  '<!--start--><fw-hint>Shell start</fw-hint><!--/start-->',
+  '<!--card--><fw-card hidden></fw-card><!--/card-->',
+  '</div><main class="about" id="about"></main></body>',
   '</html>',
   '',
 ].join('\n');
@@ -42,11 +46,13 @@ function fakeAssets(): AssetsBinding & { requested: string[] } {
 }
 
 const data = loadData();
+const table = routeTable(data.wheels);
 const ctx: WorkerContext = {
-  table: routeTable(data.wheels),
+  table,
   locale: data.locale,
   site,
   strings: { ...(page as unknown as Omit<PageStrings, 'titles'>), titles },
+  text: createPageText(data, table),
 };
 
 const ORIGIN = 'http://localhost:4173';
@@ -201,9 +207,37 @@ describe('methods and headers', () => {
   });
 });
 
-describe('replaceHead', () => {
+describe("the page's words and links (search pages spec §2)", () => {
+  const empty = ['<!--start--><fw-hint hidden></fw-hint><!--/start-->', '<!--card--><fw-card hidden></fw-card><!--/card-->'];
+
+  test("a word's page has its card's words once, and none of the shell's start message", async () => {
+    const { html } = await get('/angry');
+    const definition = escapeHtml(data.locale.feelings['angry']!.definition);
+    expect(html.split('<body>')[1]!.split(definition)).toHaveLength(2);
+    expect(html).toMatch(/<!--card--><fw-card data-open>/);
+    expect(html).toContain('href="/angry/resentful"');
+    expect(html).toContain(empty[0]);
+    expect(html).not.toContain('Shell start');
+  });
+
+  test("another wheel's own page has its start message, and no card", async () => {
+    const { html } = await get('/body');
+    expect(html).toContain('What do you notice in your body?');
+    expect(html).toContain('href="/body/chest"');
+    expect(html).toContain(empty[1]);
+    expect(html).not.toContain('Shell start');
+  });
+
+  test.each(['/nope', '/about'])('%s has neither', async (path) => {
+    const { html } = await get(path);
+    for (const e of empty) expect(html).toContain(e);
+    expect(html).not.toContain('Shell start');
+  });
+});
+
+describe('replaceMarked', () => {
   test('replaces everything between the markers, keeping the markers', () => {
-    const out = replaceHead(SHELL, '<!--head-->\n  <title>New</title>\n  <!--/head-->');
+    const out = replaceMarked(SHELL, 'head', '<!--head-->\n  <title>New</title>\n  <!--/head-->');
     expect(out).toContain('<title>New</title>');
     expect(out).not.toContain('Shell title');
     expect(out.startsWith('<!doctype html>')).toBe(true);
@@ -211,8 +245,8 @@ describe('replaceHead', () => {
   });
 
   test('throws when a marker is missing', () => {
-    expect(() => replaceHead(SHELL.replace('<!--/head-->', ''), 'x')).toThrow();
-    expect(() => replaceHead(SHELL.replace('<!--head-->', ''), 'x')).toThrow();
-    expect(() => replaceHead('<html></html>', 'x')).toThrow();
+    expect(() => replaceMarked(SHELL.replace('<!--/head-->', ''), 'head', 'x')).toThrow();
+    expect(() => replaceMarked(SHELL.replace('<!--head-->', ''), 'head', 'x')).toThrow();
+    expect(() => replaceMarked('<html></html>', 'card', 'x')).toThrow();
   });
 });

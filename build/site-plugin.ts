@@ -5,6 +5,7 @@ import { site } from '../site.config.ts';
 import { loadData } from '../src/data/load.ts';
 import { ogImage } from '../src/og.ts';
 import { mainPaths, reservedClash, routeTable, type RouteTable } from '../src/state/url.ts';
+import { createPageText } from './page-text.ts';
 import { aboutLinks, headTags, linkify, renderAbout, robotsTxt, sitemapXml, webManifest, type HeadMeta, type PageStrings } from './site.ts';
 
 /** The shell's own head is `/`'s (URL redesign spec §5): the Worker swaps it for every other route's. */
@@ -14,8 +15,9 @@ const shellHead = (s: PageStrings, table: RouteTable): HeadMeta => ({
 });
 
 /**
- * Going-public spec §7–§8: fills the shell's head (<!--site:head-->), noscript text (<!--site:noscript-->) and About
- * view (<!--site:about-->, URL redesign spec §3) from site.config.ts and en.json's `page` strings, and emits
+ * Going-public spec §7–§8: fills the shell's head (<!--site:head-->), noscript text (<!--site:noscript-->), About view
+ * (<!--site:about-->, URL redesign spec §3), and `/`'s words and links (<!--site:start-->, <!--site:card-->, search
+ * pages spec §2) from site.config.ts and en.json's `page` strings, and emits
  * manifest.webmanifest, robots.txt and sitemap.xml. en.json is re-read on every use so dev picks up edits.
  */
 export function sitePlugin(): Plugin {
@@ -36,10 +38,13 @@ export function sitePlugin(): Plugin {
     },
     transformIndexHtml(html) {
       const s = strings();
+      const text = createPageText(loadData(), table())({ kind: 'wheel', wheel: table().first, path: null });
       return html
         .replace('<!--site:head-->', headTags(shellHead(s, table()), site, s))
         .replace('<!--site:noscript-->', linkify(s.noscript, aboutLinks(site)))
-        .replace('<!--site:about-->', renderAbout(s.about, site));
+        .replace('<!--site:about-->', renderAbout(s.about, site))
+        .replace('<!--site:start-->', text.start)
+        .replace('<!--site:card-->', text.card);
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

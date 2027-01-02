@@ -148,7 +148,7 @@ describe('going public (spec 2026-11-09)', () => {
   test('_headers keeps preview links out of search, and never touches the live site (search pages spec §4)', () => {
     const lines = headersFile(site).split('\n').filter((l) => l !== '');
     const rules = lines.filter((l) => !l.startsWith(' '));
-    const patterns = rules.map((r) => new RegExp(`^${r.replace(/[./]/g, '\\$&').replace(/:[a-z]\w*/gi, '[^./]+').replace(/\*/g, '.*')}$`));
+    const patterns = rules.map((r) => new RegExp(`^${r.replace(/[\\./]/g, '\\$&').replace(/:[a-z]\w*/gi, '[^./]+').replace(/\*/g, '.*')}$`));
     const matches = (url: string): boolean => patterns.some((p) => p.test(url));
     expect(lines.filter((l) => l.startsWith(' ')).map((l) => l.trim())).toEqual(['X-Robots-Tag: noindex']);
     expect(rules).toHaveLength(1);

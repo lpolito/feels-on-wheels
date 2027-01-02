@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { aboutLinks, headTags, linkify, renderAbout, robotsTxt, sitemapXml, webManifest, type HeadMeta, type PageStrings } from '../../build/site';
+import { aboutLinks, headersFile, headTags, linkify, renderAbout, robotsTxt, sitemapXml, webManifest, type HeadMeta, type PageStrings } from '../../build/site';
+import { sitePlugin } from '../../build/site-plugin';
 import { mainPaths, routeTable } from '../../src/state/url';
 import { loadData } from '../../src/data/load';
 import en from '../../src/data/locales/en.json';
-import type { SiteConfig } from '../../site.config';
+import { site as live, type SiteConfig } from '../../site.config';
 
 const site: SiteConfig = {
   url: 'https://lpolito.github.io/feels-on-wheels/',
@@ -131,6 +132,14 @@ describe('generated files', () => {
 
   test('robots.txt allows everything and points at the sitemap', () => {
     expect(robotsTxt(site)).toBe('User-agent: *\nAllow: /\nSitemap: https://lpolito.github.io/feels-on-wheels/sitemap.xml\n');
+  });
+
+  test('the build writes the preview rule, and a sitemap of the main addresses only (search pages spec §1, §4)', () => {
+    const out = new Map<string, string>();
+    const { generateBundle } = sitePlugin() as unknown as { generateBundle(this: { emitFile(f: { fileName: string; source: string }): void }): void };
+    generateBundle.call({ emitFile: (f) => out.set(f.fileName, f.source) });
+    expect(out.get('_headers')).toBe(headersFile(live));
+    expect(out.get('sitemap.xml')).toBe(sitemapXml(live, mainPaths(routeTable(loadData().wheels))));
   });
 
   test('the sitemap has one entry per path', () => {

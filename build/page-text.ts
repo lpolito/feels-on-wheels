@@ -24,8 +24,6 @@ const NO_CARD = marked('card', '<fw-card hidden></fw-card>');
 
 export function createPageText(data: { wheels: Wheel[]; feelings: FeelingsDict; locale: Locale }, table: RouteTable): (route: Route) => PageText {
   const { wheels, feelings, locale } = data;
-  // The card's model reads its words through i18n.ts, as it does in the app.
-  setLocale(locale);
   const first = buildLayout(wheels[0]!);
   const home = homes(first);
   const layouts = new Map<string, Layout>(wheels.map((w, i) => [w.id, i === 0 ? first : buildLayout(w, home)]));
@@ -74,6 +72,8 @@ export function createPageText(data: { wheels: Wheel[]; feelings: FeelingsDict; 
   }
 
   return (route) => {
+    // The card's model reads its words through i18n.ts, which holds one language at a time, so each page sets its own.
+    setLocale(locale);
     if (route.kind !== 'wheel') return { start: NO_START, card: NO_CARD };
     if (route.path === null) return { start: start(route), card: NO_CARD };
     const layout = layouts.get(route.wheel)!;

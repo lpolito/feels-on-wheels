@@ -10,8 +10,8 @@ import { formatRoute, mainRoute, parsePath, type Route, type RouteTable } from '
 /**
  * The Worker's core (URL redesign spec §5), pure so it's unit-tested without Cloudflare. Cloudflare serves every real
  * file itself; this only sees paths with no file. A real route gets the shell with that route's head tags (§6), its
- * words and links (search pages spec §2), and About's view for `/about` (§3); a non-canonical form of a real route gets a 301; anything else gets the shell with
- * the not-found head and a 404, and the app shows not found (§7).
+ * words and links (search pages spec §2), and About's view for `/about` (§3); a non-canonical form of a real route gets
+ * a 301; anything else gets the shell with the not-found head and a 404, and the app shows not found (§7).
  */
 
 /** The `ASSETS` binding: Cloudflare's static assets, fetched like the network. */

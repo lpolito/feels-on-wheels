@@ -17,8 +17,8 @@ const shellHead = (s: PageStrings, table: RouteTable): HeadMeta => ({
 /**
  * Going-public spec §7–§8: fills the shell's head (<!--site:head-->), noscript text (<!--site:noscript-->), About view
  * (<!--site:about-->, URL redesign spec §3), and `/`'s words and links (<!--site:start-->, <!--site:card-->, search
- * pages spec §2) from site.config.ts and en.json's `page` strings, and emits
- * manifest.webmanifest, robots.txt, sitemap.xml and Cloudflare's _headers. en.json is re-read on every use so dev picks up edits.
+ * pages spec §2) from site.config.ts and en.json, and emits manifest.webmanifest, robots.txt, sitemap.xml and
+ * Cloudflare's _headers. en.json's `page` and `titles` are re-read on every use so dev picks up edits.
  */
 export function sitePlugin(): Plugin {
   let root = process.cwd();

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeAll, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { createPageText, type PageText } from '../../build/page-text';
 import { loadData } from '../../src/data/load';
 import { setLocale } from '../../src/i18n';
@@ -37,7 +37,7 @@ function said(card: HTMLElement): string[] {
     `${el.matches('h1, [role="heading"]') ? 'h1' : el.localName} ${words(el)} ${el.getAttribute('href') ?? ''}`.trim());
 }
 
-beforeAll(() => setLocale(locale));
+beforeEach(() => setLocale(locale));
 
 describe("a word's page", () => {
   const core = buildLayout(wheels[0]!);
@@ -68,9 +68,18 @@ describe("a word's page", () => {
     const odd = structuredClone(locale);
     odd.feelings['angry']!.label = 'A <b>"bold"</b> & odd one';
     const { card } = createPageText({ ...data, locale: odd }, table)({ kind: 'wheel', wheel: 'core', path: 'angry' });
-    setLocale(locale);
     expect(parse(card).querySelector('h1')!.textContent).toBe('A <b>"bold"</b> & odd one');
     expect(parse(card).querySelector('b')).toBeNull();
+  });
+
+  test('each builder keeps its own language, whichever was made or used last', () => {
+    const other = structuredClone(locale);
+    other.feelings['angry']!.label = 'Enojo';
+    const spanish = createPageText({ ...data, locale: other }, table);
+    const route = { kind: 'wheel', wheel: 'core', path: 'angry' } as const;
+    expect(parse(pageText(route).card).querySelector('h1')!.textContent).toBe('Angry');
+    expect(parse(spanish(route).card).querySelector('h1')!.textContent).toBe('Enojo');
+    expect(parse(pageText(route).card).querySelector('h1')!.textContent).toBe('Angry');
   });
 
   test('on the emoji wheel, screen readers hear only the word', () => {

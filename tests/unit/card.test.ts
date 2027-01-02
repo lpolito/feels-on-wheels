@@ -4,7 +4,9 @@ import { loadData } from '../../src/data/load';
 import { setLocale } from '../../src/i18n';
 import { buildLayout, homes } from '../../src/model/layout';
 import { initialState, type Action, type State } from '../../src/state/store';
-import { cardModel, type FwCard } from '../../src/ui/card';
+import '../../src/ui/card';
+import type { FwCard } from '../../src/ui/card';
+import { cardModel } from '../../src/ui/card-model';
 import '../../src/ui/toolbar';
 import type { FwToolbar } from '../../src/ui/toolbar';
 

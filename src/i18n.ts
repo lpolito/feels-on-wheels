@@ -7,10 +7,6 @@ const warned = new Set<string>();
 
 export function setLocale(l: Locale): void {
   active = l;
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = l.meta.lang;
-    document.documentElement.dir = l.meta.dir;
-  }
 }
 
 function missing(key: string): string {

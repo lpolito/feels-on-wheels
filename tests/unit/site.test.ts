@@ -7,6 +7,7 @@ import type { SiteConfig } from '../../site.config';
 
 const site: SiteConfig = {
   url: 'https://lpolito.github.io/feels-on-wheels/',
+  previewHost: 'dev.example.com',
   indexable: false,
   repo: 'https://github.com/lpolito/feels-on-wheels',
   author: { name: 'Lucas Polito', url: 'https://lucaspolito.dev/' },

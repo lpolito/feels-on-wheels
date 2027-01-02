@@ -6,7 +6,7 @@ import { loadData } from '../src/data/load.ts';
 import { ogImage } from '../src/og.ts';
 import { mainPaths, reservedClash, routeTable, type RouteTable } from '../src/state/url.ts';
 import { createPageText } from './page-text.ts';
-import { aboutLinks, headTags, linkify, renderAbout, robotsTxt, sitemapXml, webManifest, type HeadMeta, type PageStrings } from './site.ts';
+import { aboutLinks, headersFile, headTags, linkify, renderAbout, robotsTxt, sitemapXml, webManifest, type HeadMeta, type PageStrings } from './site.ts';
 
 /** The shell's own head is `/`'s (URL redesign spec §5): the Worker swaps it for every other route's. */
 const shellHead = (s: PageStrings, table: RouteTable): HeadMeta => ({
@@ -18,7 +18,7 @@ const shellHead = (s: PageStrings, table: RouteTable): HeadMeta => ({
  * Going-public spec §7–§8: fills the shell's head (<!--site:head-->), noscript text (<!--site:noscript-->), About view
  * (<!--site:about-->, URL redesign spec §3), and `/`'s words and links (<!--site:start-->, <!--site:card-->, search
  * pages spec §2) from site.config.ts and en.json's `page` strings, and emits
- * manifest.webmanifest, robots.txt and sitemap.xml. en.json is re-read on every use so dev picks up edits.
+ * manifest.webmanifest, robots.txt, sitemap.xml and Cloudflare's _headers. en.json is re-read on every use so dev picks up edits.
  */
 export function sitePlugin(): Plugin {
   let root = process.cwd();
@@ -57,6 +57,7 @@ export function sitePlugin(): Plugin {
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest() });
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt(site) });
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(site, mainPaths(table())) });
+      this.emitFile({ type: 'asset', fileName: '_headers', source: headersFile(site) });
     },
     writeBundle() {
       const locales = readdirSync(join(root, 'src/data/locales')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));

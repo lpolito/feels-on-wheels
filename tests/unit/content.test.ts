@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { loadData } from '../../src/data/load';
 import en from '../../src/data/locales/en.json';
+import { headersFile } from '../../build/site';
 import { site } from '../../site.config';
 
 const { feelings, locale, wheels } = loadData();
@@ -140,6 +141,23 @@ describe('going public (spec 2026-11-09)', () => {
   test('the site lives at feelsonwheels.app and is not indexed yet', () => {
     expect(site.url).toBe('https://feelsonwheels.app/');
     expect(site.indexable).toBe(false);
+  });
+
+  // A rule on the live address would hide the whole site from search, so this reads the real file as Cloudflare does:
+  // ":name" stands for one part of a host, "*" for anything.
+  test('_headers keeps preview links out of search, and never touches the live site (search pages spec §4)', () => {
+    const lines = headersFile(site).split('\n').filter((l) => l !== '');
+    const rules = lines.filter((l) => !l.startsWith(' '));
+    const patterns = rules.map((r) => new RegExp(`^${r.replace(/[./]/g, '\\$&').replace(/:[a-z]\w*/gi, '[^./]+').replace(/\*/g, '.*')}$`));
+    const matches = (url: string): boolean => patterns.some((p) => p.test(url));
+    expect(lines.filter((l) => l.startsWith(' ')).map((l) => l.trim())).toEqual(['X-Robots-Tag: noindex']);
+    expect(rules).toHaveLength(1);
+    for (const rule of rules) expect(rule).toMatch(/^https:\/\//);
+    for (const path of ['/', '/angry', '/nope', '/robots.txt']) {
+      expect(matches(`https://2676ea1b.dev.feelsonwheels.app${path}`), path).toBe(true);
+      expect(matches(`https://claude-search-pages.dev.feelsonwheels.app${path}`), path).toBe(true);
+      for (const live of [new URL(site.url).host, `www.${new URL(site.url).host}`]) expect(matches(`https://${live}${path}`), live + path).toBe(false);
+    }
   });
 
   test("wrangler serves dist/ with Cloudflare's default HTML handling, and the Worker only for paths with no file (URL redesign spec §5)", () => {

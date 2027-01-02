@@ -34,13 +34,13 @@ const SHELL_HEADERS = {
   'content-length': String(new TextEncoder().encode(SHELL).length),
 };
 
-function fakeAssets(): AssetsBinding & { requested: string[] } {
+function fakeAssets(extra: Record<string, string> = {}): AssetsBinding & { requested: string[] } {
   const requested: string[] = [];
   return {
     requested,
     async fetch(input) {
       requested.push(input instanceof Request ? input.url : String(input));
-      return new Response(SHELL, { status: 200, headers: SHELL_HEADERS });
+      return new Response(SHELL, { status: 200, headers: { ...SHELL_HEADERS, ...extra } });
     },
   };
 }
@@ -183,6 +183,12 @@ describe('not found', () => {
 });
 
 describe('methods and headers', () => {
+  test.each(['/happy/cheerful/playful', '/nope'])("%s is kept out of search when the shell is, as on a preview link, and only then (search pages spec §4)", async (path) => {
+    const res = await handle(new Request(ORIGIN + path), fakeAssets({ 'x-robots-tag': 'noindex' }), ctx);
+    expect(res.headers.get('x-robots-tag')).toBe('noindex');
+    expect((await get(path)).res.headers.get('x-robots-tag')).toBeNull();
+  });
+
   test('HEAD answers like GET, with no body', async () => {
     const { res, html } = await get('/happy', { method: 'HEAD' });
     expect(res.status).toBe(200);

@@ -1,6 +1,6 @@
 /**
  * Pure builders for everything the site needs beyond the app (going-public spec §7, §8): each route's head tags,
- * the web manifest, robots.txt and the sitemap. All absolute URLs come from site.config.ts; all text from en.json's
+ * the web manifest, robots.txt, the sitemap and `_headers`. All absolute URLs come from site.config.ts; all text from en.json's
  * `page` and `titles` strings. build/site-plugin.ts wires these into Vite, and the Worker (src/worker) uses headTags
  * for every path with no file (URL redesign spec §5).
  */
@@ -187,6 +187,15 @@ export function renderAbout(about: AboutStrings, site: SiteConfig): string {
 
 export function robotsTxt(site: SiteConfig): string {
   return `User-agent: *\nAllow: /\nSitemap: ${site.url}sitemap.xml\n`;
+}
+
+/**
+ * Cloudflare's `_headers` file (search pages spec §4): pull requests' preview links tell search engines to skip them.
+ * `:preview` stands for one part of a host, so the live site never matches; the same note there would hide all of it.
+ * The Worker sends the shell's headers with every page it makes, so this covers those too.
+ */
+export function headersFile(site: SiteConfig): string {
+  return `https://:preview.${site.previewHost}/*\n  X-Robots-Tag: noindex\n`;
 }
 
 /** One `<loc>` per path: the site URL plus the path without its leading "/". */

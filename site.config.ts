@@ -5,6 +5,8 @@
 export interface SiteConfig {
   /** The app's public URL, ending in "/". */
   url: string;
+  /** Pull requests' preview links are at `<name>.` this host; they never show up in search (`_headers`). */
+  previewHost: string;
   /** false until launch: pages say noindex. */
   indexable: boolean;
   repo: string;
@@ -13,6 +15,7 @@ export interface SiteConfig {
 
 export const site: SiteConfig = {
   url: 'https://feelsonwheels.app/',
+  previewHost: 'dev.feelsonwheels.app',
   indexable: false,
   repo: 'https://github.com/lpolito/feels-on-wheels',
   author: { name: 'Lucas Polito', url: 'https://lucaspolito.dev/' },

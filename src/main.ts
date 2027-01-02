@@ -1,6 +1,6 @@
 import { data } from './boot';
 import { createAnnouncer } from './a11y/announce';
-import { installFocusTracking, moveFocus } from './a11y/focus';
+import { installFocusTracking } from './a11y/focus';
 import { announceFor, createA11yTree, type A11yTree } from './a11y/tree';
 import { createCameraController, isPortrait, openedHalfHeight, restView, sharedSizes, type CameraController, type CameraOpts } from './camera';
 import { createController, type Controller } from './controller';
@@ -55,10 +55,9 @@ const hueNames = data.wheels.flatMap((w) => w.children.map((n) => n.hue!));
 /** The first wheel keeps inheriting hues from its center; later wheels color feelings from their home (Task 2 ruling). */
 const layoutFor = (id: string): Layout =>
   buildLayout(data.wheels.find((w) => w.id === id)!, id === firstId ? undefined : home);
-/** Every real path (URL redesign spec §1); the same table the build and the Worker use. */
+/** Every real path (URL redesign spec §1); the same table the build uses. */
 const table = routeTable(data.wheels);
 
-const root = document.documentElement;
 const app = $<HTMLElement>('#app');
 const stage = $<HTMLElement>('#stage');
 const float = $<HTMLElement>('#float');
@@ -74,7 +73,7 @@ const toolbar = $<FwToolbar>('fw-toolbar');
  */
 const backToEl = $<FwBackTo>('fw-back-to');
 let backTo: { origin: { wheel: string; path: Path }; at: { wheel: string; index: number } } | null = null;
-/** The jump's history entry says so, so the pill's plain click can be a Back (like About's IN_APP). */
+/** The jump's history entry says so, so the pill's plain click can be a Back. */
 const JUMP = { fwJump: true };
 /** The pill's Back is on its way (until popstate). */
 let backGoing = false;
@@ -126,10 +125,6 @@ let previewing = false;
 let liftStart = -Infinity;
 let lastFlat = 0;
 let pulseStart = -Infinity;
-/** URL redesign spec §3: About is showing. The wheel is hidden as it was, keeps its state and doesn't draw. */
-let onAbout = false;
-/** The wheel was mounted while About hid it (a first load at /about), so it measured nothing. */
-let mountedHidden = false;
 
 /** Spec 2026-12-10 §4: the one even space around the wheel and the box; mirrors --space in app.css. */
 const SPACE_REM = 1.5;
@@ -183,7 +178,6 @@ function treeFocusVisible(): boolean {
 
 function frame(): void {
   pendingDraw = 0;
-  if (onAbout) return;
   const s = store.get();
   const now = performance.now();
   // Before anything reads a cell's angles or edges.
@@ -275,6 +269,13 @@ app.addEventListener('fw-theme', (e) => {
   // Spec v1.3 §6.2: a changed button name isn't reliably read out, so announce the new choice.
   announce(themeName(themePref));
 });
+// A page the browser brings back just as it was (from About, or another page) takes the theme chosen since.
+addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  themePref = readPref(storage);
+  toolbar.theme = themePref;
+  refreshColors();
+});
 
 // ── Accessible tree, card, hint, toolbar ─────────────────────────────────
 /**
@@ -291,8 +292,7 @@ app.addEventListener('fw-focus-lost', () => tree.focusSelected());
 // Spec v1.2 §3.6: keys work from the page, the wheel and the card's and toolbar's buttons. Buttons keep Enter and
 // Space; inputs, selects and textareas keep everything but Escape.
 document.addEventListener('keydown', (e) => {
-  // On About the keys are the page's (scrolling, links), not the hidden wheel's.
-  if (e.defaultPrevented || onAbout) return;
+  if (e.defaultPrevented) return;
   const action = routeKey(e.key, keyTarget(e.target as Element | null), e.metaKey || e.ctrlKey || e.altKey);
   if (!action) return;
   e.preventDefault();
@@ -440,8 +440,6 @@ function onState(s: State, prev: State, a: Action): void {
   renderUi(s);
   placeOpened(s);
   requestDraw();
-  // Hidden behind About, the wheel never rewrites About's entry.
-  if (onAbout) return;
   // History rule spec: the first change on not found replaces the mistyped address, whatever the rule says.
   const op = leftNotFound ? 'replace' : historyOp(prev, s, a);
   if (op !== 'none') writeUrl(op, s);
@@ -471,7 +469,6 @@ function mount(next: Layout, initial: State, intro: boolean): void {
   unfold.open(initial.selected, initial.opened);
   unfold.finish(null);
   unfoldedAt = 0;
-  mountedHidden = onAbout;
   // Emoji wheel spec §2: the emoji wheel's card never jumps (cardModel ignores a jump there too).
   jump = layout.wheelId === firstId || layout.labels === 'emoji' ? undefined : { wheel: firstId, home };
   ({ vp, opts } = measure());
@@ -518,72 +515,15 @@ function mount(next: Layout, initial: State, intro: boolean): void {
   drawNow();
   if (TEST) live.push(new WeakRef(layout), new WeakRef(store));}
 
-// ── Routes (URL redesign spec §2, §3) ────────────────────────────────────
-const aboutHeading = $<HTMLElement>('#about h1');
-const backLink = $<HTMLAnchorElement>('#about .about-back a');
-/** About rework: the heading links home like a site title, so it starts fresh (Start over's clear), not a Back. */
-const homeLink = $<HTMLAnchorElement>('#about .about-home');
-/** About's history entry says it was opened from inside the app, so "Back to the wheel" can be a Back (spec §3). */
-const IN_APP = { fwInApp: true };
-/** The control that opened About; it gets focus back when About closes (WCAG 2.4.3). */
-let opener: HTMLElement | null = null;
-
-/**
- * About (spec §3): the wheel hides as it is, with any spin landed first so its URL is final, and the back link
- * points at it. Focus goes to the heading unless this is the first load.
- */
-function showAbout(how: 'push' | 'replace' | 'none', from?: Element): void {
-  const firstLoad = layout === undefined;
-  // Wheel and card spec §2: About is navigating, so the pill goes.
-  backTo = null;
-  backToEl.target = null;
-  const entering = !onAbout;
-  if (entering && !firstLoad) {
-    // From Back or Forward the address is already About's, so the landing must not write over its entry.
-    if (how === 'none') onAbout = true;
-    controller.shift(unfold.finish(controller.held()));
-    controller.land();
-    camera.stop();
-    // A spin stopped here never settles: the word at 3 o'clock becomes tabbable now, for the return.
-    tree.rest();
-    const active = from ?? document.activeElement;
-    opener = active instanceof HTMLElement && app.contains(active) ? active : null;
-  }
-  onAbout = true;
-  root.dataset['route'] = 'about';
-  if (firstLoad) mount(layoutFor(firstId), initialState, false);
-  backLink.href = urlFor(store.get());
-  if (entering) {
-    scrollTo(0, 0);
-    if (!firstLoad) moveFocus(aboutHeading);
-  }
-  const url = formatRoute(table, { kind: 'about' });
-  if (how === 'push') writer.push(url, IN_APP);
-  else if (how === 'replace') writer.replace(url);
-  showTitle({ kind: 'about' });
-}
-
+// ── Routes (URL redesign spec §2) ────────────────────────────────────────
 /**
  * The one place a route is shown: mounts its wheel when another is showing (playing the intro on a first load or a
  * switch to a wheel at rest), else restores the state on this wheel; then writes the URL (`how`) and the title.
- * Not found is its wheel at rest with the not-found message, at the path as typed (`link.path` for a link).
+ * Not found is its wheel at rest with the not-found message, at the path as typed (`typed` for a link). About is a page
+ * of its own (static pages spec §3), so it never comes here.
  */
-function applyRoute(route: Route, how: 'push' | 'replace' | 'none', link?: { path: string; from: Element }, entry?: unknown): void {
-  if (route.kind === 'about') {
-    showAbout(how, link?.from);
-    return;
-  }
+function applyRoute(route: Exclude<Route, { kind: 'about' }>, how: 'push' | 'replace' | 'none', typed?: string, entry?: unknown): void {
   const firstLoad = layout === undefined;
-  const leaving = onAbout;
-  if (leaving) {
-    onAbout = false;
-    root.dataset['route'] = 'wheel';
-    // Shown again at its size; mounted while hidden, it measured nothing, so it mounts again as it is.
-    if (route.wheel === layout.wheelId) {
-      if (mountedHidden) mount(layout, store.get(), false);
-      else remeasure(false);
-    }
-  }
   const wheelPath = route.kind === 'wheel' ? route.path : null;
   notFound = route.kind === 'notFound' ? { word: route.word } : null;
   if (firstLoad || route.wheel !== layout.wheelId) {
@@ -608,32 +548,24 @@ function applyRoute(route: Route, how: 'push' | 'replace' | 'none', link?: { pat
   if (how === 'none') showTitle(route);
   else if (route.kind === 'wheel') writeUrl(how, store.get(), entry);
   else {
-    writer[how](link?.path ?? location.pathname);
+    writer[how](typed ?? location.pathname);
     showTitle(route);
-  }
-  if (leaving) {
-    const back = opener;
-    opener = null;
-    if (back) moveFocus(back);
-    if (!back || document.activeElement !== back) tree.focusSelected();
   }
 }
 
 /**
- * Spec §2: a plain click on a same-origin link is shown in the app, the hint's About link included (its link to the
- * other wheel handles its own). A link to the address already showing changes nothing, and "Back to the wheel" on an
- * About opened in the app is a Back.
- * About's heading link starts fresh: home, then Start over's clear, which adds no entry since the address stays /.
+ * Spec §2: a plain click on a same-origin link is shown in the app (the hint's link to the other wheel handles its own),
+ * except About's, which the browser opens. A link to the address already showing changes nothing.
  */
 document.addEventListener('click', (e) => {
   const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
   if (!(a instanceof HTMLAnchorElement)) return;
   const url = inAppLink(e, { href: a.href, target: a.target, download: a.hasAttribute('download') }, location.origin);
   if (!url) return;
+  const { route } = parsePath(table, url.pathname);
+  if (route.kind === 'about') return;
   e.preventDefault();
-  if (a === backLink && (history.state as { fwInApp?: unknown } | null)?.fwInApp) history.back();
-  else if (url.pathname !== location.pathname) applyRoute(parsePath(table, url.pathname).route, 'push', { path: url.pathname, from: a });
-  if (a === homeLink) dispatch({ type: 'clear' });
+  if (url.pathname !== location.pathname) applyRoute(route, 'push', url.pathname);
 });
 
 /** Spec v2 §4.2: switching always starts fresh (or, from a jump link, opens that word) and pushes history (history rule spec), except from not found. */
@@ -698,13 +630,19 @@ app.addEventListener('fw-back', () => {
 });
 
 addEventListener('popstate', () => {
+  const { route } = parsePath(table, location.pathname);
+  // The app used to open About without loading a page. Going to that entry changes only the address: load its page.
+  if (route.kind === 'about') {
+    location.reload();
+    return;
+  }
   // Wheel and card spec §2: Back or Forward is navigating, so the pill goes; focus on it moves to the card first.
   backTo = null;
   backGoing = false;
   renderBackTo(store.get());
   // A rebuilt tree drops focus to <body> (WCAG 2.4.3); put it back on the new tree.
   const treeHadFocus = $<HTMLElement>('#a11y-tree').contains(document.activeElement);
-  applyRoute(parsePath(table, location.pathname).route, 'none');
+  applyRoute(route, 'none');
   if (treeHadFocus && !$<HTMLElement>('#a11y-tree').contains(document.activeElement)) tree.focusSelected();
 });
 
@@ -717,9 +655,6 @@ attachGestures(canvas, (intents) => {
 
 /** `onlyIfChanged`: skip when the viewport and options measure the same (the card resizing as it unfolds). */
 function remeasure(onlyIfChanged: boolean): void {
-  // Hidden behind About, the stage measures 0: keep the last real size (spec §3).
-  const box = stage.getBoundingClientRect();
-  if (box.width === 0 || box.height === 0) return;
   const next = measure();
   if (onlyIfChanged && next.vp.width === vp.width && next.vp.height === vp.height && drawWidthOf(next.vp) === drawWidthOf(vp)
     && next.opts.remPx === opts.remPx && next.opts.portrait === opts.portrait && next.opts.rest === opts.rest
@@ -743,7 +678,10 @@ aimWatch.observe(app);
 aimWatch.observe(float);
 
 // ── First load ───────────────────────────────────────────────────────────
-applyRoute(parsePath(table, location.pathname).route, 'none');
+const landed = parsePath(table, location.pathname).route;
+// About has its own file, so the app never starts there; if it does, it shows the wheel rather than reload forever.
+if (landed.kind === 'about') applyRoute({ kind: 'wheel', wheel: firstId, path: null }, 'replace');
+else applyRoute(landed, 'none');
 
 // ── Offline support (spec §6.5) ─────────────────────────────────────────
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

@@ -10,6 +10,11 @@ export const axe = (page: Page): AxeBuilder => new AxeBuilder({ page }).options(
 
 export async function open(page: Page, path = '/'): Promise<void> {
   await page.goto(path);
+  await ready(page);
+}
+
+/** Waits until the app has started and come to rest: after a page load, or a Back that may have brought the page back as it was. */
+export async function ready(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__fw !== undefined);
   await idle(page);
 }

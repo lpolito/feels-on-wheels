@@ -42,6 +42,7 @@ Each change is used before the next one is designed. When Lucas picks an idea to
 | Good feelings and other gaps on the body wheel: four new sensations, more feelings under 19 others, and an outer ring that rests as a thin rim of color, whose feelings expand when you open their sensation | Shipped 2026-12-31 | [spec](superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-design.md), [plan](superpowers/plans/2026-12-13-feels-on-wheels-body-wheel-good-feelings.md), [changes](superpowers/specs/2026-12-13-feels-on-wheels-body-wheel-good-feelings-changes.md); the rim: [spec](superpowers/specs/2026-12-31-feels-on-wheels-body-wheel-rim-design.md), [plan](superpowers/plans/2026-12-31-feels-on-wheels-body-wheel-rim.md), [changes](superpowers/specs/2026-12-31-feels-on-wheels-body-wheel-rim-changes.md) |
 | With a screen reader, a double-tap on a word on the wheel opens its card, and list symbols are no longer read between the words | Shipped 2027-01-01 | No spec or plan. Fixes what Lucas found trying VoiceOver on his iPhone. |
 | Pages ready for search engines: each page's HTML has its card's words and links, each feeling names one main address, the sitemap lists only those, and preview links stay out of search. Indexing is still off ([Before launching](#before-launching)) | Shipped 2027-01-01 | [spec](superpowers/specs/2027-01-01-feels-on-wheels-search-pages-design.md), [plan](superpowers/plans/2027-01-01-feels-on-wheels-search-pages.md) |
+| <a id="static-pages-instead-of-the-worker"></a><a id="abouts-text-in-every-page"></a>Static pages instead of the Worker: the build writes a page for every address, and About is a page of its own, no longer hidden in all the others | Shipped 2027-01-01 | [spec](superpowers/specs/2027-01-01-feels-on-wheels-static-pages-design.md), [plan](superpowers/plans/2027-01-01-feels-on-wheels-static-pages.md), [changes](superpowers/specs/2027-01-01-feels-on-wheels-static-pages-changes.md) |
 
 ## Ideas
 
@@ -55,8 +56,6 @@ Not in any order; none is chosen yet. They're grouped by what they touch, and id
 | [An emoji wheel for kids](#an-emoji-wheel-for-kids) | The wheels' content | Idea |
 | [The body wheel's colors](#the-body-wheels-colors) | [How the wheels look](#how-the-wheels-look) | Idea |
 | [Languages](#languages) | [URLs, routing and hosting](#urls-routing-and-hosting) | Planned |
-| [Static pages instead of the Worker](#static-pages-instead-of-the-worker) | URLs, routing and hosting | [Design](superpowers/specs/2027-01-01-feels-on-wheels-static-pages-design.md) approved 2027-01-01, [plan](superpowers/plans/2027-01-01-feels-on-wheels-static-pages.md) written |
-| [About's text in every page](#abouts-text-in-every-page) | URLs, routing and hosting | [Design](superpowers/specs/2027-01-01-feels-on-wheels-static-pages-design.md) approved 2027-01-01, with static pages |
 | [Check every test is worth keeping](#check-every-test-is-worth-keeping) | [Tests](#tests) | Idea |
 
 These are what Lucas asked for. Each idea's brainstorm starts here. The sources named below are described in [reference/](reference/README.md).
@@ -123,23 +122,6 @@ What's left after the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheel
 - To decide when designing: stable English slugs in every language (`/es/happy/…`) or translated ones (`/es/feliz/…`). The URL shape (a `/es/` prefix, English unprefixed) is set by the [URL redesign spec](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md) §9.
 - The link preview's alt text lowercases the wheel's name in code (`src/og.ts`: "the feelings wheel"), which is wrong for languages that capitalize nouns, such as German. To decide when designing: a separate lowercase name per wheel in the locale, or alt text written whole per wheel. A wheel can already have its own alt text (`imageAlt` in its locale text, which the emoji wheel uses), but it still fills in the lowercased name.
 
-#### Static pages instead of the Worker
-
-- Lucas, 2027-01-01: "I wonder if generating the several hundred variants is worth it now." He turned it down for the [URL redesign](superpowers/specs/2026-11-13-feels-on-wheels-urls-routing-design.md), and chose not to do it with the [search pages](superpowers/specs/2027-01-01-feels-on-wheels-search-pages-design.md) either.
-- The build would write one HTML file for each address, and the Worker would go. Visitors and search engines would get the same pages, so it doesn't help search.
-- **For it:** no server code to maintain, and no limit of 100,000 requests a day on Cloudflare's free plan, after which word links fail until midnight UTC.
-- **Against it:** 450 more files in each deploy (about 4 MB, and not downloaded by visitors), and a limit of 20,000 files, which is about 40 languages. Extra-slash addresses (`/angry/`) would redirect with a 307 (temporary), not a 301 (permanent), unless a `_redirects` file says otherwise.
-- **Tried on 2027-01-01** with a throwaway copy and Cloudflare's local server: real addresses opened, and made-up ones got a real 404. Pull request previews build without a Worker too: two trial branches did, the same day.
-- The new files would have to stay out of the offline save list (`build/sw-plugin.ts`) and the size check.
-
-#### About's text in every page
-
-- Every page's HTML holds all of About, hidden, so that opening it never reloads the page. That's 453 words, where a word's card has 22 on average. To a search engine that doesn't run the app, the pages look nearly the same, and it may skip some as copies. Google runs the app and says it's good at ignoring hidden text; how much others count it isn't known.
-- Lucas put it off on 2027-01-01, out of the [search pages](superpowers/specs/2027-01-01-feels-on-wheels-search-pages-design.md) design. Worth designing together with [static pages](#static-pages-instead-of-the-worker), since both decide what's in each page's HTML.
-- **What single-page apps usually do:** lazy-load a page like About as its own piece of JavaScript. Here, other pages would have none of its text, `/about` would still arrive with it, and the offline save would include the piece. The cost is a short wait if you open About before the piece has loaded.
-- **A smaller fix:** keep it in each page inside a `<template>`, which doesn't count as page content. The text would still be in the HTML, so a simple reader might still pick it up.
-- To decide when designing: whether the piece counts toward the app's 30 KB code limit, which About's text was put in the HTML to avoid.
-
 ### Tests
 
 #### Check every test is worth keeping
@@ -180,7 +162,7 @@ Still open. None blocks the next change. The ones that get in someone's way are 
 
 ### Link previews
 
-- **A not-found address shows no link preview.** Found by Lucas 2026-11-15, after the [share change](superpowers/specs/2026-11-15-feels-on-wheels-share-and-preview-design.md): pasting `/aboutss` or `/angry/mads` into a chat shows no card. The page does have its preview tags: checked on the live site that day, it has `og:title` "Not found · Feels on Wheels", the home description and `og:image` `core-happy.png`. But the Worker answers with a 404 status (`src/worker/handler.ts`, URL redesign §7), and most link-preview fetchers (iMessage, Slack, Discord, Facebook) drop previews for error responses. To decide when designing: whether a mistyped link should preview at all; if so, whether not found keeps its 404 for search engines (it already says `noindex`) and how previews can still be shown, or whether the Worker returns 200 for not found. No fix chosen yet.
+- **A not-found address shows no link preview.** Found by Lucas 2026-11-15, after the [share change](superpowers/specs/2026-11-15-feels-on-wheels-share-and-preview-design.md): pasting `/aboutss` or `/angry/mads` into a chat shows no card. The page does have its preview tags: checked on the live site that day, it has `og:title` "Not found · Feels on Wheels", the home description and `og:image` `core-happy.png`. But Cloudflare answers with a 404 status (it sends `404.html`, URL redesign §7), and most link-preview fetchers (iMessage, Slack, Discord, Facebook) drop previews for error responses. To decide when designing: whether a mistyped link should preview at all; if so, whether not found keeps its 404 for search engines (it already says `noindex`) and how previews can still be shown, or whether not found answers 200. Cloudflare can send one file for every address it doesn't know with a 200 (`single-page-application` in `wrangler.jsonc`), but choosing by who's asking would need a Worker again. No fix chosen yet.
 
 ### Code and tests
 

@@ -74,7 +74,7 @@ describe('history writer', () => {
     expect(h.calls).toEqual(['push /angry', 'replace /sad', 'push /happy']);
   });
 
-  test('a push can carry entry state (About\'s { fwInApp: true }), and is then always its own entry', () => {
+  test('a push can carry entry state (a card jump\'s { fwJump: true }), and is then always its own entry', () => {
     let now = 0;
     const calls: unknown[] = [];
     const h = {
@@ -84,10 +84,10 @@ describe('history writer', () => {
     const w = createHistoryWriter(h, () => now, () => '/body');
     w.push('/body');
     now += 10;
-    w.push('/about', { fwInApp: true });
+    w.push('/angry', { fwJump: true });
     now += 10;
     w.push('/');
-    expect(calls).toEqual([['push', '/body', null], ['push', '/about', { fwInApp: true }], ['replace', '/', null]]);
+    expect(calls).toEqual([['push', '/body', null], ['push', '/angry', { fwJump: true }], ['replace', '/', null]]);
   });
 
   test('a throwing History API (Safari SecurityError) never throws out', () => {

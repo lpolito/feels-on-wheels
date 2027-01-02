@@ -23,9 +23,9 @@ describe('service worker navigation strategy', () => {
 
   const site = { match: vi.fn(async (url: string) => (url === 'https://x/' ? new Response('shell') : undefined)) };
 
-  test('every page navigation, About and unknown paths included, gets the shell (URL redesign spec §7, §8)', async () => {
+  test('every page navigation but About, unknown paths included, gets the home page (URL redesign spec §7, §8)', async () => {
     const network = vi.fn(async () => new Response('net'));
-    for (const page of ['https://x/', 'https://x/?ref=a', 'https://x/about?ref=a#b', 'https://x/happy/cheerful/playful', 'https://x/body/chest', 'https://x/nope']) {
+    for (const page of ['https://x/', 'https://x/?ref=a', 'https://x/happy/cheerful/playful', 'https://x/body/chest', 'https://x/nope']) {
       const urls = navigationUrls(page, 'https://x/');
       expect(urls[urls.length - 1]).toBe('https://x/');
       expect(await (await navigationResponse(site, urls, network)).text()).toBe('shell');
@@ -33,13 +33,15 @@ describe('service worker navigation strategy', () => {
     expect(network).not.toHaveBeenCalled();
   });
 
-  test('a navigation to a precached file that is not a page gets that file, not the shell', async () => {
-    const files = { match: vi.fn(async (url: string) => (url === 'https://x/' ? new Response('shell') : url === 'https://x/robots.txt' ? new Response('robots') : undefined)) };
+  test('a navigation to About, or to a saved file that is not a page, gets that file, not the home page (static pages spec §4)', async () => {
+    const saved: Record<string, string> = { 'https://x/': 'shell', 'https://x/about': 'about', 'https://x/robots.txt': 'robots' };
+    const files = { match: vi.fn(async (url: string) => (url in saved ? new Response(saved[url]) : undefined)) };
     const network = vi.fn(async () => new Response('net'));
     expect(navigationUrls('https://x/robots.txt?a=1#b', 'https://x/')).toEqual(['https://x/robots.txt', 'https://x/']);
     expect(navigationUrls('https://x/?a=1', 'https://x/')).toEqual(['https://x/']);
     expect(await (await navigationResponse(files, navigationUrls('https://x/robots.txt', 'https://x/'), network)).text()).toBe('robots');
-    for (const page of ['https://x/about', 'https://x/nope']) {
+    expect(await (await navigationResponse(files, navigationUrls('https://x/about?ref=a#b', 'https://x/'), network)).text()).toBe('about');
+    for (const page of ['https://x/angry', 'https://x/nope']) {
       expect(await (await navigationResponse(files, navigationUrls(page, 'https://x/'), network)).text()).toBe('shell');
     }
     expect(network).not.toHaveBeenCalled();
@@ -74,11 +76,9 @@ describe('precache manifest', () => {
     expect(precacheManifest([...files, ...more])).toEqual(precacheManifest(files));
   });
 
-  test('the shell is ./ and no page address is precached: About is part of the shell now', () => {
-    const m = precacheManifest(files);
-    expect(m.files[0]).toBe('./');
-    expect(m.files).not.toContain('./about');
-    expect(m.files).not.toContain('./index.html');
+  test('two pages are saved, each at the address it is served at: the home page and About (static pages spec §4)', () => {
+    const m = precacheManifest([...files, { path: 'about.html', content: '<html>about</html>' }]);
+    expect(m.files).toEqual(['./', './about', './assets/index-abc.js', './icons/icon.svg']);
   });
 
   test('the version changes when any file content changes, even with identical names', () => {

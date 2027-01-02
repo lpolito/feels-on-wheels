@@ -1,50 +1,43 @@
-import { expect, test } from './test';
-import { axe, aboutHeading, aboutLink, backToWheel, focused, idle, open, ring, selectedPath, state } from './helpers';
+import { expect, test, type Page } from './test';
+import { axe, aboutHeading, aboutLink, backToWheel, open, ready, state } from './helpers';
 
-// Going-public spec §8 and URL redesign spec §3: About is a view in the one shell, with its theme and accessibility.
+// Static pages spec §3: About is a page of its own, with none of the app, in the app's theme (going-public spec §8).
 
 const saveTheme = (t: string): void => {
   localStorage.setItem('fw.theme', t);
 };
-const markPage = (): void => {
-  (window as unknown as { __noReload: number }).__noReload = 1;
-};
-const notReloaded = (): number | undefined => (window as unknown as { __noReload?: number }).__noReload;
+const wheelId = (page: Page) => page.evaluate(() => window.__fw.wheel());
+const homeLink = (page: Page) => page.getByRole('heading', { level: 1 }).getByRole('link', { name: 'Feels on Wheels', exact: true });
+/** The browser bar's color, which the page sets itself, as the app does on the wheel. */
+const bar = (page: Page) => page.evaluate(() => document.querySelector<HTMLMetaElement>('#theme-color')!.content);
+const BAR = { dark: '#121114', light: /^#fff(fff)?$/ } as const;
+const HOME_TITLE = 'Feels on Wheels: a feelings wheel to find the word for what you feel';
 
-test('the message\'s About link opens About in the app: no reload, its URL and title, focus on its heading', async ({ page }) => {
+test("the message's About link opens About: its address, title, and heading, and none of the app", async ({ page }) => {
   await open(page);
-  await page.evaluate(markPage);
   await aboutLink(page).click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page).toHaveTitle('About Feels on Wheels');
   await expect(aboutHeading(page)).toBeVisible();
   await expect(aboutHeading(page)).toHaveText('Feels on Wheels');
-  await expect(aboutHeading(page)).toBeFocused();
-  await expect(page.locator('#app')).toBeHidden();
-  expect(await page.evaluate(() => document.documentElement.dataset['route'])).toBe('about');
-  expect(await page.evaluate(notReloaded)).toBe(1);
+  await expect(page.locator('#app')).toHaveCount(0);
+  expect(await page.evaluate(() => '__fw' in window)).toBe(false);
 });
 
-test('from a word on the body wheel, Start over then About: "Back to the wheel" lands on the body wheel with no new entry, focus back on the About link', async ({ page }) => {
+test('from a word on the body wheel, Start over then About: "Back to the wheel" goes back to the body wheel, with no new entry', async ({ page }) => {
   await open(page, '/body/chest/tight-chest');
-  await page.evaluate(markPage);
   // The message, and its About link, show once nothing is selected.
   await page.locator('fw-toolbar .fw-start-over').click();
   await aboutLink(page).click();
-  await expect(aboutHeading(page)).toBeFocused();
+  await expect(aboutHeading(page)).toBeVisible();
   const entries = await page.evaluate(() => history.length);
-  // Opening it in a new tab lands on the wheel as you left it.
-  await expect(backToWheel(page)).toHaveAttribute('href', '/body');
   await backToWheel(page).click();
   await expect(page).toHaveURL(/\/body$/);
-  await idle(page);
-  expect(await page.evaluate(() => window.__fw.wheel())).toBe('body');
+  await ready(page);
+  expect(await wheelId(page)).toBe('body');
   expect((await state(page)).selected).toBeNull();
   await expect(page).toHaveTitle('Body sensations · Feels on Wheels');
   expect(await page.evaluate(() => history.length)).toBe(entries);
-  await expect(aboutLink(page)).toBeFocused();
-  await expect(page.locator('#about')).toBeHidden();
-  expect(await page.evaluate(notReloaded)).toBe(1);
 });
 
 test('the keyboard path: Enter on the About link, then Enter on "Back to the wheel"', async ({ page }) => {
@@ -52,83 +45,117 @@ test('the keyboard path: Enter on the About link, then Enter on "Back to the whe
   await aboutLink(page).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/about$/);
-  await expect(aboutHeading(page)).toBeFocused();
-  // Keys reach About, not the hidden wheel: Escape and the arrows leave the wheel and the address alone.
+  await expect(aboutHeading(page)).toBeVisible();
+  // The wheel's keys mean nothing here.
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/about$/);
   await backToWheel(page).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/$/);
-  await expect(aboutLink(page)).toBeFocused();
+  await ready(page);
   expect((await state(page)).selected).toBeNull();
 });
 
-test('after a click, About\'s heading and the About link on leaving show no ring (keys and focus spec)', async ({ page }) => {
-  await open(page);
+test('the heading links home, like a site title', async ({ page }) => {
+  await open(page, '/body');
   await aboutLink(page).click();
-  await expect(aboutHeading(page)).toBeFocused();
-  expect(await ring(aboutHeading(page))).toBe('none');
-  await backToWheel(page).click();
-  await expect(aboutLink(page)).toBeFocused();
-  expect(await ring(aboutLink(page))).toBe('none');
+  await expect(homeLink(page)).toHaveAttribute('href', '/');
+  await homeLink(page).click();
+  await expect(page).toHaveURL((u) => u.pathname === '/');
+  await ready(page);
+  expect(await wheelId(page)).toBe('core');
+  await expect(page).toHaveTitle(HOME_TITLE);
 });
 
-test('by keyboard, the About link shows its ring on leaving', async ({ page }) => {
-  await open(page);
-  await aboutLink(page).focus();
-  await page.keyboard.press('Enter');
-  await expect(aboutHeading(page)).toBeFocused();
-  expect(await ring(aboutHeading(page))).toBe('none');
-  await backToWheel(page).focus();
-  await page.keyboard.press('Enter');
-  await expect(aboutLink(page)).toBeFocused();
-  expect(await ring(aboutLink(page))).toBe('solid');
-});
+for (const [name, link] of [['"Back to the wheel"', backToWheel], ['the heading', homeLink]] as const) {
+  test(`About opened directly: ${name} goes to the wheel`, async ({ page }) => {
+    await page.goto('/about');
+    await expect(aboutHeading(page)).toBeVisible();
+    await expect(page).toHaveTitle('About Feels on Wheels');
+    await expect(link(page)).toHaveAttribute('href', '/');
+    await link(page).click();
+    await expect(page).toHaveURL((u) => u.pathname === '/');
+    await ready(page);
+    await expect(page.locator('#wheel')).toBeVisible();
+    await expect(page).toHaveTitle(HOME_TITLE);
+  });
+}
 
-test('the heading links home, like a site title: a new entry, the wheel, focus back on the About link', async ({ page }) => {
-  await open(page);
+test('"Back to the wheel" opened in a new tab opens the wheel there, and leaves this tab on About', async ({ page, context }) => {
+  await open(page, '/body');
   await aboutLink(page).click();
-  await expect(aboutHeading(page)).toBeFocused();
-  const home = page.getByRole('heading', { level: 1 }).getByRole('link', { name: 'Feels on Wheels', exact: true });
-  await expect(home).toHaveAttribute('href', '/');
-  const entries = await page.evaluate(() => history.length);
-  // Past the history writer's 250 ms merge window (a held arrow key), as a person's next click would be.
-  await page.waitForTimeout(320);
-  await home.click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page).toHaveTitle('Feels on Wheels: a feelings wheel to find the word for what you feel');
-  await expect(page.locator('#wheel')).toBeVisible();
-  await expect(aboutLink(page)).toBeFocused();
-  expect(await page.evaluate(() => history.length)).toBe(entries + 1);
-});
-
-test('with a word selected behind About, the heading starts fresh: the whole wheel, nothing selected', async ({ page }) => {
-  // About opens only from the message, with nothing selected; Back and Forward can still put it in front of a selected word.
-  await open(page, '/happy/cheerful/playful');
-  await page.locator('fw-toolbar .fw-start-over').click();
-  await idle(page);
-  await aboutLink(page).click();
-  await expect(aboutHeading(page)).toBeFocused();
-  await page.goBack();
-  await expect(page).toHaveURL(/\/$/);
-  await page.goBack();
-  await expect(page).toHaveURL(/\/happy\/cheerful\/playful$/);
-  await idle(page);
-  expect((await state(page)).opened).toBe(true);
-  // Forward to / closes the word and keeps it selected (spec v1.2 §3.1), then on to About.
-  await page.goForward();
-  await expect(page).toHaveURL(/\/$/);
-  await page.goForward();
+  await expect(aboutHeading(page)).toBeVisible();
+  const [tab] = await Promise.all([context.waitForEvent('page'), backToWheel(page).click({ modifiers: ['ControlOrMeta'] })]);
+  await expect(tab).toHaveURL((u) => u.pathname === '/');
+  await ready(tab);
   await expect(page).toHaveURL(/\/about$/);
   await expect(aboutHeading(page)).toBeVisible();
-  expect(await selectedPath(page)).toBe('happy/cheerful/playful');
-  await page.waitForTimeout(320);
-  await page.getByRole('heading', { level: 1 }).getByRole('link', { name: 'Feels on Wheels', exact: true }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await idle(page);
-  expect((await state(page)).selected).toBeNull();
-  expect((await state(page)).opened).toBe(false);
+});
+
+test('in a tab opened on About, home and back again, "Back to the wheel" still goes to the wheel, with nothing behind About', async ({ page, context }) => {
+  await open(page, '/body');
+  const [tab] = await Promise.all([context.waitForEvent('page'), aboutLink(page).click({ modifiers: ['ControlOrMeta'] })]);
+  await expect(aboutHeading(tab)).toBeVisible();
+  // Now there's a page of this site ahead of About, and still none behind it.
+  await homeLink(tab).click();
+  await ready(tab);
+  await tab.goBack();
+  await expect(aboutHeading(tab)).toBeVisible();
+  await backToWheel(tab).click();
+  await expect(tab).toHaveURL((u) => u.pathname === '/');
+  await ready(tab);
+});
+
+test('"Back to the wheel" still goes back to the same wheel after a refresh', async ({ page }) => {
+  await open(page, '/body');
+  await aboutLink(page).click();
+  await expect(aboutHeading(page)).toBeVisible();
+  await page.reload();
+  await backToWheel(page).click();
+  await expect(page).toHaveURL((u) => u.pathname === '/body');
+  await ready(page);
+});
+
+/** A browser bringing a page back just as it was. The test browsers never do, so this sends the event they would. */
+const broughtBack = (page: Page) => page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+
+test('a page brought back as it was takes the theme chosen since: About, and the wheel with its theme button', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/about');
+  await page.evaluate(saveTheme, 'dark');
+  await broughtBack(page);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(18, 17, 20)');
+  expect(await bar(page)).toBe(BAR.dark);
+  // Back to following the device.
+  await page.evaluate(saveTheme, 'system');
+  await broughtBack(page);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
+  expect(await bar(page)).toMatch(BAR.light);
+
+  await open(page);
+  const button = page.locator('fw-toolbar .fw-theme-toggle');
+  const before = await button.getAttribute('aria-label');
+  await page.evaluate(saveTheme, 'dark');
+  await broughtBack(page);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(18, 17, 20)');
+  expect(await bar(page)).toBe(BAR.dark);
+  await expect(button).not.toHaveAttribute('aria-label', before!);
+});
+
+test('About refreshed, where the app once opened it without a page load, then Back: the wheel shows, not About at its address', async ({ page }) => {
+  await page.goto('/about');
+  // What the app used to leave in the history: two entries of one page.
+  await page.evaluate(() => {
+    history.replaceState(null, '', '/body');
+    history.pushState(null, '', '/about');
+  });
+  await page.reload();
+  await expect(aboutHeading(page)).toBeVisible();
+  await page.evaluate(() => history.back());
+  await expect(page).toHaveURL((u) => u.pathname === '/body');
+  await ready(page);
+  expect(await wheelId(page)).toBe('body');
 });
 
 test('every link off the site opens a new tab and says so; the links home stay in this tab (keys and focus spec)', async ({ page }) => {
@@ -174,26 +201,24 @@ test('the chevron sits on the same line as "Back to the wheel"', async ({ page }
   expect(chevron.y + chevron.height).toBeLessThanOrEqual(text.y + text.height);
 });
 
-test('a fresh load of /about: "Back to the wheel" goes to /', async ({ page }) => {
+test('with no theme saved, About and the browser bar follow the device, and change with it', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/about');
-  await page.waitForFunction(() => window.__fw !== undefined);
-  await expect(aboutHeading(page)).toBeVisible();
-  await expect(page).toHaveTitle('About Feels on Wheels');
-  // A first load doesn't move focus.
-  await expect(aboutHeading(page)).not.toBeFocused();
-  await expect(backToWheel(page)).toHaveAttribute('href', '/');
-  await backToWheel(page).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('#wheel')).toBeVisible();
-  await expect(page).toHaveTitle('Feels on Wheels: a feelings wheel to find the word for what you feel');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(18, 17, 20)');
+  expect(await bar(page)).toBe(BAR.dark);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect.poll(() => bar(page)).toMatch(BAR.light);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
 });
 
-for (const [theme, bg] of [['dark', 'rgb(18, 17, 20)'], ['light', 'rgb(255, 255, 255)']] as const) {
-  test(`About follows the saved theme: ${theme}`, async ({ page }) => {
+for (const [theme, bg, other] of [['dark', 'rgb(18, 17, 20)', 'light'], ['light', 'rgb(255, 255, 255)', 'dark']] as const) {
+  test(`About and the browser bar follow the saved theme, whatever the device's: ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: other });
     await page.addInitScript(saveTheme, theme);
     await page.goto('/about');
     expect(await page.evaluate(() => document.documentElement.dataset['theme'])).toBe(theme);
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(bg);
+    expect(await bar(page)).toMatch(BAR[theme]);
   });
 
   test(`About passes axe: ${theme}`, async ({ page }) => {
@@ -205,14 +230,14 @@ for (const [theme, bg] of [['dark', 'rgb(18, 17, 20)'], ['light', 'rgb(255, 255,
 }
 
 for (const at of ['/', '/body', '/nope']) {
-  test(`the message's About link opens About; Back returns focus to it (${at})`, async ({ page }) => {
+  test(`the browser's Back from About returns to the message it was opened from (${at})`, async ({ page }) => {
     await open(page, at);
     await aboutLink(page).click();
-    await expect(page).toHaveURL(/\/about$/);
-    await expect(aboutHeading(page)).toBeFocused();
-    await page.evaluate(() => history.back());
+    await expect(aboutHeading(page)).toBeVisible();
+    await page.goBack();
     await expect(page).toHaveURL((u) => u.pathname === at);
-    await expect.poll(() => focused(page)).toBe('A.fw-hint-about-link');
+    await ready(page);
+    await expect(aboutLink(page)).toBeVisible();
   });
 }
 

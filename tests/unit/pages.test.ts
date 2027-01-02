@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { createPageText } from '../../build/page-text';
-import { pageHtml, replaceMarked, sitePages, type PageContext } from '../../build/pages';
+import { pageHtml, replaceMarked, routeHead, sitePages, type PageContext } from '../../build/pages';
 import { escapeHtml, type PageStrings } from '../../build/site';
 import { site } from '../../site.config';
 import { loadData } from '../../src/data/load';
@@ -11,7 +11,7 @@ import { allPaths, parsePath, routeTable } from '../../src/state/url';
 
 const SHELL = [
   '<!doctype html>',
-  '<html lang="en" dir="ltr" data-route="wheel">',
+  '<html lang="en" dir="ltr">',
   '<head>',
   '  <meta charset="utf-8">',
   '  <!--head-->',
@@ -22,7 +22,7 @@ const SHELL = [
   '<body><div id="app">',
   '<!--start--><fw-hint>Shell start</fw-hint><!--/start-->',
   '<!--card--><fw-card hidden></fw-card><!--/card-->',
-  '</div><main class="about" id="about"></main></body>',
+  '</div></body>',
   '</html>',
   '',
 ].join('\n');
@@ -66,7 +66,7 @@ describe("a page's head", () => {
   });
 
   test('About: its title, description, and address', () => {
-    const html = get('/about');
+    const html = routeHead({ kind: 'about' }, ctx);
     expect(titleOf(html)).toBe(escapeHtml(titles.about));
     expect(metaOf(html, 'name', 'description')).toBe(escapeHtml(titles.aboutDescription));
     expect(canonicalOf(html)).toBe(`${site.url}about`);
@@ -121,8 +121,8 @@ describe("the page's words and links (search pages spec §2)", () => {
 describe('the files', () => {
   const files = sitePages(SHELL, ctx);
 
-  test('a file for every address but the home page, which Vite builds, and 404.html, and no others', () => {
-    const expected = allPaths(table).filter((p) => p !== '/').map((p) => `${p.slice(1)}.html`);
+  test('a file for every address but the home page and About, which Vite builds, and 404.html, and no others', () => {
+    const expected = allPaths(table).filter((p) => p !== '/' && p !== '/about').map((p) => `${p.slice(1)}.html`);
     expect([...files.keys()].sort()).toEqual([...expected, '404.html'].sort());
     expect(files.has('happy/cheerful/playful.html')).toBe(true);
   });

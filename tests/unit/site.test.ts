@@ -277,9 +277,9 @@ describe('About page', () => {
     expect(html).not.toMatch(/<(p|li)>\s*<\/\1>/);
   });
 
-  test('it is the About view: its id, and a heading that takes focus from script (URL redesign spec §3)', () => {
+  test('it is the page\'s <main>, with the name as its heading', () => {
     expect(html.startsWith('<main class="about" id="about">')).toBe(true);
-    expect(html).toMatch(/<h1 tabindex="-1"><a class="about-home" href="\/">[\s\S]*?Feels on Wheels<\/a><\/h1>/);
+    expect(html).toMatch(/<h1><a class="about-home" href="\/">[\s\S]*?Feels on Wheels<\/a><\/h1>/);
   });
 
   test('the heading links home with the app icon, which is decorative and sized to hold its space', () => {

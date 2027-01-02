@@ -869,30 +869,25 @@ test.describe('the outer ring opens', () => {
     await expect.poll(async () => (await page.evaluate((x) => { const f = (window as unknown as { __log: { at: Record<string, number> }[] }).__log.at(-1)!; return f.at[x]!; }, sensation))).toBeCloseTo(0.59, 6);
   });
 
-  test('Review Focus: leaving mid-opening, for About or another wheel, and coming back', async ({ page }) => {
+  test('Review Focus: leaving mid-opening for another wheel, and coming back', async ({ page }) => {
     const errors: Error[] = [];
     page.on('pageerror', (e) => errors.push(e));
     await open(page, '/body');
     const p = await point(page, 'whole-body/chills/awe');
     await page.mouse.click(p.x, p.y);
-    expect(await page.evaluate(() => window.__fw.moving())).toBe(true);
-    await page.evaluate(() => { history.pushState(null, '', '/about'); dispatchEvent(new PopStateEvent('popstate')); });
-    await expect(page.locator('#about')).toBeVisible();
-    await page.goBack();
-    await expect(page.locator('#about')).toBeHidden();
     await idle(page);
-    expect(await selectedPath(page)).toBe('whole-body/chills/awe');
     expect(await words(page)).toBe(4);
-    // Mid-zoom, it lands where it was headed rather than stopping part-way.
+    // Left mid-zoom, the word is where it was headed on the way back, rather than part-way.
     const open2 = await point(page, 'whole-body/chills/awe');
     await page.waitForTimeout(320);
     await page.mouse.click(open2.x, open2.y);
     expect(await page.evaluate(() => window.__fw.moving())).toBe(true);
-    await page.evaluate(() => { history.pushState(null, '', '/about'); dispatchEvent(new PopStateEvent('popstate')); });
-    await expect(page.locator('#about')).toBeVisible();
+    await page.evaluate(() => { history.pushState(null, '', '/emoji'); dispatchEvent(new PopStateEvent('popstate')); });
+    expect(await wheelId(page)).toBe('emoji');
     await page.goBack();
-    await expect(page.locator('#about')).toBeHidden();
+    await expect.poll(() => wheelId(page)).toBe('body');
     await idle(page);
+    expect(await selectedPath(page)).toBe('whole-body/chills/awe');
     expect(await off(page, 'whole-body/chills/awe')).toBeLessThan(1e-3);
     const { scale } = await page.evaluate(() => window.__fw.camera());
     await open(page, '/body/whole-body/chills/awe');

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './test';
-import { axe, exploreLead, aboutHeading, aboutLink, backToWheel, focused, hint, idle, open, selectedPath, settled, state, tapPath, title } from './helpers';
+import { axe, exploreLead, aboutHeading, aboutLink, backToWheel, hint, idle, open, ready, selectedPath, settled, state, tapPath, title } from './helpers';
 
 // URL redesign spec §1, §2, §6, §7: real paths, titles that follow the route, and not found.
 
@@ -127,7 +127,7 @@ for (const [from, to, question] of [
   ['/emoji/nope', '/emoji', "What's your emoji right now?"],
 ] as const) {
   test(`Start over on not found at ${from} goes to ${to}`, async ({ page }) => {
-    await open(page, '/about');
+    await page.goto('/about');
     await open(page, from);
     const startOver = page.locator('fw-toolbar .fw-start-over');
     await expect(startOver).toBeVisible();
@@ -184,136 +184,54 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
-// ── About and the router's links (URL redesign spec §2–§3; history rule spec) ──
+// ── The router's links, and About as a page of its own (URL redesign spec §2; static pages spec §3; history rule spec) ──
 const marker = (page: Page) => page.evaluate(() => (window as unknown as { __noReload?: number }).__noReload);
-const path = (page: Page) => new URL(page.url()).pathname;
 
-test('no full reloads: wheel, word, body, About, Back, Back, Forward', async ({ page }) => {
+test('no full reloads between words and wheels: a word, the body wheel, Back, Forward', async ({ page }) => {
   await open(page);
   await page.evaluate(() => { (window as unknown as { __noReload: number }).__noReload = 1; });
-  const step = async (pathname: string, view: 'wheel' | 'about', docTitle: string, wheel?: string): Promise<void> => {
+  const step = async (pathname: string, docTitle: string, wheel: string): Promise<void> => {
     await expect(page).toHaveURL((u) => u.pathname === pathname);
     await expect(page).toHaveTitle(docTitle);
-    await expect(page.locator(view === 'about' ? '#about' : '#app')).toBeVisible();
-    await expect(page.locator(view === 'about' ? '#app' : '#about')).toBeHidden();
-    if (wheel) {
-      await idle(page);
-      expect(await wheelId(page)).toBe(wheel);
-    }
+    await idle(page);
+    expect(await wheelId(page)).toBe(wheel);
     expect(await marker(page)).toBe(1);
   };
   await tapPath(page, 'angry');
   await tapPath(page, 'angry');
-  await step('/angry', 'wheel', 'Angry · Feels on Wheels', 'core');
+  await step('/angry', 'Angry · Feels on Wheels', 'core');
   await page.locator('fw-wheel-switch a', { hasText: 'Body' }).click();
-  await step('/body', 'wheel', 'Body sensations · Feels on Wheels', 'body');
-  await aboutLink(page).click();
-  await step('/about', 'about', 'About Feels on Wheels');
+  await step('/body', 'Body sensations · Feels on Wheels', 'body');
   await page.goBack();
-  await step('/body', 'wheel', 'Body sensations · Feels on Wheels', 'body');
-  await page.goBack();
-  await step('/angry', 'wheel', 'Angry · Feels on Wheels', 'core');
+  await step('/angry', 'Angry · Feels on Wheels', 'core');
   expect(await selectedPath(page)).toBe('angry');
   await page.goForward();
-  await step('/body', 'wheel', 'Body sensations · Feels on Wheels', 'body');
+  await step('/body', 'Body sensations · Feels on Wheels', 'body');
 });
 
-test('Review Focus 1: a first load at /about, then the wheel, draws it at its full size', async ({ page }) => {
-  await page.goto('/about');
-  await page.waitForFunction(() => window.__fw !== undefined);
+test('Forward to an About the app once opened without a page load loads the page', async ({ page }) => {
+  await open(page);
+  // What the app used to leave in the history.
+  await page.evaluate(() => history.pushState(null, '', '/about'));
+  await page.goBack();
+  await expect(page).toHaveURL((u) => u.pathname === '/');
+  await page.evaluate(() => history.forward());
   await expect(aboutHeading(page)).toBeVisible();
-  await backToWheel(page).click();
-  await expect(page).toHaveURL((u) => u.pathname === '/');
-  await page.waitForFunction(() => !window.__fw.moving(), null, { timeout: 1000 });
-  const stage = (await page.locator('#stage').boundingBox())!;
-  const vp = await page.evaluate(() => window.__fw.viewport());
-  expect(vp.height).toBeCloseTo(stage.height, 0);
-  expect(vp.drawWidth).toBeCloseTo(stage.width, 0);
-  expect((await page.evaluate(() => window.__fw.labelsByRing()))[0]).toBeGreaterThan(0);
-  // The same resting view as a fresh load of the wheel.
-  const cam = await page.evaluate(() => window.__fw.camera());
-  await open(page, '/');
-  const fresh = await page.evaluate(() => window.__fw.camera());
-  for (const k of ['scale', 'cx', 'cy'] as const) expect(cam[k], k).toBeCloseTo(fresh[k], 3);
-  // The same angle; a phone's intro may end a whole turn away.
-  const turn = 2 * Math.PI;
-  const off = (((cam.rotation - fresh.rotation) % turn) + turn) % turn;
-  expect(Math.min(off, turn - off), 'rotation').toBeLessThan(1e-3);
+  await expect(page).toHaveURL((u) => u.pathname === '/about');
+  await expect(page.locator('#app')).toHaveCount(0);
 });
 
-test('Review Focus 5: Back and Forward across About during a spin', async ({ page }) => {
-  // About opens from the message, with nothing selected; history can still open it on a ring spin. Entries: the word,
-  // then / (Start over), then About. Back twice to the opened word, so the fling is a ring spin whose settle would pick
-  // a word, then straight on to About.
-  await open(page, '/scared/anxious');
-  await page.locator('fw-toolbar .fw-start-over').click();
-  await idle(page);
-  const homeTitle = await page.title();
-  await aboutLink(page).click();
-  await expect(aboutHeading(page)).toBeFocused();
-  await page.goBack();
+test('if the home page is ever served at /about, the app shows the wheel at /, and loads once', async ({ page, baseURL }) => {
+  await page.addInitScript(() => { sessionStorage.setItem('loads', String(Number(sessionStorage.getItem('loads') ?? 0) + 1)); });
+  await page.route('**/about', async (route) => route.fulfill({ response: await route.fetch({ url: new URL('/', baseURL).href }) }));
+  await page.goto('/about');
+  await ready(page);
   await expect(page).toHaveURL((u) => u.pathname === '/');
-  await page.goBack();
-  await expect(page).toHaveURL((u) => u.pathname === '/scared/anxious');
-  await idle(page);
-  expect((await state(page)).opened).toBe(true);
-  const box = (await page.locator('#wheel').boundingBox())!;
-  const x = box.x + box.width * 0.4;
-  await page.mouse.move(x, box.y + box.height * 0.2);
-  await page.mouse.down();
-  await page.mouse.move(x, box.y + box.height * 0.8, { steps: 4 });
-  await page.mouse.up();
-  // Read and go in one step, so the spin is known to be still moving when history moves on.
-  const movingAtGo = await page.evaluate(() => {
-    const moving = window.__fw.moving();
-    history.go(2);
-    return moving;
-  });
-  expect(movingAtGo).toBe(true);
-  const onAbout = async (): Promise<void> => {
-    await expect(page).toHaveURL((u) => u.pathname === '/about');
-    await expect(page).toHaveTitle('About Feels on Wheels');
-    await expect(aboutHeading(page)).toBeFocused();
-    expect(await page.evaluate(() => window.__fw.moving())).toBe(false);
-  };
-  // The spin lands as About opens: About keeps its address, and its back link is the landed word, still opened.
-  await onAbout();
-  const landed = `/${await selectedPath(page)}`;
-  // A word on the same ring: on phones the spin can carry it under another core feeling.
-  expect(landed).toMatch(/^\/[a-z-]+\/[a-z-]+$/);
-  expect((await state(page)).opened).toBe(true);
-  await expect(backToWheel(page)).toHaveAttribute('href', landed);
-  // Back from About is the / entry: the whole wheel, the landed word still selected (spec v1.2 §3.1).
-  const onWheel = async (): Promise<void> => {
-    await expect(page.locator('#app')).toBeVisible();
-    await idle(page);
-    expect(path(page)).toBe('/');
-    expect((await state(page)).opened).toBe(false);
-    expect(`/${await selectedPath(page)}`).toBe(landed);
-    await expect(page).toHaveTitle(homeTitle);
-    expect(await focused(page)).not.toBe('BODY');
-  };
-  await page.goBack();
-  await onWheel();
-  // Forward again: the wheel as Back left it, the landed word selected and closed, so the back link is /.
-  await page.goForward();
-  await onAbout();
-  expect(`/${await selectedPath(page)}`).toBe(landed);
-  await expect(backToWheel(page)).toHaveAttribute('href', '/');
-  await page.goBack();
-  await onWheel();
-});
-
-test('Back from About keeps the wheel it was opened from', async ({ page }) => {
-  await open(page, '/body');
-  await aboutLink(page).click();
-  await expect(aboutHeading(page)).toBeFocused();
-  await page.goBack();
-  await expect(page).toHaveURL((u) => u.pathname === '/body');
-  await idle(page);
-  expect(await page.evaluate(() => window.__fw.wheel())).toBe('body');
-  expect((await state(page)).selected).toBeNull();
-  await expect(aboutLink(page)).toBeFocused();
+  expect(await wheelId(page)).toBe('core');
+  await expect(page.locator('#wheel')).toBeVisible();
+  // Long enough for a reload to have happened.
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => sessionStorage.getItem('loads'))).toBe('1');
 });
 
 test('the start message links to the other wheel by its real path', async ({ page }) => {
@@ -324,21 +242,21 @@ test('the start message links to the other wheel by its real path', async ({ pag
 });
 
 test('a link to the address already showing adds no history entry', async ({ page }) => {
-  await page.goto('/about');
-  await page.waitForFunction(() => window.__fw !== undefined);
+  await open(page, '/body');
   const entries = await page.evaluate(() => history.length);
-  // About's own text may link to {about}; clicking a link to where you are changes nothing.
   await page.evaluate(() => {
     const a = document.createElement('a');
-    a.href = '/about';
+    a.href = '/body';
     a.id = 'self-link';
-    a.textContent = 'About';
-    document.querySelector('#about')!.append(a);
+    a.textContent = 'Body';
+    a.style.cssText = 'position: fixed; inset: 0 auto auto 0; z-index: 99';
+    document.querySelector('#app')!.append(a);
   });
   await page.locator('#self-link').click();
-  await expect(page).toHaveURL((u) => u.pathname === '/about');
+  await idle(page);
+  await expect(page).toHaveURL((u) => u.pathname === '/body');
   expect(await page.evaluate(() => history.length)).toBe(entries);
-  await expect(aboutHeading(page)).toBeVisible();
+  expect(await wheelId(page)).toBe('body');
 });
 
 // History rule spec (2026-11-14): picking a word or a place adds an entry; moving by direction replaces it.
@@ -376,14 +294,14 @@ test.describe('history: picking adds an entry, moving by direction replaces it',
     await page.locator('fw-toolbar .fw-start-over').click();
     await idle(page);
     await aboutLink(page).click();
-    await expect(aboutHeading(page)).toBeFocused();
+    await expect(aboutHeading(page)).toBeVisible();
     await backToWheel(page).click();
     await expect(page).toHaveURL((u) => u.pathname === '/');
-    await idle(page);
+    await ready(page);
     expect((await state(page)).selected).toBeNull();
     await page.goBack();
     await expect(page).toHaveURL((u) => u.pathname === '/angry');
-    await idle(page);
+    await ready(page);
     expect((await state(page)).opened).toBe(true);
     expect(await selectedPath(page)).toBe('angry');
   });

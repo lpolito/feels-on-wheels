@@ -50,19 +50,18 @@ export function pageHtml(shell: string, route: Route, ctx: PageContext): string 
   const text = ctx.text(route);
   let html = replaceMarked(shell, 'head', routeHead(route, ctx));
   html = replaceMarked(html, 'start', text.start);
-  html = replaceMarked(html, 'card', text.card);
-  return route.kind === 'about' ? html.replace('data-route="wheel"', 'data-route="about"') : html;
+  return replaceMarked(html, 'card', text.card);
 }
 
 /**
- * Each file's name and HTML, for every address but `/`, which is the built home page itself. Cloudflare serves
- * `angry.html` at `/angry`, and `404.html`, with a 404 status, at any address with no file (wrangler.jsonc).
+ * Each file's name and HTML, for every address but `/` and `/about`, which Vite builds. Cloudflare serves `angry.html`
+ * at `/angry`, and `404.html`, with a 404 status, at any address with no file (wrangler.jsonc).
  */
 export function sitePages(shell: string, ctx: PageContext): Map<string, string> {
   const { table } = ctx;
   const page = (path: string): string => pageHtml(shell, parsePath(table, path).route, ctx);
   return new Map([
-    ...allPaths(table).filter((path) => path !== '/').map((path): [string, string] => [`${path.slice(1)}.html`, page(path)]),
+    ...allPaths(table).filter((path) => path !== '/' && path !== '/about').map((path): [string, string] => [`${path.slice(1)}.html`, page(path)]),
     ['404.html', page('/404')],
   ]);
 }

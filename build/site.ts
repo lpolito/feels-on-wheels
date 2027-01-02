@@ -160,10 +160,7 @@ export function linkify(text: string, links: Record<string, string>, newTab?: st
   });
 }
 
-/**
- * The About view's <main>, rendered at build time from en.json's `page.about` (going-public spec §8.2) into the one
- * shell (URL redesign spec §3). Its heading takes focus when the app opens About.
- */
+/** The About page's <main>, rendered at build time from en.json's `page.about` (going-public spec §8.2) into about.html. */
 export function renderAbout(about: AboutStrings, site: SiteConfig): string {
   const links = aboutLinks(site);
   const text = (s: string): string => linkify(s, links, about.newTab);
@@ -177,7 +174,7 @@ export function renderAbout(about: AboutStrings, site: SiteConfig): string {
   return [
     '<main class="about" id="about">',
     // About rework: like a site title, the heading links home. The app icon is decorative; the name labels the link.
-    `  <h1 tabindex="-1"><a class="about-home" href="/"><img src="/icons/icon.svg" alt="" width="40" height="40">${escapeHtml(about.heading)}</a></h1>`,
+    `  <h1><a class="about-home" href="/"><img src="/icons/icon.svg" alt="" width="40" height="40">${escapeHtml(about.heading)}</a></h1>`,
     `  <p class="about-summary">${text(about.summary)}</p>`,
     ...sections,
     `  <p class="about-back"><a href="/">${CHEVRON}${escapeHtml(about.back)}</a></p>`,

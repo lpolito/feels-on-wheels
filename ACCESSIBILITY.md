@@ -71,6 +71,7 @@ These are known and tracked in the [roadmap's known issues](docs/ROADMAP.md#know
 - **With the browser's text size doubled, small sideways screens don't work well.** The Start over button covers part of the wheel switch, the card's title is cut to a few letters, and the words on the wheel get smaller rather than larger. Holding the phone upright gives the card the full width, and pinching zooms the wheel.
 - **On some phones, after turning the phone sideways and back several times**, taps were once reported to land on the wrong word. It couldn't be reproduced in testing. Reloading the page may set it right.
 - **Linux computers with a wide default font** may show the wheel switch overlapping the toolbar on very narrow windows.
+- **Going back from About may start at the top of the wheel's page,** not on the About link, when your browser loads the page again instead of bringing it back as it was.
 - **The emoji wheel uses your device's own emoji,** so it looks different on each kind of device, and an emoji can mean different things to different people. On older devices (Windows 10 in Chrome or Edge, iPhones before iOS 15.4, and Android phones without a system update since about 2022), a few of its emoji show as empty boxes. Each card names its feeling in words, and screen readers read the words, never the emoji's names.
 
 ## Feedback and improvements

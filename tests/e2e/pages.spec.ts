@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from './test';
 
 // Static pages spec §2: what each address answers, as Cloudflare serves the built files (`wrangler dev`).
+
+const about = (JSON.parse(readFileSync(new URL('../../src/data/locales/en.json', import.meta.url), 'utf8')) as { page: { about: { summary: string } } }).page.about;
 
 const titleOf = (html: string): string | undefined => /<title>([^<]*)<\/title>/.exec(html)?.[1];
 
@@ -43,22 +46,26 @@ test.describe('statuses and titles', () => {
   });
 });
 
+test("About's words are only in About's page (static pages spec)", async ({ request }) => {
+  const count = async (path: string): Promise<number> => (await (await request.get(path)).text()).split(`<p class="about-summary">${about.summary}</p>`).length - 1;
+  expect(await count('/about')).toBe(1);
+  for (const path of ['/', '/angry', '/body', '/nope']) expect(await count(path), path).toBe(0);
+});
+
 test.describe('with JavaScript off', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('/about shows About, and the wheel stays hidden', async ({ page }) => {
+  test('/about shows About, with no wheel and nothing about needing JavaScript', async ({ page }) => {
     await page.goto('/about');
     await expect(page.locator('#about h1')).toBeVisible();
     await expect(page.locator('#about h1')).toHaveText('Feels on Wheels');
-    await expect(page.locator('#app')).toBeHidden();
-    // The noscript line is for the wheel; About works without JavaScript, so it doesn't show there. (Playwright's
-    // text locators skip <noscript>, so these find its paragraph by tag.)
-    await expect(page.locator('noscript p')).toHaveText(/needs JavaScript to draw the wheel/);
-    await expect(page.locator('noscript p')).toBeHidden();
+    await expect(page.locator('#app')).toHaveCount(0);
+    await expect(page.locator('noscript')).toHaveCount(0);
   });
 
   test('/ shows the noscript line', async ({ page }) => {
     await page.goto('/');
+    // Playwright's text locators skip <noscript>, so this finds its paragraph by tag.
     await expect(page.locator('noscript p')).toBeVisible();
     await expect(page.locator('noscript p')).toHaveText(/needs JavaScript to draw the wheel/);
   });

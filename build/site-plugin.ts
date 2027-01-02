@@ -9,11 +9,11 @@ import { routeHead, sitePages, type PageContext } from './pages.ts';
 import { aboutLinks, headersFile, linkify, redirectsFile, renderAbout, robotsTxt, sitemapXml, webManifest, type PageStrings } from './site.ts';
 
 /**
- * Going-public spec §7–§8: fills the home page's head (<!--site:head-->), noscript text (<!--site:noscript-->), About view
- * (<!--site:about-->, URL redesign spec §3), and `/`'s words and links (<!--site:start-->, <!--site:card-->, search
- * pages spec §2) from site.config.ts and en.json, and emits manifest.webmanifest, robots.txt, sitemap.xml and
- * Cloudflare's _headers and _redirects. Once the home page is built, writes every other address's file from it (static
- * pages spec §1). en.json's `page` and `titles` are re-read on every use so dev picks up edits.
+ * Going-public spec §7–§8: fills the home page's head (<!--site:head-->), noscript text (<!--site:noscript-->), and words
+ * and links (<!--site:start-->, <!--site:card-->, search pages spec §2), and About's head and text (<!--site:about-->),
+ * from site.config.ts and en.json. Emits manifest.webmanifest, robots.txt, sitemap.xml, and Cloudflare's _headers and
+ * _redirects. Once the home page is built, writes every other address's file from it (static pages spec §1). en.json's
+ * `page` and `titles` are re-read on every use so dev picks up edits.
  */
 export function sitePlugin(): Plugin {
   let root = process.cwd();
@@ -35,12 +35,12 @@ export function sitePlugin(): Plugin {
       root = config.root;
       outDir = join(config.root, config.build.outDir);
     },
-    transformIndexHtml(html) {
+    transformIndexHtml(html, { filename }) {
       const ctx = context();
-      const home: Route = { kind: 'wheel', wheel: ctx.table.first, path: null };
-      const text = ctx.text(home);
+      const route: Route = filename.endsWith('/about.html') ? { kind: 'about' } : { kind: 'wheel', wheel: ctx.table.first, path: null };
+      const text = ctx.text(route);
       return html
-        .replace('<!--site:head-->', routeHead(home, ctx))
+        .replace('<!--site:head-->', routeHead(route, ctx))
         .replace('<!--site:noscript-->', linkify(ctx.strings.noscript, aboutLinks(site)))
         .replace('<!--site:about-->', renderAbout(ctx.strings.about, site))
         .replace('<!--site:start-->', text.start)

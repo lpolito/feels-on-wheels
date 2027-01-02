@@ -31,7 +31,7 @@ test('About loads offline after the first visit (Review Focus 4)', async ({ page
   await page.goto('/about?ref=x');
   await expect(page.locator('#about h1')).toBeVisible();
   await expect(page.locator('#about h1')).toHaveText('Feels on Wheels');
-  await expect(page.locator('#app')).toBeHidden();
+  await expect(page.locator('#app')).toHaveCount(0);
   await context.setOffline(false);
 });
 
@@ -46,22 +46,6 @@ test('a word\'s path and a made-up path load offline after the first visit (URL 
   await page.waitForFunction(() => window.__fw !== undefined);
   await expect(page.locator('fw-hint[data-variant="not-found"]')).toBeVisible();
   await expect(page.locator('fw-hint .fw-hint-title')).toHaveText('Feeling not found!');
-  await context.setOffline(false);
-});
-
-test('the worker\'s shell at /about is About before the app runs, so the wheel never paints first', async ({ page, context, browserName }) => {
-  test.skip(browserName === 'webkit', 'Playwright WebKit does not support service worker offline emulation');
-  await installed(page);
-  // Offline, so the page is the worker's cached shell (data-route="wheel"), not the Worker's About page. The document
-  // is "interactive" once parsed, before module scripts run.
-  await context.setOffline(true);
-  await page.addInitScript(() => {
-    document.addEventListener('readystatechange', () => {
-      if (document.readyState === 'interactive') (window as unknown as { routeAtParse?: string }).routeAtParse = document.documentElement.dataset.route;
-    });
-  });
-  await page.goto('/about');
-  expect(await page.evaluate(() => (window as unknown as { routeAtParse?: string }).routeAtParse)).toBe('about');
   await context.setOffline(false);
 });
 

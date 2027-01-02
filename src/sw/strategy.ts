@@ -42,9 +42,9 @@ export function canonicalPage(requestUrl: string, scope: string): string | null 
 
 /**
  * The cache keys to try for a navigation: the requested address without its query or hash, so opening a precached
- * file that isn't a page (`/robots.txt`, `/manifest.webmanifest`) gets that file; then the shell, for every page load
- * in scope, real or not (URL redesign spec §7, §8). No page address is precached, so pages always get the shell: the
- * app reads the path and shows the route or "not found", and the worker needs no copy of the route table.
+ * file (`/about`, `/robots.txt`, `/manifest.webmanifest`) gets that file; then the home page, for every other page load
+ * in scope, real or not (URL redesign spec §7, §8). About is the only other page precached (static pages spec §4): the
+ * app reads the path and shows the word or "not found", and the worker needs no copy of the route table.
  */
 export function navigationUrls(requestUrl: string, indexUrl: string): string[] {
   const url = new URL(requestUrl);

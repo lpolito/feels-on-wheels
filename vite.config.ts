@@ -10,8 +10,8 @@ export default defineConfig({
   build: {
     target: 'es2022',
     rollupOptions: {
-      // One page: About is a view in index.html (URL redesign spec §3).
-      input: { index: 'index.html' },
+      // Every other address's page is made from index.html (build/pages.ts).
+      input: { index: 'index.html', about: 'about.html' },
       output: {
         manualChunks(id) {
           if (id.includes('/src/data/')) return 'data';

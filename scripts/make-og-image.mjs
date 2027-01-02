@@ -32,9 +32,7 @@ const home = homes(core);
 const layouts = wheels.map((w, i) => ({ wheel: w, layout: i === 0 ? core : buildLayout(w, home) }));
 const hueNames = wheels.flatMap((w) => w.children.map((n) => n.hue));
 
-const { page: pageText, titles } = JSON.parse(read('src/data/locales/en.json'));
-const after = titles.home.split(': ')[1] ?? '';
-const tagline = after.charAt(0).toUpperCase() + after.slice(1);
+const { page: pageText } = JSON.parse(read('src/data/locales/en.json'));
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const browser = await chromium.launch();
@@ -203,7 +201,7 @@ await tab.setContent(`<html><head><style>
 </style></head><body>
   <svg viewBox="0 0 ${OG_SIZE.width} ${OG_SIZE.height}" width="${OG_SIZE.width}" height="${OG_SIZE.height}"></svg>
   <canvas width="${OG_SIZE.width}" height="${OG_SIZE.height}"></canvas>
-  <div id="text"><div id="name">${esc(pageText.name)}</div><div id="tagline">${esc(tagline)}</div></div>
+  <div id="text"><div id="name">${esc(pageText.name)}</div><div id="tagline">${esc(pageText.tagline)}</div></div>
 </body></html>`);
 const sizes = await tab.evaluate(async ({ avail, nameMax, ratio }) => {
   await Promise.all([document.fonts.load('700 100px Inter'), document.fonts.load('500 50px Inter')]);

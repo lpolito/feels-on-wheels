@@ -114,7 +114,9 @@ describe('going public (spec 2026-11-09)', () => {
     expect(page.name).toBe('Feels on Wheels');
     expect(page.shortName).toBe('Feels on Wheels');
     const { titles } = en;
-    expect(titles.home).toBe('Feels on Wheels: find the word for what you feel');
+    expect(titles.home).toBe('Feels on Wheels: a feelings wheel to find the word for what you feel');
+    expect(page.tagline).toBe('Find the word for what you feel');
+    expect(titles.wheelDescriptions.body).toBe('Start from what you notice in your body, like a racing heart or a lump in your throat, to find the word for what you feel.');
     expect(titles.homeDescription.length).toBeGreaterThanOrEqual(100);
     expect(titles.homeDescription.length).toBeLessThanOrEqual(160);
     for (const w of loadData().wheels.slice(1)) {
@@ -155,17 +157,13 @@ describe('going public (spec 2026-11-09)', () => {
 
 describe('link previews (share and preview spec)', () => {
   test("the preview image's alt text quotes the tagline the image shows, and names the wheel and wedge", () => {
-    const tagline = en.titles.home.slice(en.titles.home.indexOf(': ') + 2);
-    const shown = tagline.charAt(0).toUpperCase() + tagline.slice(1);
-    expect(en.page.imageAlt).toContain(shown);
+    expect(en.page.imageAlt).toContain(en.page.tagline);
     expect(en.page.imageAlt).toContain('{wheel}');
     expect(en.page.imageAlt).toContain('{wedge}');
   });
 
   test("the emoji wheel's alt text quotes the same tagline, and names the wheel and wedge", () => {
-    const tagline = en.titles.home.slice(en.titles.home.indexOf(': ') + 2);
-    const shown = tagline.charAt(0).toUpperCase() + tagline.slice(1);
-    expect(en.wheels.emoji.imageAlt).toContain(shown);
+    expect(en.wheels.emoji.imageAlt).toContain(en.page.tagline);
     expect(en.wheels.emoji.imageAlt).toContain('{wheel}');
     expect(en.wheels.emoji.imageAlt).toContain('{wedge}');
   });

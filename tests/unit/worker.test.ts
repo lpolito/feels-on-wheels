@@ -116,7 +116,7 @@ describe('real paths', () => {
 
   test.each([
     ['/body', 'Body sensations · Feels on Wheels', titles.wheelDescriptions.body],
-    ['/body/chest/tight-chest', 'Tight chest · Feels on Wheels', 'Tight chest: the feelings it can come with, on the body sensations wheel.'],
+    ['/body/chest/tight-chest', 'Tight chest · Feels on Wheels', 'A tight chest can come with feelings like anxious, trapped, overwhelmed, or resentful.'],
     ['/body/chest', 'Chest · Feels on Wheels', 'Chest: what you might notice, and the feelings it can come with.'],
   ])('%s has the §6 title and description', async (path, title, description) => {
     const { res, html } = await get(path);

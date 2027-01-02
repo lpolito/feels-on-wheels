@@ -1,6 +1,6 @@
 # Pages that search engines can read
 
-Date: 2027-01-01. Status: **draft, waiting for Lucas's approval.** One pull request. Indexing stays off: `indexable` stays `false`, and turning it on is a later pull request.
+Date: 2027-01-01. Status: approved by Lucas, 2027-01-01. One pull request. Indexing stays off: `indexable` stays `false`, and turning it on is a later pull request.
 
 It replaces two parts of the [URL redesign](2026-11-13-feels-on-wheels-urls-routing-design.md): "Each path is its own canonical URL" (§1, §5); and the home page's title and the template for a sensation's description (§6).
 
@@ -21,11 +21,11 @@ Lucas wants Feels on Wheels to be findable. Today a search engine that opens a w
 | Static pages instead of the Worker | Not now; on the [roadmap](../../ROADMAP.md#static-pages-instead-of-the-worker) | Lucas, 2027-01-01 |
 | The body wheel's description | "Start from what you notice in your body, like a racing heart or a lump in your throat, to find the word for what you feel." | Lucas |
 | "Accessible" and "built for screen readers" | Stay as they are | Lucas |
-| One main address per feeling | Its place on the feelings wheel, the first one if it has two | Proposed |
-| The pages' HTML | What the card shows, out of sight until the app takes over | Proposed |
+| One main address per feeling | Its place on the feelings wheel, the first one if it has two | Claude |
+| The pages' HTML | What the card shows, out of sight until the app takes over | Claude |
 | About's hidden text in every page | Left as it is for now; on the [roadmap](../../ROADMAP.md#abouts-text-in-every-page) | Lucas, 2027-01-01 |
-| Preview links | Kept out of search on `dev.feelsonwheels.app` too | Lucas asked for it; how is proposed |
-| The home page's title, and sensation descriptions | As in §3 | Proposed |
+| Preview links | Kept out of search on `dev.feelsonwheels.app` too | Lucas asked for it; how is Claude's |
+| The home page's title, and sensation descriptions | As in §3 | Claude |
 
 ## Approaches
 

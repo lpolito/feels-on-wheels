@@ -630,6 +630,7 @@ document.addEventListener('click', (e) => {
   if (!(a instanceof HTMLAnchorElement)) return;
   const url = inAppLink(e, { href: a.href, target: a.target, download: a.hasAttribute('download') }, location.origin);
   if (!url) return;
+  if (url.pathname === '/about') return; // TRIAL: let the browser load About
   e.preventDefault();
   if (a === backLink && (history.state as { fwInApp?: unknown } | null)?.fwInApp) history.back();
   else if (url.pathname !== location.pathname) applyRoute(parsePath(table, url.pathname).route, 'push', { path: url.pathname, from: a });

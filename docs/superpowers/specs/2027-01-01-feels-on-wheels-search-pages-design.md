@@ -24,6 +24,7 @@ Lucas wants Feels on Wheels to be findable. Today a search engine that opens a w
 | One main address per feeling | Its place on the feelings wheel, the first one if it has two | Proposed |
 | The pages' HTML | What the card shows, out of sight until the app takes over | Proposed |
 | About's text | Only on About's page, not hidden in every page's HTML | Proposed, an addition to what Lucas asked for |
+| Preview links | Kept out of search on `dev.feelsonwheels.app` too | Lucas asked for it; how is proposed |
 | The home page's title, and sensation descriptions | As in §3 | Proposed |
 
 ## Approaches
@@ -81,6 +82,16 @@ A page can name the address that search engines should show when several pages s
 - **A sensation's description names its feelings:** "A racing heart can come with feelings like angry, attracted, scared, or excited." It uses the card's phrase for the sensation. Today it's "Racing heart: the feelings it can come with, on the body sensations wheel."
 - **The body wheel's description** is Lucas's sentence above. The rest don't change.
 
+### 4. Preview links stay out of search
+
+Each pull request gets two preview addresses. Cloudflare tells search engines to skip the one on `workers.dev`, but not the one on `dev.feelsonwheels.app`, which it leaves to the site. Checked on 2027-01-02: that address has no such note today, so it could show up in search once indexing is on.
+
+- **The build writes one rule,** in the `_headers` file that Cloudflare reads: everything on a preview address under `dev.feelsonwheels.app` is sent with `X-Robots-Tag: noindex`.
+- **The live site never matches it.** The rule names the preview address in full. This matters most, since the same note on `feelsonwheels.app` would hide the whole site, so a test guards it.
+- **The preview address goes in `site.config.ts`,** beside the live one.
+
+Tried on a throwaway copy, run as Cloudflare runs it: on a preview address, every page, file, redirect, and 404 had the note. On `feelsonwheels.app`, none did.
+
 ## What this can't promise
 
 These pages are short. When the app runs, each one also holds its wheel's whole word list, for screen readers. A search engine may still decide that some pages are too alike, and leave them out. Google Search Console will show that once indexing is on, and it's the time to decide whether the pages need more to say.
@@ -90,6 +101,8 @@ These pages are short. When the app runs, each one also holds its wheel's whole 
 - `cardModel` moves out of `src/ui/card.ts` into a file with no page elements, so the build can use it. Both then show the same sections.
 - The build writes each page from `index.html`, replacing marked parts, as the Worker does for the head today. `src/worker/` and its type check go, and `wrangler.jsonc` loses `main` and serves `404.html` for addresses with no file.
 - The new pages stay out of the offline save list (`build/sw-plugin.ts`) and the size check, which should count one page.
+- The rule is `https://:preview.dev.feelsonwheels.app/*`. `:preview` stands for one part of an address, which is all that Cloudflare's preview names use.
+- `_headers` must stay out of the offline save list too. Cloudflare never serves it, and one missing file stops the whole save.
 - Pull request previews have only been used with a Worker. Check that they still build, on the first pull request that has this.
 - The hiding rule is `@media (scripting: enabled)` with `:not(:defined)`. Browsers from before 2024 may not know it, and could show the text for a moment.
 - The main address comes from `homes()`, or a test proves that it agrees with it.
@@ -99,11 +112,13 @@ These pages are short. When the app runs, each one also holds its wheel's whole 
 
 - **Unit tests:** one page for every real address; each address's canonical and `og:url`; the sitemap's 222 addresses; every title and description; that each page's HTML has the same words and links as its card; and that links alone reach every main address from `/`.
 - **Browser tests,** run as Cloudflare serves the site: the same statuses as today, a 404 for made-up addresses, and the redirects; with JavaScript off, a word's page shows its definition and links; with it on, the page has one card, one main heading, and one copy of the definition, and the HTML's text is never visible before the app starts. About still opens from the app and at its own address, with JavaScript on and off.
+- **Preview rule:** a unit test that every rule in `_headers` names a preview address, and that none matches the live one.
+- **On the first real preview:** both preview addresses say `noindex`, on a page and on a 404. After merging, the live site doesn't.
 - **By hand:** the keyboard, and the page as it loads on a slow connection. A screen reader and a real phone are Lucas's to try.
 
 ## Sources
 
-- Cloudflare: [files are free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/), [the limits on files and Worker requests](https://developers.cloudflare.com/workers/platform/limits/), and [how addresses map to files](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/).
+- Cloudflare: [files are free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/), [the limits on files and Worker requests](https://developers.cloudflare.com/workers/platform/limits/), [how addresses map to files](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/), [the `_headers` file](https://developers.cloudflare.com/workers/static-assets/headers/), and [previews on your own domain](https://developers.cloudflare.com/workers/previews/custom-domains/).
 - Google: [links are found in the HTML before the app runs, and again after](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics), and the canonical belongs in the HTML.
 - Google: [list canonical addresses in the sitemap](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls). A canonical is a strong hint, not an order.
 - Google: [a distinct, concise title for each page, with the site's name at one end](https://developers.google.com/search/docs/appearance/title-link), and [descriptions made from a page's own data are fine](https://developers.google.com/search/docs/appearance/snippet).
